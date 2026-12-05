@@ -15,6 +15,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   mọi tính toán (chia tiền, tất toán, VietQR) chạy trên máy người dùng.
 - `src/lib/money/`: thư viện tiền thuần TypeScript, không phụ thuộc Firebase/React. Mọi thay đổi ở đây phải có test.
 
+## Bản đồ (Google Maps)
+- `src/lib/google.ts` gọi Maps JS (bản đồ), Places API New và Routes API qua REST; `src/lib/geo.ts` là phần thuần, có test.
+- Không có `VITE_GOOGLE_MAPS_KEY` thì ẩn bản đồ, mọi thứ khác vẫn chạy.
+- Quãng đường mỗi ngày lưu ở `trips/{id}/days/{n}` kèm `key` của danh sách toạ độ; chỉ người sửa được lịch trình mới gọi
+  Routes API khi `key` lệch, người khác chỉ đọc. Ngày sau xuất phát từ điểm có ghim cuối cùng của ngày trước.
+
 ## Quy tắc tiền (mục 5 tài liệu đặc tả)
 - Tiền là số nguyên đồng (`Dong`), không bao giờ dùng số thực.
 - Mỗi khoản chi lưu sẵn `shares` (memberId → đồng), tổng đúng bằng `amount`. Chia lại chỉ khi sửa khoản chi.

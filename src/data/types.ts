@@ -48,7 +48,12 @@ export interface Stop {
   kind: string
   note?: string
   order: number
+  /** Địa điểm chọn từ Google Maps; không có nếu nhập tay. */
+  place?: { id: string; lat: number; lng: number; address: string } | null
 }
+
+/** Kết quả tính đường của một ngày, lưu lại để người khác xem không phải gọi Google. Id = số ngày. */
+export type DayDoc = import('../lib/geo').DayRoute & { id: string }
 
 export const CATEGORIES = [
   { id: 'fuel', label: 'Xăng dầu', abbr: 'X' },
