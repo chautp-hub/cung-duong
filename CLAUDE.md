@@ -52,3 +52,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Ghi dữ liệu qua `src/data/ops.ts` và không chờ máy chủ (`fire`), để app dùng được khi mất sóng.
 - Đọc qua `useDocData` / `useCollectionData`; dữ liệu của chuyến lấy từ `useTrip()`.
 - Link và `TopBar back` dùng đường dẫn tương đối theo URL (`relative="path"`).
+
+## Hướng dẫn cài app
+- `src/lib/install.ts` nhận biết môi trường (đã cài, trình duyệt trong Facebook/Zalo/Messenger…, iOS, Android, máy tính)
+  và giữ sự kiện `beforeinstallprompt`; `src/InstallGuide.tsx` có nút nổi, dòng trong mục Thêm và bảng hướng dẫn từng bước.
+- Đã chạy dạng app thì không hiện gì. Bấm "Để sau" thì ẩn nút nổi 7 ngày (`cd.installDismissedAt`), mục Thêm vẫn còn.

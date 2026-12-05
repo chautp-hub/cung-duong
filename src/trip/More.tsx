@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { formatDong } from '../lib/format'
 import { Card, RowLink, TopBar } from '../ui'
+import { InstallRow } from '../InstallGuide'
 import { useTrip } from './TripContext'
 
 export function More() {
@@ -19,6 +20,7 @@ export function More() {
         <RowLink to="../checklist" title="Checklist đồ mang theo" />
       </Card>
       <Card className="overflow-hidden">
+        <InstallRow />
         <RowLink to="/" title="Chuyến khác" sub="Về danh sách chuyến" />
         {user?.isAnonymous && (
           <button onClick={() => void signInWithGoogle()} className="flex min-h-[56px] w-full flex-col justify-center border-b border-hairline px-4 py-2 text-left">
