@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GeoJSONSource, Map as MlMap, Marker } from 'maplibre-gl'
 import { decodePolyline, type LatLng } from '../lib/geo'
-import { createMap, PINE, pinElement } from './mapBase'
+import { createMap, ROUTE, pinElement } from './mapBase'
 
 export interface MapPoint {
   loc: LatLng
@@ -31,7 +31,7 @@ export function TripMap({ points, polyline, height = 220 }: { points: MapPoint[]
           if (!alive) return
           created.addSource('route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
           created.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#fff', 'line-width': 7 } })
-          created.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': PINE, 'line-width': 4 } })
+          created.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ROUTE, 'line-width': 4 } })
           map.current = created
           setReady(true)
         })

@@ -36,11 +36,11 @@ export function Members() {
         </span>
         <button
           onClick={() => void navigator.clipboard.writeText(link).then(() => alert('Đã sao chép link mời'))}
-          className="h-10 rounded-[10px] border border-pine-edge bg-card px-3 text-[13px] font-semibold text-pine"
+          className="h-10 rounded-[10px] border border-edge-strong bg-card px-3 text-[13px] font-semibold text-sign"
         >
           Sao chép
         </button>
-        <button onClick={() => void share()} className="h-10 rounded-[10px] bg-pine px-3 text-[13px] font-semibold text-white">
+        <button onClick={() => void share()} className="h-10 rounded-[10px] bg-road px-3 text-[13px] font-semibold text-white">
           Gửi Zalo
         </button>
       </Card>
@@ -69,7 +69,7 @@ export function Members() {
                     </span>
                   </span>
                   {ROLE_LABEL[m.role] && (
-                    <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${m.role === 'leader' ? 'bg-pine-soft text-pine' : 'bg-amber-soft text-amber-ink'}`}>
+                    <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${m.role === 'leader' ? 'bg-road-soft text-sign' : 'bg-amber-soft text-amber-ink'}`}>
                       {ROLE_LABEL[m.role]}
                     </span>
                   )}
@@ -95,7 +95,7 @@ export function Members() {
             disabled={!isLeader}
             checked={trip.membersCanEditPlan}
             onChange={(e) => update(path(), { membersCanEditPlan: e.target.checked })}
-            className="size-5.5 accent-pine"
+            className="size-5.5 accent-road"
           />
         </label>
       </Card>

@@ -6,7 +6,8 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { LatLng } from '../lib/geo'
 import { MAP_STYLE } from '../lib/osm'
 
-export const PINE = '#1E5A43'
+/** Đường đi trên bản đồ: xanh biển chỉ dẫn, nổi trên nền bản đồ. */
+export const ROUTE = '#1A5DAB'
 
 let styleCache: Promise<StyleSpecification> | null = null
 
@@ -109,6 +110,6 @@ export async function createMap(host: HTMLElement, opts: { center?: LatLng; zoom
 export function pinElement(label: string, muted = false) {
   const pin = document.createElement('div')
   pin.textContent = label
-  pin.style.cssText = `width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font:700 12px 'Be Vietnam Pro',sans-serif;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);background:${muted ? '#5B6761' : PINE}`
+  pin.style.cssText = `width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font:700 12px 'Barlow Condensed',sans-serif;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);background:${muted ? '#8A939B' : '#2B3036'}`
   return pin
 }

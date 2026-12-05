@@ -59,7 +59,7 @@ export function Itinerary() {
               setDay(d.n)
               setEditing(null)
             }}
-            className={`flex shrink-0 flex-col items-center rounded-xl border px-3.5 py-1.5 ${d.n === day ? 'border-pine bg-pine text-white' : 'border-edge bg-card'}`}
+            className={`flex shrink-0 flex-col items-center rounded-xl border px-3.5 py-1.5 ${d.n === day ? 'border-road bg-road text-white' : 'border-edge bg-card'}`}
           >
             <span className="text-[13px] font-bold">Ngày {d.n}</span>
             <span className={`text-[11.5px] ${d.n === day ? 'text-[#CFE3D7]' : 'text-muted'}`}>{shortDate(d.date)}</span>
@@ -76,7 +76,7 @@ export function Itinerary() {
             {plan.start && route ? <span className="font-normal text-muted"> · từ {placeName(plan.start)}</span> : null}
           </span>
           {mapsUrl && (
-            <a href={mapsUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[13px] font-semibold text-pine">
+            <a href={mapsUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[13px] font-semibold text-sign">
               Mở Google Maps ↗
             </a>
           )}
@@ -101,7 +101,7 @@ export function Itinerary() {
                 <div className="flex gap-3">
                   <div className="flex w-12 shrink-0 flex-col items-center pt-3.5">
                     <span className="text-[13px] font-bold">{s.time || '--:--'}</span>
-                    {i < list.length - 1 && <span className="mt-1.5 w-0.5 flex-1 bg-pine-edge" />}
+                    {i < list.length - 1 && <span className="mt-1.5 w-0.5 flex-1 bg-edge-strong" />}
                   </div>
                   <div className="flex-1 pb-2.5">
                     {editing !== 'new' && editing?.id === s.id ? (
@@ -152,7 +152,7 @@ function StopCard({ stop: s, index, canEdit, onEdit }: { stop: Stop; index: numb
   const openUrl = s.link || (s.place ? googleMapsPlaceUrl(s.place) : null)
   return (
     <div className="flex items-start gap-3 rounded-2xl border border-edge bg-card px-4 py-3">
-      <span aria-hidden="true" className={`mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${s.place ? 'bg-pine' : 'bg-edge'}`}>
+      <span aria-hidden="true" className={`mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${s.place ? 'bg-road' : 'bg-edge'}`}>
         {index + 1}
       </span>
       <button type="button" disabled={!canEdit} onClick={onEdit} aria-label={`Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col gap-0.5 text-left disabled:opacity-100">
@@ -161,7 +161,7 @@ function StopCard({ stop: s, index, canEdit, onEdit }: { stop: Stop; index: numb
         {s.note && <span className="text-[12.5px] text-muted">{s.note}</span>}
       </button>
       {openUrl && (
-        <a href={openUrl} target="_blank" rel="noreferrer" className="shrink-0 pt-0.5 text-[12.5px] font-semibold text-pine">
+        <a href={openUrl} target="_blank" rel="noreferrer" className="shrink-0 pt-0.5 text-[12.5px] font-semibold text-sign">
           Chỉ đường ↗
         </a>
       )}

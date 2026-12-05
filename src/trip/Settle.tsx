@@ -31,7 +31,7 @@ export function Settle() {
             <span className="text-[13px] text-muted">
               Tổng chi {formatDong(money.totalSpent)} · {members.length} người
             </span>
-            <span className="text-[13px] font-semibold text-pine">
+            <span className="text-[13px] font-semibold text-sign">
               {money.transfers.length ? `${doneCount}/${money.transfers.length} đã xong` : 'Không ai nợ ai'}
             </span>
           </Card>
@@ -49,13 +49,13 @@ export function Settle() {
                   <button
                     key={keyOf(t)}
                     onClick={() => setSelected(t)}
-                    className={`flex min-h-[54px] w-full items-center gap-3 border-b border-hairline px-4 py-2 text-left last:border-b-0 ${selected && keyOf(selected) === keyOf(t) ? 'bg-pine-soft' : ''}`}
+                    className={`flex min-h-[54px] w-full items-center gap-3 border-b border-hairline px-4 py-2 text-left last:border-b-0 ${selected && keyOf(selected) === keyOf(t) ? 'bg-road-soft' : ''}`}
                   >
                     <span className="flex-1 text-[14.5px] font-semibold">
                       {memberName(t.from)} → {memberName(t.to)}
                     </span>
                     <span className="text-[14.5px] font-bold">{formatDong(t.amount)}</span>
-                    <span className={`w-16 text-right text-[12px] font-semibold ${paid(t) ? 'text-pine' : 'text-muted'}`}>{paid(t) ? 'Đã nhận ✓' : 'Chờ'}</span>
+                    <span className={`w-16 text-right text-[12px] font-semibold ${paid(t) ? 'text-go' : 'text-muted'}`}>{paid(t) ? 'Đã nhận ✓' : 'Chờ'}</span>
                   </button>
                 ))}
               </Card>
@@ -78,7 +78,7 @@ export function Settle() {
                         đã trả {formatDong(money.spentBy[m.id] ?? 0)} · phần {formatDong(money.owedBy[m.id] ?? 0)}
                       </span>
                     </span>
-                    <span className={`text-[14px] font-bold ${b > 0 ? 'text-pine' : b < 0 ? 'text-amber-ink' : 'text-muted'}`}>{formatBalance(b)}</span>
+                    <span className={`text-[14px] font-bold ${b > 0 ? 'text-go' : b < 0 ? 'text-amber-ink' : 'text-muted'}`}>{formatBalance(b)}</span>
                   </div>
                 )
               })}
@@ -156,7 +156,7 @@ function TransferCard({ t, done, onClose }: { t: Transfer; done: boolean; onClos
         <span className="rounded-xl bg-amber-soft p-3 text-[13px] text-amber-ink">{to?.name ?? 'Người nhận'} chưa nhập tài khoản nhận tiền. Vào Thành viên để thêm.</span>
       )}
       {done ? (
-        <span className="text-[14px] font-semibold text-pine">Đã nhận ✓</span>
+        <span className="text-[14px] font-semibold text-go">Đã nhận ✓</span>
       ) : (
         canConfirm && (
           <button

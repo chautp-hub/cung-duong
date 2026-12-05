@@ -23,7 +23,7 @@ export function Budget() {
           isLeader &&
           !editing && (
             <button
-              className="text-[14px] font-semibold text-pine"
+              className="text-[14px] font-semibold text-sign"
               onClick={() => {
                 setDraft(Object.fromEntries(CATEGORIES.map((c) => [c.id, budget.find((b) => b.id === c.id)?.amount ?? 0])))
                 setEditing(true)
@@ -34,7 +34,7 @@ export function Budget() {
           )
         }
       />
-      <Card className="flex flex-col gap-2 bg-pine! p-4 text-white">
+      <Card className="flex flex-col gap-2 bg-road! p-4 text-white">
         <span className="text-[13px] text-[#CFE3D7]">
           Dự kiến · {members.length} người · {days} ngày
         </span>
@@ -61,7 +61,7 @@ export function Budget() {
                     value={draft[c.id] ? new Intl.NumberFormat('vi-VN').format(draft[c.id]) : ''}
                     onChange={(e) => setDraft({ ...draft, [c.id]: Number(e.target.value.replace(/\D/g, '').slice(0, 12)) || 0 })}
                     placeholder="0"
-                    className="h-10 w-36 rounded-lg border border-edge px-2.5 text-right text-[15px] outline-none focus:border-pine"
+                    className="h-10 w-36 rounded-lg border border-edge px-2.5 text-right text-[15px] outline-none focus:border-road"
                   />
                 ) : (
                   <span className="text-muted">

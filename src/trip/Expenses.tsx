@@ -17,7 +17,7 @@ export function Expenses() {
 
   return (
     <>
-      <TopBar title="Chi phí" right={<Link to="../tat-toan" relative="path" className="text-[14px] font-semibold text-pine">Tất toán ›</Link>} />
+      <TopBar title="Chi phí" right={<Link to="../tat-toan" relative="path" className="text-[14px] font-semibold text-sign">Tất toán ›</Link>} />
 
       <div className="grid grid-cols-2 gap-2.5">
         <Card className="flex flex-col gap-1 px-3.5 py-3">
@@ -32,7 +32,7 @@ export function Expenses() {
         )}
       </div>
       {me && (
-        <div className="flex items-center justify-between rounded-2xl border border-pine-edge bg-pine-soft px-4 py-3 text-pine">
+        <div className="flex items-center justify-between rounded-2xl border border-edge-strong bg-road-soft px-4 py-3 text-go">
           <span className="text-[13px]">
             Phần của bạn: {formatDong(money.owedBy[me.id] ?? 0)} · đã trả {formatDong(money.spentBy[me.id] ?? 0)}
           </span>
@@ -66,7 +66,7 @@ export function Expenses() {
               const n = Object.keys(e.shares).length
               return (
                 <Link key={e.id} to={`sua/${e.id}`} className="flex min-h-[58px] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
-                  <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-pine-soft text-[14px] font-bold text-pine">
+                  <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-road-soft text-[14px] font-bold text-sign">
                     {c.abbr}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">

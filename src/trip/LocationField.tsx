@@ -76,18 +76,18 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
       <span className="text-[13px] font-semibold text-muted">Vị trí</span>
 
       {place && !editing && (
-        <div className="flex items-start gap-3 rounded-xl border border-pine-edge bg-card px-3.5 py-2.5">
-          <span aria-hidden="true" className="mt-0.5 text-pine">●</span>
+        <div className="flex items-start gap-3 rounded-xl border border-edge-strong bg-card px-3.5 py-2.5">
+          <span aria-hidden="true" className="mt-0.5 text-sign">●</span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[14.5px] font-semibold">{place.name || place.address || 'Vị trí đã ghim'}</span>
             {place.name && place.address && <span className="truncate text-[12px] text-muted">{place.address}</span>}
             {openUrl && (
-              <a href={openUrl} target="_blank" rel="noreferrer" className="mt-0.5 text-[12.5px] font-semibold text-pine">
+              <a href={openUrl} target="_blank" rel="noreferrer" className="mt-0.5 text-[12.5px] font-semibold text-sign">
                 Xem trên Google Maps ↗
               </a>
             )}
           </span>
-          <button type="button" onClick={() => setEditing(true)} className="shrink-0 text-[13px] font-semibold text-pine">
+          <button type="button" onClick={() => setEditing(true)} className="shrink-0 text-[13px] font-semibold text-sign">
             Đổi
           </button>
         </div>
@@ -138,7 +138,7 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
           )}
           {linkMsg && <span className="text-[12px] text-muted">{linkMsg}</span>}
           {link && !place && (
-            <span className="text-[12px] text-pine">
+            <span className="text-[12px] text-sign">
               ✓ Đã lưu link Google Maps.{' '}
               <a href={link} target="_blank" rel="noreferrer" className="font-semibold underline">
                 Mở thử ↗
@@ -148,7 +148,7 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
           {(place || link) && (
             <div className="flex justify-between gap-3">
               {place ? (
-                <button type="button" onClick={() => setEditing(false)} className="text-[13px] font-semibold text-pine">
+                <button type="button" onClick={() => setEditing(false)} className="text-[13px] font-semibold text-sign">
                   ← Giữ vị trí đang có
                 </button>
               ) : (
