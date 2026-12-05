@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carCalendar, dueText, fuelLiters, reminders, type Car } from './cars'
+import { carCalendar, dueText, fuelLiters, reminders, reminderText, type Car } from './cars'
 
 const fortuner: Car = { id: 'c1', name: 'Fortuner', plate: '30G-415.82', inspection: '2027-02-10', insurance: '2027-06-01', bodyInsurance: null }
 const vf8: Car = { id: 'c2', name: 'VF8', insurance: '2027-01-05' }
@@ -11,6 +11,18 @@ describe('reminders', () => {
       ['VF8', 'insurance', -15],
       ['Fortuner', 'inspection', 21],
     ])
+  })
+
+  it('nhắc cả mốc bảo dưỡng theo km', () => {
+    const car: Car = { id: 'c3', name: 'CX5', odo: 49_200, upcoming: [{ kind: 'oil', label: 'Thay dầu', odo: 49_800, date: '2027-06-01' }] }
+    const r = reminders([car, fortuner], '2027-01-20')
+    expect(r.map((x) => [x.key, x.kmLeft])).toEqual([
+      ['service-oil', 600],
+      ['inspection', null],
+    ])
+    expect(reminderText(r[0])).toBe('còn 600 km')
+    expect(reminderText({ daysLeft: 40, kmLeft: -300 })).toBe('quá 300 km')
+    expect(reminderText({ daysLeft: 5, kmLeft: 5_000 })).toBe('còn 5 ngày')
   })
 
   it('không có hạn nào thì không nhắc', () => {

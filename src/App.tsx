@@ -17,6 +17,7 @@ import { CreateTrip } from './screens/CreateTrip'
 import { Home } from './screens/Home'
 import { Join } from './screens/Join'
 import { Garage } from './screens/Garage'
+import { CarBook, ServiceForm } from './screens/CarService'
 
 export default function App() {
   return (
@@ -27,6 +28,9 @@ export default function App() {
           <Route path="/tao-chuyen" element={<CreateTrip />} />
           <Route path="/j/:code" element={<Join />} />
           <Route path="/xe" element={<Garage />} />
+          <Route path="/xe/:carId" element={<CarBook />} />
+          <Route path="/xe/:carId/moi" element={<ServiceForm />} />
+          <Route path="/xe/:carId/sua/:logId" element={<ServiceForm />} />
           <Route path="/t/:tripId" element={<TripLayout />}>
             <Route index element={<Overview />} />
             <Route path="lich-trinh" element={<Itinerary />} />

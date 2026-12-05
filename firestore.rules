@@ -28,8 +28,8 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, write: if signedIn() && uid() == userId;
 
-      // Xe của mình: hạn đăng kiểm, bảo hiểm. Chỉ chủ xe đọc, sửa.
-      match /cars/{carId} {
+      // Xe của mình (hạn đăng kiểm, bảo hiểm) và sổ bảo dưỡng của xe. Chỉ chủ xe đọc, sửa.
+      match /cars/{path=**} {
         allow read, write: if signedIn() && uid() == userId;
       }
     }
