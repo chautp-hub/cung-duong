@@ -161,7 +161,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           </Field>
         </div>
 
-        <span className="text-[12px] font-semibold tracking-wide text-muted">CÁCH CHIA</span>
+        <span className="display text-[20px] font-semibold text-ink">Cách chia</span>
         <Segmented<Mode>
           value={mode}
           onChange={setMode}

@@ -30,6 +30,9 @@ export function Overview() {
     : dayIndex < 1
       ? `Còn ${1 - dayIndex} ngày nữa, đi ${days.length} ngày`
       : 'Chuyến đã kết thúc'
+  // Điểm đầu và cuối có vị trí trong ngày (bỏ qua mục như "Ăn tối" chưa ghim).
+  const pinned = dayStops.filter((s) => s.place)
+  const ends = pinned.length >= 2 ? [pinned[0], pinned.at(-1)!] : dayStops.length >= 2 ? [dayStops[0], dayStops.at(-1)!] : null
   const avg = members.length ? Math.round(money.totalSpent / members.length / 1000) * 1000 : 0
 
   return (
@@ -54,7 +57,7 @@ export function Overview() {
           <span className="flex min-w-0 flex-col gap-0.5 pb-1">
             <span className="text-[14px] text-white/70">{current ? `Hôm nay, ngày ${shown.n}` : `Ngày ${shown.n}`}</span>
             <span className="display text-[21px] leading-tight font-semibold">
-              {dayStops.length > 0 ? `${placeName(dayStops[0])} đến ${placeName(dayStops.at(-1)!)}` : 'Chưa có điểm dừng'}
+              {ends ? `${placeName(ends[0])} đến ${placeName(ends[1])}` : dayStops.length > 0 ? placeName(dayStops[0]) : 'Chưa có điểm dừng'}
             </span>
             <span className="text-[14px] text-white/70">
               {shownRoute ? `${formatDistance(shownRoute.distanceMeters)}, khoảng ${formatDuration(shownRoute.durationSec)} lái` : `${members.length} người, ${vehicles.length} xe`}

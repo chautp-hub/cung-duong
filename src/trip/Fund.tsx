@@ -100,7 +100,7 @@ export function Fund() {
 
       {fund.length > 0 && (
         <section className="flex flex-col gap-1.5">
-          <span className="px-0.5 text-[12px] font-semibold tracking-wide text-muted">LỊCH SỬ GÓP</span>
+          <span className="px-0.5 display text-[20px] font-semibold text-ink">Lịch sử góp</span>
           <Card className="overflow-hidden">
             {[...fund]
               .sort((a, b) => b.date.localeCompare(a.date))

@@ -48,9 +48,9 @@ export function Members() {
 
       {groups.map((g) => (
         <div key={g.key} className="flex flex-col gap-1.5">
-          <div className="flex justify-between px-0.5 text-[12px] font-semibold tracking-wide text-muted uppercase">
-            <span>{g.title}</span>
-            <span>{g.plate}</span>
+          <div className="flex items-center justify-between px-0.5">
+            <span className="display text-[20px] font-semibold text-ink">{g.title}</span>
+            {g.plate && <span className="display rounded-[3px] border-2 border-ink bg-card px-1.5 text-[15px] leading-tight font-semibold">{g.plate}</span>}
           </div>
           <Card className="overflow-hidden">
             {g.people.length === 0 && <p className="m-0 px-4 py-3 text-[13px] text-muted">Chưa có ai trên xe này</p>}
@@ -231,7 +231,7 @@ function VehicleEditor() {
           <input className={inputCls} value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="30G-415.82" aria-label="Biển số" />
         </div>
         <button className="btn-secondary h-11!" disabled={!name.trim()}>
-          + Thêm xe
+          Thêm xe
         </button>
       </form>
     </Card>

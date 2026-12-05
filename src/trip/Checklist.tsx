@@ -43,7 +43,7 @@ export function Checklist() {
             setText('')
           }}
         >
-          <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Thêm món" aria-label="Thêm món" />
+          <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="Thêm món đồ, ví dụ áo mưa" aria-label="Thêm món" />
           <button className="btn-primary w-20! shrink-0" disabled={!text.trim()}>
             Thêm
           </button>

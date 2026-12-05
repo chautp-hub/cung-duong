@@ -5,7 +5,7 @@ import { STOP_PRESETS, type DayDoc, type Stop } from '../data/types'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
 import { formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, type DayRoute, type LatLng } from '../lib/geo'
 import { computeRoute } from '../lib/osm'
-import { Card, Chip, Empty, Field, inputCls, TopBar } from '../ui'
+import { Card, Chip, Empty, Field, inputCls, KmPost, TopBar } from '../ui'
 import { placeName, planDay, routeFor, type DayPlan } from './dayRoute'
 import { LocationField, type LocationValue } from './LocationField'
 import { TripMap, type MapPoint } from './TripMap'
@@ -41,9 +41,19 @@ export function Itinerary() {
   // Điểm gần nhất đã ghim, để gợi ý địa điểm ưu tiên quanh đó (nhiều nơi trùng tên).
   const near = [...list].reverse().find((s) => s.place)?.place ?? plan.start?.place ?? stops.data.find((s) => s.place)?.place ?? null
 
-  const legTo = (s: Stop) => {
+  /** Km tích luỹ trong ngày tại điểm dừng (null nếu chưa ghim). */
+  const kmAt = (s: Stop): number | null => {
     const i = plan.pointIndex.get(s.id) ?? -1
-    return route && i > 0 ? route.legs[i - 1] : undefined
+    if (i < 0) return null
+    if (!route) return i === 0 || (plan.start && i === 1) ? 0 : null
+    return Math.round(route.legs.slice(0, i).reduce((sum, l) => sum + l.distanceMeters, 0) / 1000)
+  }
+  /** Chặng từ điểm dừng thứ i tới điểm có ghim kế tiếp. */
+  const nextLeg = (i: number) => {
+    if (!route) return undefined
+    const from = plan.pointIndex.get(list[i].id) ?? -1
+    if (from < 0 || from >= route.legs.length) return undefined
+    return route.legs[from]
   }
 
   return (
@@ -59,10 +69,10 @@ export function Itinerary() {
               setDay(d.n)
               setEditing(null)
             }}
-            className={`flex shrink-0 flex-col items-center rounded-xl border px-3.5 py-1.5 ${d.n === day ? 'border-road bg-road text-white' : 'border-edge bg-card'}`}
+            className={`flex shrink-0 flex-col items-start rounded-md border px-3.5 py-1.5 ${d.n === day ? 'border-road bg-road text-white' : 'border-edge-strong bg-card'}`}
           >
-            <span className="text-[13px] font-bold">Ngày {d.n}</span>
-            <span className={`text-[11.5px] ${d.n === day ? 'text-[#CFE3D7]' : 'text-muted'}`}>{shortDate(d.date)}</span>
+            <span className="display text-[18px] leading-tight font-semibold">Ngày {d.n}</span>
+            <span className={`text-[13px] ${d.n === day ? 'text-white/70' : 'text-muted'}`}>{shortDate(d.date)}</span>
           </button>
         ))}
       </div>
@@ -71,12 +81,12 @@ export function Itinerary() {
 
       {(route || mapsUrl) && (
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13.5px] font-semibold">
-            {route ? `${formatDistance(route.distanceMeters)} · ${formatDuration(route.durationSec)} lái` : ''}
-            {plan.start && route ? <span className="font-normal text-muted"> · từ {placeName(plan.start)}</span> : null}
+          <span className="flex flex-col">
+            {route && <span className="display text-[22px] leading-tight font-semibold">{formatDistance(route.distanceMeters)}, {formatDuration(route.durationSec)} lái</span>}
+            {plan.start && route ? <span className="text-[14px] text-muted">Xuất phát từ {placeName(plan.start)}</span> : null}
           </span>
           {mapsUrl && (
-            <a href={mapsUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[13px] font-semibold text-sign">
+            <a href={mapsUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[15px] font-semibold text-sign">
               Mở Google Maps ↗
             </a>
           )}
@@ -88,28 +98,35 @@ export function Itinerary() {
       )}
 
       {list.length > 0 && (
-        <ol className="m-0 flex list-none flex-col p-0">
+        <ol className="m-0 flex list-none flex-col p-0" aria-label={`Các điểm dừng ngày ${day}`}>
           {list.map((s, i) => {
-            const leg = legTo(s)
+            const km = kmAt(s)
+            const first = i === 0
+            const last = i === list.length - 1
             return (
-              <li key={s.id} className="flex flex-col">
-                {leg && (
-                  <span className="ml-15 pb-1.5 text-[12px] font-medium text-muted">
-                    ↓ {formatDistance(leg.distanceMeters)} · {formatDuration(leg.durationSec)}
+              <li key={s.id} className="grid grid-cols-[52px_1fr] gap-x-3">
+                {/* Con đường: dải nhựa có vạch vàng, mỗi điểm dừng có ghim là một cột cây số. */}
+                <div className="relative flex items-start justify-center" aria-hidden="true">
+                  <span className={`absolute w-3.5 bg-road ${first ? 'top-5' : 'top-0'} ${last ? 'h-5' : 'bottom-0'}`}>
+                    <span className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[repeating-linear-gradient(180deg,var(--color-line)_0_8px,transparent_8px_14px)]" />
                   </span>
-                )}
-                <div className="flex gap-3">
-                  <div className="flex w-12 shrink-0 flex-col items-center pt-3.5">
-                    <span className="text-[13px] font-bold">{s.time || '--:--'}</span>
-                    {i < list.length - 1 && <span className="mt-1.5 w-0.5 flex-1 bg-edge-strong" />}
-                  </div>
-                  <div className="flex-1 pb-2.5">
-                    {editing !== 'new' && editing?.id === s.id ? (
-                      <StopForm day={day} stop={s} near={near} onDone={() => setEditing(null)} />
-                    ) : (
-                      <StopCard stop={s} index={i} canEdit={canEditPlan} onEdit={() => setEditing(s)} />
-                    )}
-                  </div>
+                  {km !== null ? (
+                    <KmPost value={km} size={38} className="relative mt-1" />
+                  ) : (
+                    <span className="relative mt-3.5 size-4 rounded-full border-[3px] border-road bg-paper" />
+                  )}
+                </div>
+                <div className={`min-w-0 ${last ? 'pb-2' : 'pb-5'}`}>
+                  {editing !== 'new' && editing?.id === s.id ? (
+                    <StopForm day={day} stop={s} near={near} onDone={() => setEditing(null)} />
+                  ) : (
+                    <StopRow stop={s} canEdit={canEditPlan} onEdit={() => setEditing(s)} />
+                  )}
+                                    {nextLeg(i) && (
+                    <p className="m-0 mt-3 text-[14px] text-muted">
+                      {formatDistance(nextLeg(i)!.distanceMeters)} tới điểm sau, khoảng {formatDuration(nextLeg(i)!.durationSec)}
+                    </p>
+                  )}
                 </div>
               </li>
             )
@@ -122,7 +139,7 @@ export function Itinerary() {
           <StopForm day={day} near={near} onDone={() => setEditing(null)} />
         ) : (
           <button onClick={() => setEditing('new')} className="btn-secondary">
-            + Thêm điểm dừng
+            Thêm điểm dừng
           </button>
         ))}
     </>
@@ -147,22 +164,20 @@ function useAutoRoute(day: number, plan: DayPlan, route: DayRoute | null, allowe
   }, [day, plan, route, allowed, path])
 }
 
-function StopCard({ stop: s, index, canEdit, onEdit }: { stop: Stop; index: number; canEdit: boolean; onEdit: () => void }) {
+function StopRow({ stop: s, canEdit, onEdit }: { stop: Stop; canEdit: boolean; onEdit: () => void }) {
   const where = s.place ? s.place.name || s.place.address : null
   const openUrl = s.link || (s.place ? googleMapsPlaceUrl(s.place) : null)
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-edge bg-card px-4 py-3">
-      <span aria-hidden="true" className={`mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${s.place ? 'bg-road' : 'bg-edge'}`}>
-        {index + 1}
-      </span>
-      <button type="button" disabled={!canEdit} onClick={onEdit} aria-label={`Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col gap-0.5 text-left disabled:opacity-100">
-        <span className="text-[15px] font-semibold">{s.name}</span>
-        <span className={`text-[13px] ${where ? 'text-ink' : 'text-muted'}`}>{where ? `📍 ${where}` : 'Chưa có vị trí'}</span>
-        {s.note && <span className="text-[12.5px] text-muted">{s.note}</span>}
+    <div className="flex items-start gap-3 pt-1">
+      <button type="button" disabled={!canEdit} onClick={onEdit} aria-label={`Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col text-left disabled:opacity-100">
+        <span className="display text-[16px] font-semibold text-muted">{s.time || 'Chưa đặt giờ'}</span>
+        <span className="display text-[23px] leading-tight font-semibold">{s.name}</span>
+        <span className={`text-[15px] ${where ? 'text-ink' : 'text-muted'}`}>{where ?? 'Chưa có vị trí'}</span>
+        {s.note && <span className="mt-0.5 text-[14px] text-muted">{s.note}</span>}
       </button>
       {openUrl && (
-        <a href={openUrl} target="_blank" rel="noreferrer" className="shrink-0 pt-0.5 text-[12.5px] font-semibold text-sign">
-          Chỉ đường ↗
+        <a href={openUrl} target="_blank" rel="noreferrer" className="mt-6 shrink-0 rounded-md border border-edge-strong bg-card px-3 py-1.5 text-[14px] font-semibold text-sign">
+          Chỉ đường
         </a>
       )}
     </div>

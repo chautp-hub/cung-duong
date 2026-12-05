@@ -40,9 +40,9 @@ export function Settle() {
 
           {money.transfers.length > 0 ? (
             <section className="flex flex-col gap-1.5">
-              <div className="flex justify-between px-0.5 text-[12px] font-semibold tracking-wide text-muted">
-                <span>{money.transfers.length} LẦN CHUYỂN KHOẢN</span>
-                <span>Chạm để xem mã QR</span>
+              <div className="flex items-baseline justify-between px-0.5">
+                <span className="display text-[20px] font-semibold text-ink">{money.transfers.length} lần chuyển khoản</span>
+                <span className="text-[14px] text-muted">Chạm để xem mã QR</span>
               </div>
               <Card className="overflow-hidden">
                 {money.transfers.map((t) => (
@@ -65,7 +65,7 @@ export function Settle() {
           )}
 
           <section className="flex flex-col gap-1.5">
-            <span className="px-0.5 text-[12px] font-semibold tracking-wide text-muted">SỐ DƯ TỪNG NGƯỜI</span>
+            <span className="px-0.5 display text-[20px] font-semibold text-ink">Số dư từng người</span>
             <Card className="overflow-hidden">
               {members.map((m) => {
                 const b = money.balances?.[m.id] ?? 0
