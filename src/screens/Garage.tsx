@@ -29,11 +29,11 @@ export function Garage() {
   const list = [...cars.data].sort((a, b) => a.name.localeCompare(b.name, 'vi'))
   return (
     <Screen>
-      <TopBar title="Xe của bạn" back="/" />
+      <TopBar title="Xe của tôi" back="/" />
       <p className="-mt-2 m-0 text-[15px] text-muted">
         Lưu hạn đăng kiểm, bảo hiểm để app nhắc trước {REMIND_DAYS} ngày. Khi tạo chuyến, chọn xe ở đây cho nhanh.
       </p>
-      {!cars.loading && list.length === 0 && editing !== 'new' && <Empty title="Chưa có xe nào">Thêm xe của bạn để không lỡ hạn đăng kiểm.</Empty>}
+      {!cars.loading && list.length === 0 && editing !== 'new' && <Empty title="Chưa có xe nào">Thêm xe để không lỡ hạn đăng kiểm.</Empty>}
       {list.map((car) =>
         editing === car.id ? (
           <CarForm key={car.id} uid={user.uid} car={car} onDone={() => setEditing(null)} />

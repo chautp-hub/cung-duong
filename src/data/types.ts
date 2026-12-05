@@ -79,7 +79,7 @@ export interface Vehicle {
   seats?: number
   /** Lít/100 km, để ước tính xăng. */
   fuel?: number | null
-  /** Xe lấy từ "Xe của bạn" của ai đó (users/{uid}/cars/{carId}). */
+  /** Xe lấy từ "Xe của tôi" của ai đó (users/{uid}/cars/{carId}). */
   carId?: string | null
 }
 
