@@ -7,12 +7,13 @@ import type { AlertDoc } from '../data/types'
 import { ago, distance, mapsLink, smsHref, sosText } from '../lib/convoy'
 import { db } from '../lib/firebase'
 import { formatDistance } from '../lib/geo'
+import { isIOS } from '../lib/install'
 import { inputCls } from '../ui'
 import { locateOnce, shareState, useNow } from './liveShare'
 import { useTrip } from './TripContext'
 
 const HOLD_MS = 1500
-const ios = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+const ios = () => isIOS(navigator.userAgent, navigator.maxTouchPoints)
 
 /** Các SOS chưa xử lý của chuyến, mới nhất trước. */
 // eslint-disable-next-line react-refresh/only-export-components

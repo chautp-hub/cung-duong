@@ -7,6 +7,7 @@ import { dayMonth } from '../lib/dates'
 import { Empty, inputCls } from '../ui'
 import { firebaseReady } from '../lib/firebase'
 import { CarReminders } from './Garage'
+import { InstallPill } from '../InstallGuide'
 
 export function Home() {
   const { user, loading, signInWithGoogle, signOut } = useAuth()
@@ -26,6 +27,7 @@ export function Home() {
         </div>
         <div className="road-line" />
         <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-6 pt-6 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+          <InstallPill inline />
           <button onClick={() => void signInWithGoogle()} className="btn-primary bg-white! text-road!">
             Đăng nhập bằng Google
           </button>
@@ -59,6 +61,7 @@ export function Home() {
       </header>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
         <CarReminders uid={user.uid} />
+        <InstallPill inline />
         <TripList uid={user.uid} />
         <div className="mt-auto flex flex-col gap-3 pt-4">
           <Link to="/tao-chuyen" className="btn-primary">
