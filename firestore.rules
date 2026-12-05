@@ -27,6 +27,11 @@ service cloud.firestore {
     // Hồ sơ người dùng: tự đọc, tự sửa.
     match /users/{userId} {
       allow read, write: if signedIn() && uid() == userId;
+
+      // Xe của mình: hạn đăng kiểm, bảo hiểm. Chỉ chủ xe đọc, sửa.
+      match /cars/{carId} {
+        allow read, write: if signedIn() && uid() == userId;
+      }
     }
 
     // Mã mời → tripId. Ai đã đăng nhập (kể cả khách) cũng tra được một mã cụ thể,

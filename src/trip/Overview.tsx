@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useCollectionData } from '../data/hooks'
 import { CATEGORIES, type DayDoc, type Stop } from '../data/types'
 import { formatDistance, formatDuration } from '../lib/geo'
+import { fuelLiters } from '../lib/cars'
 import { placeName, planDay, routeFor } from './dayRoute'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
 import { formatBalance, formatDong } from '../lib/format'
@@ -24,6 +25,8 @@ export function Overview() {
   const doneKm = routes.slice(0, Math.max(0, Math.min(days.length, dayIndex - 1))).reduce((s, r) => s + (r?.distanceMeters ?? 0), 0)
   const myBalance = me && money.balances ? money.balances[me.id] : 0
   const budgetTotal = budget.reduce((s, b) => s + b.amount, 0)
+  const fueled = vehicles.filter((v) => v.fuel)
+  const liters = fueled.reduce((s, v) => s + fuelLiters(totalKm / 1000, v.fuel!), 0)
 
   const status = current
     ? `Ngày ${current.n} trên ${days.length}, ${shortDate(current.date)}`
@@ -88,6 +91,11 @@ export function Overview() {
             {budgetTotal ? `Đã dùng ${Math.round((money.totalSpent / budgetTotal) * 100)}%` : 'Đặt ngân sách'}
           </Link>
         </div>
+        {totalKm > 0 && liters > 0 && (
+          <p className="m-0 text-[15px] text-muted">
+            Xăng ước tính khoảng <b className="text-ink">{liters} lít</b> cho {fueled.length > 1 ? `${fueled.length} xe` : fueled[0].name} chạy {formatDistance(totalKm)}.
+          </p>
+        )}
         {budgetTotal === 0 && expenses.length === 0 && <p className="m-0 text-[15px] text-muted">Chưa có khoản chi nào. Trưởng đoàn đặt ngân sách cho từng hạng mục để cả đoàn theo dõi.</p>}
         {CATEGORIES.map((c) => {
           const spent = expenses.filter((e) => e.category === c.id).reduce((s, e) => s + e.amount, 0)

@@ -36,6 +36,10 @@ export interface Vehicle {
   name: string
   plate?: string
   seats?: number
+  /** Lít/100 km, để ước tính xăng. */
+  fuel?: number | null
+  /** Xe lấy từ "Xe của bạn" của ai đó (users/{uid}/cars/{carId}). */
+  carId?: string | null
 }
 
 export const STOP_KINDS = ['Ăn', 'Ngủ', 'Ngắm cảnh', 'Đổ xăng', 'Nghỉ', 'Khác'] as const
