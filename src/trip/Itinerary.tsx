@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCollectionData } from '../data/hooks'
 import { newId, remove, setAt } from '../data/ops'
-import { STOP_KINDS, type DayDoc, type Stop } from '../data/types'
+import { STOP_PRESETS, type DayDoc, type Stop } from '../data/types'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
-import { formatDistance, formatDuration, googleMapsDirUrl, type DayRoute, type LatLng } from '../lib/geo'
+import { formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, type DayRoute, type LatLng } from '../lib/geo'
 import { computeRoute } from '../lib/osm'
-import { Card, Empty, Field, inputCls, TopBar } from '../ui'
-import { planDay, routeFor, type DayPlan } from './dayRoute'
-import { PlaceInput } from './PlaceInput'
+import { Card, Chip, Empty, Field, inputCls, TopBar } from '../ui'
+import { placeName, planDay, routeFor, type DayPlan } from './dayRoute'
+import { LocationField, type LocationValue } from './LocationField'
 import { TripMap, type MapPoint } from './TripMap'
 import { useTrip } from './TripContext'
 
@@ -27,14 +27,15 @@ export function Itinerary() {
 
   const mapPoints = useMemo<MapPoint[]>(() => {
     const pts: MapPoint[] = []
-    if (plan.start?.place) pts.push({ loc: plan.start.place, label: '•', title: `Xuất phát: ${plan.start.name}`, muted: true })
-    list.forEach((s, i) => s.place && pts.push({ loc: s.place, label: String(i + 1), title: s.name }))
+    if (plan.start?.place) pts.push({ loc: plan.start.place, label: '•', title: `Xuất phát: ${placeName(plan.start)}`, muted: true })
+    list.forEach((s, i) => s.place && pts.push({ loc: s.place, label: String(i + 1), title: [s.name, s.place.name].filter(Boolean).join(' · ') }))
     return pts
   }, [plan, list])
 
   const mapsUrl = googleMapsDirUrl([
-    ...(plan.start ? [{ name: plan.start.name, loc: plan.start.place ?? undefined }] : day === 1 && trip.origin ? [{ name: trip.origin }] : []),
-    ...list.map((s) => ({ name: s.place?.address || s.name, loc: s.place ?? undefined })),
+    ...(plan.start?.place ? [{ name: placeName(plan.start), loc: plan.start.place }] : day === 1 && trip.origin ? [{ name: trip.origin }] : []),
+    // Chỉ điểm đã có vị trí: nội dung như "Nghỉ ăn trưa" không chỉ đường được.
+    ...list.filter((s) => s.place).map((s) => ({ name: placeName(s), loc: s.place! })),
   ])
 
   // Điểm gần nhất đã ghim, để gợi ý địa điểm ưu tiên quanh đó (nhiều nơi trùng tên).
@@ -72,7 +73,7 @@ export function Itinerary() {
         <div className="flex items-center justify-between gap-3">
           <span className="text-[13.5px] font-semibold">
             {route ? `${formatDistance(route.distanceMeters)} · ${formatDuration(route.durationSec)} lái` : ''}
-            {plan.start && route ? <span className="font-normal text-muted"> · từ {plan.start.name}</span> : null}
+            {plan.start && route ? <span className="font-normal text-muted"> · từ {placeName(plan.start)}</span> : null}
           </span>
           {mapsUrl && (
             <a href={mapsUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[13px] font-semibold text-pine">
@@ -106,23 +107,7 @@ export function Itinerary() {
                     {editing !== 'new' && editing?.id === s.id ? (
                       <StopForm day={day} stop={s} near={near} onDone={() => setEditing(null)} />
                     ) : (
-                      <button
-                        disabled={!canEditPlan}
-                        onClick={() => setEditing(s)}
-                        className="flex w-full items-start gap-3 rounded-2xl border border-edge bg-card px-4 py-3 text-left disabled:opacity-100"
-                      >
-                        <span aria-hidden="true" className={`mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${s.place ? 'bg-pine' : 'bg-edge'}`}>
-                          {i + 1}
-                        </span>
-                        <span className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-[15px] font-semibold">{s.name}</span>
-                          <span className="text-[12.5px] text-muted">
-                            {s.kind}
-                            {s.note ? ` · ${s.note}` : ''}
-                            {!s.place ? ' · chưa ghim bản đồ' : ''}
-                          </span>
-                        </span>
-                      </button>
+                      <StopCard stop={s} index={i} canEdit={canEditPlan} onEdit={() => setEditing(s)} />
                     )}
                   </div>
                 </div>
@@ -162,13 +147,41 @@ function useAutoRoute(day: number, plan: DayPlan, route: DayRoute | null, allowe
   }, [day, plan, route, allowed, path])
 }
 
+function StopCard({ stop: s, index, canEdit, onEdit }: { stop: Stop; index: number; canEdit: boolean; onEdit: () => void }) {
+  const where = s.place ? s.place.name || s.place.address : null
+  const openUrl = s.link || (s.place ? googleMapsPlaceUrl(s.place) : null)
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border border-edge bg-card px-4 py-3">
+      <span aria-hidden="true" className={`mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${s.place ? 'bg-pine' : 'bg-edge'}`}>
+        {index + 1}
+      </span>
+      <button type="button" disabled={!canEdit} onClick={onEdit} aria-label={`Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col gap-0.5 text-left disabled:opacity-100">
+        <span className="text-[15px] font-semibold">{s.name}</span>
+        <span className={`text-[13px] ${where ? 'text-ink' : 'text-muted'}`}>{where ? `📍 ${where}` : 'Chưa có vị trí'}</span>
+        {s.note && <span className="text-[12.5px] text-muted">{s.note}</span>}
+      </button>
+      {openUrl && (
+        <a href={openUrl} target="_blank" rel="noreferrer" className="shrink-0 pt-0.5 text-[12.5px] font-semibold text-pine">
+          Chỉ đường ↗
+        </a>
+      )}
+    </div>
+  )
+}
+
 function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?: LatLng | null; onDone: () => void }) {
   const { path } = useTrip()
+  // Điểm dừng cũ: tên là tên chỗ, chưa có nội dung riêng.
+  const legacy = Boolean(stop?.place && !stop.place.name)
   const [name, setName] = useState(stop?.name ?? '')
   const [time, setTime] = useState(stop?.time ?? '')
-  const [kind, setKind] = useState(stop?.kind ?? 'Ngắm cảnh')
   const [note, setNote] = useState(stop?.note ?? '')
-  const [place, setPlace] = useState<Stop['place']>(stop?.place ?? null)
+  const [loc, setLoc] = useState<LocationValue>({
+    place: stop?.place ? { ...stop.place, name: stop.place.name || (legacy ? stop.name : undefined) } : null,
+    link: stop?.link ?? null,
+  })
+  const preset = STOP_PRESETS.find((p) => p.label === name.trim())
+  const title = name.trim() || loc.place?.name || ''
 
   return (
     <Card className="flex flex-col gap-3 p-4">
@@ -176,37 +189,40 @@ function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?
         className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault()
-          if (!name.trim()) return
+          if (!title) return
           const id = stop?.id ?? newId(path('stops'))
-          setAt(path(`stops/${id}`), { day, name: name.trim(), time, kind, note: note.trim(), order: stop?.order ?? Date.now(), place: place ?? null })
+          setAt(path(`stops/${id}`), {
+            day,
+            name: title,
+            time,
+            kind: preset?.kind ?? stop?.kind ?? 'Khác',
+            note: note.trim(),
+            order: stop?.order ?? Date.now(),
+            place: loc.place ? { id: loc.place.id, lat: loc.place.lat, lng: loc.place.lng, address: loc.place.address, name: loc.place.name ?? '' } : null,
+            link: loc.link,
+          })
           onDone()
         }}
       >
-        <Field label="Tên điểm dừng">
-          <PlaceInput
-            value={name}
-            onChange={setName}
-            picked={Boolean(place)}
-            onPick={(p) => setPlace(p ? { id: p.id, lat: p.lat, lng: p.lng, address: p.address } : null)}
-            placeholder="Cột cờ Lũng Cú"
-            near={stop?.place ?? near}
-          />
+        <Field label="Nội dung">
+          <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nghỉ ăn trưa" autoFocus={!stop} />
         </Field>
+        <div className="-mx-4 -mt-1 flex gap-1.5 overflow-x-auto px-4 pb-1" aria-label="Gợi ý nội dung">
+          {STOP_PRESETS.map((p) => (
+            <Chip key={p.label} active={name.trim() === p.label} onClick={() => setName(p.label)}>
+              {p.label}
+            </Chip>
+          ))}
+        </div>
+        <LocationField value={loc} onChange={setLoc} near={near} />
         <div className="grid grid-cols-2 gap-2">
           <Field label="Giờ">
             <input type="time" className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} />
           </Field>
-          <Field label="Loại">
-            <select className={inputCls} value={kind} onChange={(e) => setKind(e.target.value)}>
-              {STOP_KINDS.map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
+          <Field label="Ghi chú">
+            <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="SĐT, đặt trước…" />
           </Field>
         </div>
-        <Field label="Ghi chú">
-          <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Đặt trước, SĐT chủ nhà…" />
-        </Field>
         <div className="flex gap-2">
           {stop && (
             <button
@@ -225,7 +241,7 @@ function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?
           <button type="button" onClick={onDone} className="btn-secondary h-11! flex-1">
             Huỷ
           </button>
-          <button className="btn-primary h-11! flex-1" disabled={!name.trim()}>
+          <button className="btn-primary h-11! flex-1" disabled={!title}>
             Lưu
           </button>
         </div>

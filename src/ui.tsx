@@ -58,6 +58,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
       {options.map((o) => (
         <button
           key={o.value}
+          type="button"
           role="radio"
           aria-checked={value === o.value}
           disabled={o.disabled}
@@ -74,6 +75,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       aria-pressed={active}
       className={`h-9 shrink-0 rounded-full border px-3.5 text-[13px] font-semibold ${active ? 'border-pine bg-pine text-white' : 'border-edge bg-card text-ink'}`}

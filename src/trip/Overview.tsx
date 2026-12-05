@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { useCollectionData } from '../data/hooks'
 import { CATEGORIES, type DayDoc, type Stop } from '../data/types'
 import { formatDistance, formatDuration } from '../lib/geo'
-import { planDay, routeFor } from './dayRoute'
+import { placeName, planDay, routeFor } from './dayRoute'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
 import { formatBalance, formatDong } from '../lib/format'
 import { Bar, Card, TopBar } from '../ui'
@@ -49,7 +49,7 @@ export function Overview() {
           <span className="text-white">Xem lịch trình ›</span>
         </span>
         <span className="text-[19px] font-bold">
-          {dayStops.length > 0 ? `${dayStops[0].name} → ${dayStops.at(-1)!.name}` : `Ngày ${shown.n}: chưa có điểm dừng`}
+          {dayStops.length > 0 ? `${placeName(dayStops[0])} → ${placeName(dayStops.at(-1)!)}` : `Ngày ${shown.n}: chưa có điểm dừng`}
         </span>
         <span className="flex gap-4 text-[13px] text-[#E4EFE8]">
           {shownRoute && <span>{formatDistance(shownRoute.distanceMeters)}</span>}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Stop } from '../data/types'
-import { planDay, routeFor } from './dayRoute'
+import { placeName, planDay, routeFor } from './dayRoute'
 
 const stop = (id: string, day: number, time: string, lat?: number): Stop => ({
   id, day, time, name: id, kind: 'Khác', order: 0,
@@ -30,5 +30,14 @@ describe('planDay', () => {
     expect(p.points).toHaveLength(2)
     expect(routeFor(p, { key: 'cu', distanceMeters: 1, durationSec: 1, legs: [], polyline: '' })).toBeNull()
     expect(routeFor(planDay([stop('a', 1, '', 21)], 1), undefined)).toBeNull()
+  })
+})
+
+describe('placeName', () => {
+  const base = { id: 'a', day: 1, kind: 'Ăn', order: 1 }
+  it('ưu tiên tên chỗ, điểm dừng cũ thì dùng tên điểm dừng', () => {
+    expect(placeName({ ...base, name: 'Nghỉ ăn trưa', place: { id: 'x', lat: 1, lng: 2, address: 'Mèo Vạc', name: 'Quán Bà Lan' } })).toBe('Quán Bà Lan')
+    expect(placeName({ ...base, name: 'Mèo Vạc', place: { id: 'x', lat: 1, lng: 2, address: 'Hà Giang' } })).toBe('Mèo Vạc')
+    expect(placeName({ ...base, name: 'Ăn trưa' })).toBe('Ăn trưa')
   })
 })

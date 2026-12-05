@@ -34,3 +34,8 @@ export function planDay(all: Stop[], day: number): DayPlan {
 
 /** Kết quả đã lưu còn khớp với các điểm hiện tại không. */
 export const routeFor = (plan: DayPlan, saved: DayRoute | undefined | null) => (plan.key && saved?.key === plan.key ? saved : null)
+
+/** Tên chỗ của điểm dừng. Điểm dừng cũ chưa có `place.name`: khi đó `name` chính là tên chỗ. */
+export function placeName(s: Stop): string {
+  return s.place?.name || s.name
+}
