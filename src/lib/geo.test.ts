@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodePolyline, formatDistance, formatDuration, googleMapsDirUrl, parseRoutes, routeKey, routesRequest } from './geo'
+import { decodePolyline, formatDistance, formatDuration, googleMapsDirUrl, osrmUrl, parseOsrm, parsePhoton, routeKey } from './geo'
 
 describe('geo', () => {
   it('giải mã polyline theo ví dụ của Google', () => {
@@ -25,26 +25,38 @@ describe('geo', () => {
     { lat: 23.1588, lng: 105.4119 },
   ]
 
-  it('tạo yêu cầu Routes API với điểm giữa đường', () => {
-    const r = routesRequest(pts)
-    expect(r.origin.location.latLng).toEqual({ latitude: 23.2565, longitude: 105.2537 })
-    expect(r.intermediates).toHaveLength(1)
-    expect(r.travelMode).toBe('DRIVE')
-    expect(() => routesRequest(pts.slice(0, 1))).toThrow()
+  it('tạo URL OSRM theo thứ tự kinh độ, vĩ độ', () => {
+    const url = osrmUrl(pts)
+    expect(url).toContain('/driving/105.253700,23.256500;105.411600,23.236600;105.411900,23.158800?')
+    expect(url).toContain('geometries=polyline')
+    expect(() => osrmUrl(pts.slice(0, 1))).toThrow()
   })
 
-  it('đọc kết quả Routes API', () => {
-    const route = parseRoutes(pts, {
-      routes: [{ distanceMeters: 30_000, duration: '3600s', polyline: { encodedPolyline: 'abc' }, legs: [{ distanceMeters: 20_000, duration: '2400s' }, { distanceMeters: 10_000, duration: '1200s' }] }],
+  it('đọc kết quả OSRM', () => {
+    const route = parseOsrm(pts, {
+      code: 'Ok',
+      routes: [{ distance: 22914.4, duration: 987.3, geometry: 'abc', legs: [{ distance: 11762.1, duration: 510.8 }, { distance: 11151.9, duration: 476.5 }] }],
     })
     expect(route).toEqual({
       key: routeKey(pts),
-      distanceMeters: 30_000,
-      durationSec: 3600,
+      distanceMeters: 22914,
+      durationSec: 987,
       polyline: 'abc',
-      legs: [{ distanceMeters: 20_000, durationSec: 2400 }, { distanceMeters: 10_000, durationSec: 1200 }],
+      legs: [{ distanceMeters: 11762, durationSec: 511 }, { distanceMeters: 11152, durationSec: 477 }],
     })
-    expect(parseRoutes(pts, {})).toBeNull()
+    expect(parseOsrm(pts, { code: 'NoRoute' })).toBeNull()
+  })
+
+  it('đọc kết quả Photon, bỏ trùng và địa chỉ lặp tên', () => {
+    const f = (name: string, state: string, lng: number, lat: number, id: number) => ({
+      geometry: { coordinates: [lng, lat] as [number, number] },
+      properties: { osm_type: 'N', osm_id: id, name, county: 'Mèo Vạc', state },
+    })
+    const r = parsePhoton({ features: [f('Mã Pí Lèng', 'Hà Giang', 105.41, 23.24, 1), f('Mã Pí Lèng', 'Hà Giang', 105.41, 23.24, 2), f('Mèo Vạc', 'Hà Giang', 105.4, 23.15, 3), { properties: { name: 'x' } }] })
+    expect(r).toEqual([
+      { id: 'N1', name: 'Mã Pí Lèng', address: 'Mèo Vạc, Hà Giang', lat: 23.24, lng: 105.41 },
+      { id: 'N3', name: 'Mèo Vạc', address: 'Hà Giang', lat: 23.15, lng: 105.4 },
+    ])
   })
 
   it('link Google Maps dùng toạ độ khi có', () => {

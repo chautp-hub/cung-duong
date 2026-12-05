@@ -20,7 +20,7 @@ export interface DayRoute {
   polyline: string
 }
 
-/** Giải mã encoded polyline của Google (độ chính xác 1e-5). */
+/** Giải mã encoded polyline (định dạng Google, độ chính xác 1e-5; OSRM trả về dạng này). */
 export function decodePolyline(encoded: string): LatLng[] {
   const points: LatLng[] = []
   let index = 0
@@ -45,11 +45,6 @@ export function decodePolyline(encoded: string): LatLng[] {
   return points
 }
 
-/** "1234s" → 1234 */
-export function parseDuration(s: string | undefined): number {
-  return s ? Math.round(parseFloat(s)) : 0
-}
-
 /** 132400 → "132 km", 850 → "850 m" */
 export function formatDistance(m: number): string {
   if (m < 1000) return `${Math.round(m / 10) * 10} m`
@@ -68,40 +63,65 @@ export function formatDuration(sec: number): string {
 
 export const routeKey = (points: LatLng[]) => points.map((p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join('|')
 
-/** Thân yêu cầu cho Routes API (computeRoutes). */
-export function routesRequest(points: LatLng[]) {
+const MAX_POINTS = 25
+
+/** URL tính đường lái xe qua OSRM (máy chủ routing.openstreetmap.de, miễn phí). */
+export function osrmUrl(points: LatLng[]): string {
   if (points.length < 2) throw new Error('Cần ít nhất 2 điểm')
-  if (points.length > 27) throw new Error('Tối đa 25 điểm dừng giữa đường')
-  const wp = (p: LatLng) => ({ location: { latLng: { latitude: p.lat, longitude: p.lng } } })
-  return {
-    origin: wp(points[0]),
-    destination: wp(points.at(-1)!),
-    intermediates: points.slice(1, -1).map(wp),
-    travelMode: 'DRIVE',
-    languageCode: 'vi',
-    units: 'METRIC',
-  }
+  if (points.length > MAX_POINTS) throw new Error(`Tối đa ${MAX_POINTS} điểm một ngày`)
+  const coords = points.map((p) => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';')
+  return `https://routing.openstreetmap.de/routed-car/route/v1/driving/${coords}?overview=full&geometries=polyline&steps=false`
 }
 
-interface RoutesResponse {
-  routes?: {
-    distanceMeters?: number
-    duration?: string
-    polyline?: { encodedPolyline?: string }
-    legs?: { distanceMeters?: number; duration?: string }[]
-  }[]
+export interface OsrmResponse {
+  code?: string
+  routes?: { distance?: number; duration?: number; geometry?: string; legs?: { distance?: number; duration?: number }[] }[]
 }
 
-export function parseRoutes(points: LatLng[], res: RoutesResponse): DayRoute | null {
-  const r = res.routes?.[0]
+export function parseOsrm(points: LatLng[], res: OsrmResponse): DayRoute | null {
+  const r = res.code === 'Ok' ? res.routes?.[0] : undefined
   if (!r) return null
   return {
     key: routeKey(points),
-    distanceMeters: r.distanceMeters ?? 0,
-    durationSec: parseDuration(r.duration),
-    legs: (r.legs ?? []).map((l) => ({ distanceMeters: l.distanceMeters ?? 0, durationSec: parseDuration(l.duration) })),
-    polyline: r.polyline?.encodedPolyline ?? '',
+    distanceMeters: Math.round(r.distance ?? 0),
+    durationSec: Math.round(r.duration ?? 0),
+    legs: (r.legs ?? []).map((l) => ({ distanceMeters: Math.round(l.distance ?? 0), durationSec: Math.round(l.duration ?? 0) })),
+    polyline: r.geometry ?? '',
   }
+}
+
+export interface PlaceSuggestion {
+  id: string
+  name: string
+  /** Huyện, tỉnh… để phân biệt các chỗ trùng tên. */
+  address: string
+  lat: number
+  lng: number
+}
+
+export interface PhotonResponse {
+  features?: {
+    geometry?: { coordinates?: [number, number] }
+    properties?: { osm_type?: string; osm_id?: number; name?: string; street?: string; district?: string; city?: string; county?: string; state?: string; country?: string }
+  }[]
+}
+
+/** Đọc kết quả tìm địa điểm của Photon (dữ liệu OpenStreetMap). */
+export function parsePhoton(res: PhotonResponse): PlaceSuggestion[] {
+  const out: PlaceSuggestion[] = []
+  const seen = new Set<string>()
+  for (const f of res.features ?? []) {
+    const c = f.geometry?.coordinates
+    const p = f.properties ?? {}
+    if (!c || !p.name) continue
+    const parts = [p.street, p.district, p.city, p.county, p.state].filter((x): x is string => Boolean(x) && x !== p.name)
+    const address = [...new Set(parts)].join(', ')
+    const dedupe = `${p.name}|${address}`
+    if (seen.has(dedupe)) continue
+    seen.add(dedupe)
+    out.push({ id: `${p.osm_type ?? ''}${p.osm_id ?? out.length}`, name: p.name, address, lat: c[1], lng: c[0] })
+  }
+  return out
 }
 
 /** Link mở chỉ đường trên Google Maps (không cần key). Điểm có toạ độ dùng toạ độ cho chính xác. */

@@ -3,8 +3,8 @@ import { useCollectionData } from '../data/hooks'
 import { newId, remove, setAt } from '../data/ops'
 import { STOP_KINDS, type DayDoc, type Stop } from '../data/types'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
-import { formatDistance, formatDuration, googleMapsDirUrl, type DayRoute } from '../lib/geo'
-import { computeRoute, mapsEnabled } from '../lib/google'
+import { formatDistance, formatDuration, googleMapsDirUrl, type DayRoute, type LatLng } from '../lib/geo'
+import { computeRoute } from '../lib/osm'
 import { Card, Empty, Field, inputCls, TopBar } from '../ui'
 import { planDay, routeFor, type DayPlan } from './dayRoute'
 import { PlaceInput } from './PlaceInput'
@@ -37,6 +37,9 @@ export function Itinerary() {
     ...list.map((s) => ({ name: s.place?.address || s.name, loc: s.place ?? undefined })),
   ])
 
+  // Điểm gần nhất đã ghim, để gợi ý địa điểm ưu tiên quanh đó (nhiều nơi trùng tên).
+  const near = [...list].reverse().find((s) => s.place)?.place ?? plan.start?.place ?? stops.data.find((s) => s.place)?.place ?? null
+
   const legTo = (s: Stop) => {
     const i = plan.pointIndex.get(s.id) ?? -1
     return route && i > 0 ? route.legs[i - 1] : undefined
@@ -63,7 +66,7 @@ export function Itinerary() {
         ))}
       </div>
 
-      {mapsEnabled && mapPoints.length > 0 && <TripMap points={mapPoints} polyline={route?.polyline} />}
+      {mapPoints.length > 0 && <TripMap points={mapPoints} polyline={route?.polyline} />}
 
       {(route || mapsUrl) && (
         <div className="flex items-center justify-between gap-3">
@@ -101,24 +104,22 @@ export function Itinerary() {
                   </div>
                   <div className="flex-1 pb-2.5">
                     {editing !== 'new' && editing?.id === s.id ? (
-                      <StopForm day={day} stop={s} onDone={() => setEditing(null)} />
+                      <StopForm day={day} stop={s} near={near} onDone={() => setEditing(null)} />
                     ) : (
                       <button
                         disabled={!canEditPlan}
                         onClick={() => setEditing(s)}
                         className="flex w-full items-start gap-3 rounded-2xl border border-edge bg-card px-4 py-3 text-left disabled:opacity-100"
                       >
-                        {mapsEnabled && (
-                          <span aria-hidden="true" className={`mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${s.place ? 'bg-pine' : 'bg-edge'}`}>
-                            {i + 1}
-                          </span>
-                        )}
+                        <span aria-hidden="true" className={`mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${s.place ? 'bg-pine' : 'bg-edge'}`}>
+                          {i + 1}
+                        </span>
                         <span className="flex min-w-0 flex-col gap-0.5">
                           <span className="text-[15px] font-semibold">{s.name}</span>
                           <span className="text-[12.5px] text-muted">
                             {s.kind}
                             {s.note ? ` · ${s.note}` : ''}
-                            {mapsEnabled && !s.place ? ' · chưa ghim bản đồ' : ''}
+                            {!s.place ? ' · chưa ghim bản đồ' : ''}
                           </span>
                         </span>
                       </button>
@@ -133,7 +134,7 @@ export function Itinerary() {
 
       {canEditPlan &&
         (editing === 'new' ? (
-          <StopForm day={day} onDone={() => setEditing(null)} />
+          <StopForm day={day} near={near} onDone={() => setEditing(null)} />
         ) : (
           <button onClick={() => setEditing('new')} className="btn-secondary">
             + Thêm điểm dừng
@@ -143,12 +144,12 @@ export function Itinerary() {
   )
 }
 
-/** Tính lại quãng đường của ngày khi điểm dừng đổi. Chỉ người sửa được lịch trình mới gọi Google. */
+/** Tính lại quãng đường của ngày khi điểm dừng đổi. Chỉ người sửa được lịch trình mới gọi máy chủ tính đường. */
 function useAutoRoute(day: number, plan: DayPlan, route: DayRoute | null, allowed: boolean) {
   const { path } = useTrip()
   const tried = useRef(new Set<string>())
   useEffect(() => {
-    if (!mapsEnabled || !allowed || route || !plan.key || tried.current.has(plan.key)) return
+    if (!allowed || route || !plan.key || tried.current.has(plan.key)) return
     const key = plan.key
     const points = plan.points
     const t = setTimeout(() => {
@@ -161,7 +162,7 @@ function useAutoRoute(day: number, plan: DayPlan, route: DayRoute | null, allowe
   }, [day, plan, route, allowed, path])
 }
 
-function StopForm({ day, stop, onDone }: { day: number; stop?: Stop; onDone: () => void }) {
+function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?: LatLng | null; onDone: () => void }) {
   const { path } = useTrip()
   const [name, setName] = useState(stop?.name ?? '')
   const [time, setTime] = useState(stop?.time ?? '')
@@ -188,6 +189,7 @@ function StopForm({ day, stop, onDone }: { day: number; stop?: Stop; onDone: () 
             picked={Boolean(place)}
             onPick={(p) => setPlace(p ? { id: p.id, lat: p.lat, lng: p.lng, address: p.address } : null)}
             placeholder="Cột cờ Lũng Cú"
+            near={stop?.place ?? near}
           />
         </Field>
         <div className="grid grid-cols-2 gap-2">
