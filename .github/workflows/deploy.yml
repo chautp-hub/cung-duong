@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://cungduong-6c781.web.app
+      url: https://cungduong.web.app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
