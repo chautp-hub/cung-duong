@@ -23,6 +23,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Tất toán tham lam, hoà thì theo thứ tự thành viên, nên mọi máy ra cùng kết quả.
 
 ## Dữ liệu Firestore
-`users/{uid}`, `invites/{code}` → `{ tripId }`, `trips/{tripId}` với các collection con:
-`members` (id = uid, `role`: leader | treasurer | member), `vehicles`, `days`, `stops`, `checklist`,
-`budget`, `expenses`, `fund`, `settlements`. Luật ở `firestore.rules`.
+`users/{uid}` (`tripIds`), `invites/{code}` → `{ tripId, tripName }`, `trips/{tripId}` với các collection con:
+`members` (id = uid; người không dùng app do trưởng đoàn thêm có `placeholder: true`; `role`: leader | treasurer | member),
+`vehicles`, `stops` (theo `day` số thứ tự), `checklist`, `budget` (id = hạng mục), `expenses` (lưu cả `split` và `shares`),
+`fund`, `settlements` (id = `from_to`). Kiểu dữ liệu ở `src/data/types.ts`, luật ở `firestore.rules`.
+
+## Quy ước code
+- Ghi dữ liệu qua `src/data/ops.ts` và không chờ máy chủ (`fire`), để app dùng được khi mất sóng.
+- Đọc qua `useDocData` / `useCollectionData`; dữ liệu của chuyến lấy từ `useTrip()`.
+- Link và `TopBar back` dùng đường dẫn tương đối theo URL (`relative="path"`).

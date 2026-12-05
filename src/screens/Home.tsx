@@ -1,4 +1,10 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
+import { useDocData } from '../data/hooks'
+import type { Trip } from '../data/types'
+import { dayMonth } from '../lib/dates'
+import { Empty, inputCls } from '../ui'
 import { firebaseReady } from '../lib/firebase'
 
 export function Home() {
@@ -37,14 +43,68 @@ export function Home() {
         </button>
       </header>
       <h1 className="m-0 mt-2 text-[22px] font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}</h1>
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-edge bg-card px-6 py-10 text-center">
-        <span className="text-[16px] font-semibold">Chưa có chuyến nào</span>
-        <span className="text-[14px] text-muted">Tạo chuyến đầu tiên rồi gửi mã mời cho cả nhóm.</span>
-      </div>
-      <button className="btn-primary" disabled title="Đang làm">
+      <TripList uid={user.uid} />
+      <Link to="/tao-chuyen" className="btn-primary mt-auto">
         Tạo chuyến mới
-      </button>
+      </Link>
+      <JoinByCode />
     </Screen>
+  )
+}
+
+function TripList({ uid }: { uid: string }) {
+  const userDoc = useDocData<{ tripIds?: string[] }>(`users/${uid}`)
+  const ids = [...(userDoc.data?.tripIds ?? [])].reverse()
+  if (userDoc.loading) return null
+  if (ids.length === 0) {
+    return <Empty title="Chưa có chuyến nào">Tạo chuyến đầu tiên rồi gửi mã mời cho cả nhóm.</Empty>
+  }
+  return (
+    <div className="flex flex-col gap-2.5">
+      {ids.map((id) => (
+        <TripCard key={id} id={id} />
+      ))}
+    </div>
+  )
+}
+
+function TripCard({ id }: { id: string }) {
+  const { data } = useDocData<Trip>(`trips/${id}`)
+  if (!data) return null
+  return (
+    <Link to={`/t/${id}`} className="flex flex-col gap-1 rounded-2xl border border-edge bg-card px-4 py-3.5">
+      <span className="text-[16px] font-bold">{data.name}</span>
+      <span className="text-[13px] text-muted">
+        {dayMonth(data.startDate)} – {dayMonth(data.endDate)}
+        {data.status === 'settled' ? ' · đã tất toán' : ''}
+      </span>
+    </Link>
+  )
+}
+
+function JoinByCode() {
+  const [code, setCode] = useState('')
+  const navigate = useNavigate()
+  return (
+    <form
+      className="flex gap-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (code.trim().length >= 6) navigate(`/j/${code.trim().toUpperCase()}`)
+      }}
+    >
+      <input
+        value={code}
+        onChange={(e) => setCode(e.target.value.toUpperCase())}
+        placeholder="Nhập mã mời"
+        aria-label="Mã mời"
+        maxLength={6}
+        className={`${inputCls} tracking-[0.12em]`}
+      />
+      <button className="btn-secondary w-28! shrink-0" disabled={code.trim().length < 6}>
+        Vào
+      </button>
+    </form>
   )
 }
 

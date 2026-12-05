@@ -1,0 +1,123 @@
+import { useState } from 'react'
+import { newId, remove, setAt } from '../data/ops'
+import { today } from '../lib/dates'
+import { formatDong } from '../lib/format'
+import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
+import { useTrip } from './TripContext'
+
+export function Fund() {
+  const { trip, members, fund, money, isTreasurer, locked, path, memberName, treasurerId } = useTrip()
+  const [memberId, setMemberId] = useState(members[0]?.id ?? '')
+  const [amount, setAmount] = useState(0)
+  const canEdit = isTreasurer && !locked
+
+  if (!trip.useFund) {
+    return (
+      <>
+        <TopBar title="Quỹ chung" back=".." />
+        <p className="m-0 text-[14px] text-muted">Chuyến này không dùng quỹ chung.</p>
+      </>
+    )
+  }
+
+  const byMember = new Map<string, number>()
+  for (const f of fund) byMember.set(f.memberId, (byMember.get(f.memberId) ?? 0) + f.amount)
+
+  return (
+    <>
+      <TopBar title="Quỹ chung" back=".." />
+      <div className="grid grid-cols-2 gap-2.5">
+        <Card className="flex flex-col gap-1 px-3.5 py-3">
+          <span className="text-[12px] text-muted">Đã góp</span>
+          <span className="text-[16.5px] font-bold">{formatDong(money.fundIn)}</span>
+        </Card>
+        <Card className="flex flex-col gap-1 px-3.5 py-3">
+          <span className="text-[12px] text-muted">Còn lại</span>
+          <span className={`text-[16.5px] font-bold ${money.fundLeft < 0 ? 'text-danger' : ''}`}>{formatDong(money.fundLeft)}</span>
+        </Card>
+      </div>
+      <p className="m-0 text-[12.5px] text-muted">
+        Thủ quỹ: <b>{treasurerId ? memberName(treasurerId) : 'chưa có'}</b>. Đổi thủ quỹ ở mục Thành viên.
+      </p>
+
+      {canEdit && (
+        <Card className="flex flex-col gap-3 p-4">
+          <span className="text-[15px] font-bold">Ghi nhận góp quỹ</span>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label="Người góp">
+              <select className={inputCls} value={memberId} onChange={(e) => setMemberId(e.target.value)}>
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Số tiền">
+              <input
+                className={inputCls}
+                inputMode="numeric"
+                value={amount ? new Intl.NumberFormat('vi-VN').format(amount) : ''}
+                onChange={(e) => setAmount(Number(e.target.value.replace(/\D/g, '').slice(0, 12)) || 0)}
+                placeholder="1.000.000"
+              />
+            </Field>
+          </div>
+          <div className="flex gap-2">
+            <button
+              className="btn-secondary h-11! flex-1"
+              disabled={!amount}
+              onClick={() => {
+                for (const m of members) setAt(path(`fund/${newId(path('fund'))}`), { memberId: m.id, amount, date: today() })
+                setAmount(0)
+              }}
+            >
+              Mỗi người góp {amount ? formatDong(amount) : ''}
+            </button>
+            <button
+              className="btn-primary h-11! flex-1"
+              disabled={!amount || !memberId}
+              onClick={() => {
+                setAt(path(`fund/${newId(path('fund'))}`), { memberId, amount, date: today() })
+                setAmount(0)
+              }}
+            >
+              Ghi nhận
+            </button>
+          </div>
+        </Card>
+      )}
+
+      <Card className="overflow-hidden">
+        {members.map((m) => (
+          <div key={m.id} className="flex min-h-[48px] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
+            <Avatar name={m.name} id={m.id} size={28} />
+            <span className="flex-1 text-[14px] font-medium">{m.name}</span>
+            <span className={`text-[14px] font-semibold ${byMember.get(m.id) ? '' : 'text-amber-ink'}`}>{byMember.get(m.id) ? formatDong(byMember.get(m.id)!) : 'Chưa góp'}</span>
+          </div>
+        ))}
+      </Card>
+
+      {fund.length > 0 && (
+        <section className="flex flex-col gap-1.5">
+          <span className="px-0.5 text-[12px] font-semibold tracking-wide text-muted">LỊCH SỬ GÓP</span>
+          <Card className="overflow-hidden">
+            {[...fund]
+              .sort((a, b) => b.date.localeCompare(a.date))
+              .map((f) => (
+                <div key={f.id} className="flex min-h-[44px] items-center gap-3 border-b border-hairline px-4 py-1.5 text-[13.5px] last:border-b-0">
+                  <span className="flex-1">{memberName(f.memberId)}</span>
+                  <span className="font-semibold">{formatDong(f.amount)}</span>
+                  {canEdit && (
+                    <button aria-label="Xoá lần góp" className="text-muted" onClick={() => confirm('Xoá lần góp này?') && remove(path(`fund/${f.id}`))}>
+                      ×
+                    </button>
+                  )}
+                </div>
+              ))}
+          </Card>
+        </section>
+      )}
+    </>
+  )
+}
