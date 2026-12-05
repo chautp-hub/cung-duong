@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// Bản đầu của luật bảo mật. Nguyên tắc: chỉ thành viên của chuyến mới đọc,
+// ghi dữ liệu của chuyến; trưởng đoàn quản lý chuyến; khi chuyến đã khoá
+// (đã tất toán) thì không ai sửa chi tiêu nữa.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+
+    function trip(tripId) { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
+    function memberDoc(tripId) { return /databases/$(database)/documents/trips/$(tripId)/members/$(uid()); }
+    function isMember(tripId) { return signedIn() && exists(memberDoc(tripId)); }
+    function role(tripId) { return get(memberDoc(tripId)).data.role; }
+    function isLeader(tripId) { return isMember(tripId) && role(tripId) == 'leader'; }
+    function isTreasurer(tripId) { return isMember(tripId) && role(tripId) in ['leader', 'treasurer']; }
+    function unlocked(tripId) { return trip(tripId).status != 'settled'; }
+    function canEditPlan(tripId) {
+      return isLeader(tripId) || (isMember(tripId) && trip(tripId).membersCanEditPlan == true);
+    }
+
+    // Hồ sơ người dùng: tự đọc, tự sửa.
+    match /users/{userId} {
+      allow read, write: if signedIn() && uid() == userId;
+    }
+
+    // Mã mời → tripId. Ai đã đăng nhập (kể cả khách) cũng tra được một mã cụ thể,
+    // nhưng không liệt kê được toàn bộ.
+    match /invites/{code} {
+      function isLeaderAfter(tripId) {
+        return getAfter(/databases/$(database)/documents/trips/$(tripId)/members/$(uid())).data.role == 'leader';
+      }
+      allow get: if signedIn();
+      allow create: if isLeaderAfter(request.resource.data.tripId);
+      allow delete: if isLeader(resource.data.tripId);
+    }
+
+    match /trips/{tripId} {
+      allow read: if isMember(tripId);
+      allow create: if signedIn()
+        && request.resource.data.ownerId == uid()
+        && getAfter(memberDoc(tripId)).data.role == 'leader';
+      allow update: if isLeader(tripId);
+      allow delete: if isLeader(tripId);
+
+      match /members/{memberId} {
+        allow read: if isMember(tripId);
+        // Người tạo chuyến tự thêm mình làm trưởng đoàn (cùng batch với tạo chuyến).
+        allow create: if signedIn() && memberId == uid() && (
+          (request.resource.data.role == 'leader'
+            && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == uid())
+          // Người được mời tự thêm mình bằng mã mời đúng.
+          || (request.resource.data.role == 'member'
+            && request.resource.data.inviteCode == trip(tripId).inviteCode)
+        );
+        // Tự sửa tên, tài khoản nhận tiền; trưởng đoàn đổi vai trò, xếp xe.
+        allow update: if isLeader(tripId)
+          || (memberId == uid() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
+        allow delete: if isLeader(tripId) || memberId == uid();
+      }
+
+      // Lịch trình: ngày, điểm dừng, xe, checklist, ngân sách.
+      match /{coll}/{docId} {
+        allow read: if isMember(tripId)
+          && coll in ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements'];
+        allow write: if coll in ['days', 'stops'] && canEditPlan(tripId);
+        allow write: if coll in ['vehicles', 'budget'] && isLeader(tripId);
+        allow write: if coll == 'checklist' && isMember(tripId);
+        // Chi tiêu: thành viên nào cũng ghi được khi chuyến chưa khoá.
+        allow create, update: if coll == 'expenses' && isMember(tripId) && unlocked(tripId)
+          && request.resource.data.amount is int && request.resource.data.amount > 0;
+        allow delete: if coll == 'expenses' && unlocked(tripId)
+          && (isTreasurer(tripId) || resource.data.createdBy == uid());
+        allow write: if coll == 'fund' && isTreasurer(tripId) && unlocked(tripId);
+        allow write: if coll == 'settlements' && isLeader(tripId);
+      }
+    }
+  }
+}
