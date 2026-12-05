@@ -185,3 +185,23 @@ describe('đoàn xe và SOS', () => {
     await assertFails(setDoc(doc(db('nguoila'), 'trips/hg/alerts/a2'), { by: 'nguoila', name: 'X', t: 1, resolved: false }))
   })
 })
+
+describe('nhật ký', () => {
+  it('đường đi mang id của chính mình', async () => {
+    await seed()
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/tracks/tuan_2027-01-18'), { uid: 'tuan', poly: '', t0: 0, dt: [] }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/tracks/lan_2027-01-18'), { uid: 'lan', poly: '', t0: 0, dt: [] }))
+    await assertSucceeds(getDoc(doc(db('lan'), 'trips/hg/tracks/tuan_2027-01-18')))
+  })
+
+  it('ảnh đứng tên người đăng, giới hạn cỡ; người đăng hoặc trưởng đoàn xoá', async () => {
+    await seed()
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/photos/p1'), { by: 'tuan', t: 1, thumb: 'data:x', w: 1, h: 1 }))
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/photoFull/p1'), { by: 'tuan', data: 'data:x' }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/photos/p2'), { by: 'lan', t: 1, thumb: 'x', w: 1, h: 1 }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/photoFull/p3'), { by: 'tuan', data: 'x'.repeat(950_000) }))
+    await assertFails(deleteDoc(doc(db('lan'), 'trips/hg/photos/p1')))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'trips/hg/photos/p1')))
+    await assertSucceeds(deleteDoc(doc(db('tuan'), 'trips/hg/photoFull/p1')))
+  })
+})

@@ -13,6 +13,7 @@ export function More() {
       <TopBar title="Thêm" />
       <Card className="overflow-hidden">
         <RowLink to="../thanh-vien" title="Thành viên & xe" sub={`${members.length} người · mã mời ${trip.inviteCode}`} />
+        <RowLink to="../nhat-ky" title="Nhật ký" sub="Đường đã đi và ảnh trên bản đồ" />
         <RowLink to="../tat-toan" title="Tất toán" sub={locked ? 'Đã chốt sổ' : `${money.transfers.length} lần chuyển khoản`} />
         {trip.useFund && <RowLink to="../quy" title="Quỹ chung" sub={`Còn ${formatDong(money.fundLeft)}`} />}
         <RowLink to="../ngan-sach" title="Ngân sách" />

@@ -67,3 +67,11 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - `trips/{id}/alerts`: SOS. Giữ nút 1,5 giây để gửi; băng đỏ hiện ở mọi màn của chuyến (`SosAlerts` trong `TripLayout`).
   Người báo có nút gọi 112/115/113 và SMS soạn sẵn link vị trí (đi được khi không có 3G/4G); SĐT người thân lưu ở
   `users/{uid}.emergencyPhone`, SĐT thành viên ở `members/{uid}.phone`.
+
+## Nhật ký (đường đã đi, ảnh)
+- Đang chia sẻ vị trí thì `liveShare.ts` ghi luôn đường đi (điểm cách nhau 30 m, bỏ điểm sai số trên 100 m), lưu tạm ở
+  localStorage và 3 phút gửi một lần vào `trips/{id}/tracks/{uid}_{YYYY-MM-DD}` (polyline + mốc giờ, `src/lib/journal.ts`).
+- Không có Cloud Storage (gói Spark): ảnh thu nhỏ rồi lưu thẳng vào Firestore, ảnh 320px trong `photos/{id}`, ảnh 1280px
+  trong `photoFull/{id}` (dưới 1 MB một document; luật chặn ảnh quá cỡ). Xem lưới chỉ tải ảnh nhỏ.
+- Vị trí ảnh: GPS trong ảnh (`exifr`, tải khi cần) → điểm trên đường đã đi gần giờ chụp nhất (lệch ≤ 10 phút) → vị trí hiện tại
+  nếu ảnh vừa chụp. iPhone có thể bỏ GPS khi chọn ảnh từ web; khi đó khớp theo giờ chụp.

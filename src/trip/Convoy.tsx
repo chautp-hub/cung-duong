@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { useCollectionData } from '../data/hooks'
 import type { LiveDoc } from '../data/types'
 import { ago, distance, isFresh, strays } from '../lib/convoy'
@@ -84,7 +85,11 @@ export function Convoy() {
               </div>
               <p className="m-0 text-[14px] text-muted">
                 {share.error ?? (share.last ? `Sai số khoảng ${share.last.acc ?? '?'} m. ` : 'Đang tìm vị trí… ')}
-                Để app mở trên màn hình khi lái; tắt màn hình hoặc chuyển app là ngừng gửi.
+                Để app mở trên màn hình khi lái; tắt màn hình hoặc chuyển app là ngừng gửi. Đường đi được ghi vào{' '}
+                <Link to="../nhat-ky" relative="path" className="font-semibold text-sign">
+                  Nhật ký
+                </Link>
+                .
               </p>
             </>
           ) : (

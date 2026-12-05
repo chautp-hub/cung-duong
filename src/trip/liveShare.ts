@@ -2,6 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { shouldSend, type LivePos } from '../lib/convoy'
+import { today } from '../lib/dates'
+import { packTrack, shouldRecord, type TrackPoint } from '../lib/journal'
 
 /**
  * Chia sẻ vị trí của máy này cho đoàn. Chạy ở cấp module để vẫn gửi khi chuyển giữa các tab của chuyến.
@@ -20,6 +22,48 @@ let sent: LivePos | null = null
 let uid = ''
 let wake: WakeLockSentinel | null = null
 const subs = new Set<() => void>()
+
+// Đường đã đi trong ngày, lưu tạm trên máy để tải lại trang không mất; 3 phút gửi lên một lần.
+const FLUSH_MS = 3 * 60_000
+let track: TrackPoint[] = []
+let trackKey = ''
+let flushedAt = 0
+let dirty = false
+
+const trackStore = (trip: string, date: string) => `cd.track.${trip}.${date}`
+
+function loadTrack(trip: string, date: string) {
+  const k = trackStore(trip, date)
+  if (k === trackKey) return
+  trackKey = k
+  try {
+    track = JSON.parse(localStorage.getItem(k) ?? '[]') as TrackPoint[]
+  } catch {
+    track = []
+  }
+}
+
+function flushTrack(trip: string) {
+  if (!db || !dirty || track.length < 2) return
+  dirty = false
+  flushedAt = Date.now()
+  const date = trackKey.slice(trackKey.lastIndexOf('.') + 1)
+  setDoc(doc(db, trip, 'tracks', `${uid}_${date}`), { ...packTrack(uid, date, track), at: serverTimestamp() }).catch(() => (dirty = true))
+}
+
+function record(trip: string, p: LivePos) {
+  loadTrack(trip, today())
+  const pt = { lat: p.lat, lng: p.lng, t: p.t }
+  if (!shouldRecord(track.at(-1), pt)) return
+  track.push(pt)
+  dirty = true
+  try {
+    localStorage.setItem(trackKey, JSON.stringify(track))
+  } catch {
+    // Đầy bộ nhớ thì vẫn giữ trong RAM.
+  }
+  if (Date.now() - flushedAt >= FLUSH_MS) flushTrack(trip)
+}
 
 const key = (trip: string) => `cd.share.${trip}`
 
@@ -54,6 +98,8 @@ async function keepAwake() {
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && state.trip && !wake?.released) void keepAwake()
+    // Sắp ẩn app: gửi đường đã đi luôn, kẻo mất nếu hệ điều hành tắt trang.
+    if (document.visibilityState === 'hidden' && state.trip) flushTrack(state.trip)
   })
 }
 
@@ -82,6 +128,8 @@ export function startSharing(trip: string, userId: string, meta: { name: string;
       }
       set({ last: p, error: null })
       if (shouldSend(sent, p)) write(trip, p, meta)
+      // Bỏ điểm sai số lớn (định vị bằng sóng điện thoại) khỏi đường đã đi.
+      if ((p.acc ?? 0) <= 100) record(trip, p)
     },
     (e) => set({ error: GEO_ERRORS[e.code] ?? e.message }),
     { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 },
@@ -99,6 +147,7 @@ export function stopSharing() {
   const trip = state.trip
   stopWatch()
   if (trip) {
+    flushTrack(trip)
     localStorage.removeItem(key(trip))
     if (db && uid) deleteDoc(doc(db, trip, 'live', uid)).catch(() => {})
   }

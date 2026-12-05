@@ -41,6 +41,23 @@ export interface LiveDoc extends LivePos {
   vehicleId?: string | null
 }
 
+/** Ảnh trong nhật ký. Ảnh lớn (1280px) nằm riêng ở `photoFull/{id}` để danh sách tải nhẹ. */
+export interface PhotoDoc {
+  id: string
+  by: string
+  /** Lúc chụp (ms), lấy từ ảnh; không có thì lúc tải lên. */
+  t: number
+  lat?: number | null
+  lng?: number | null
+  /** Vị trí lấy từ đâu: GPS trong ảnh, đường đã đi lúc chụp, hay vị trí lúc tải lên. */
+  source?: 'exif' | 'track' | 'here' | null
+  /** Ảnh nhỏ 320px, data URL JPEG. */
+  thumb: string
+  w: number
+  h: number
+  caption?: string
+}
+
 /** Báo SOS của một thành viên. */
 export interface AlertDoc {
   id: string

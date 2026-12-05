@@ -7,6 +7,7 @@ import { ExpenseForm } from './trip/ExpenseForm'
 import { Expenses } from './trip/Expenses'
 import { Fund } from './trip/Fund'
 import { Itinerary } from './trip/Itinerary'
+import { Journal } from './trip/Journal'
 import { Members } from './trip/Members'
 import { More } from './trip/More'
 import { Overview } from './trip/Overview'
@@ -30,6 +31,7 @@ export default function App() {
             <Route index element={<Overview />} />
             <Route path="lich-trinh" element={<Itinerary />} />
             <Route path="doan-xe" element={<Convoy />} />
+            <Route path="nhat-ky" element={<Journal />} />
             <Route path="chi-phi" element={<Expenses />} />
             <Route path="chi-phi/moi" element={<ExpenseForm key="new" />} />
             <Route path="chi-phi/sua/:expenseId" element={<ExpenseForm />} />
