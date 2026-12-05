@@ -58,3 +58,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Trang chủ nhắc hạn trong 30 ngày hoặc đã quá. Không có máy chủ gửi thông báo (gói Spark), nên nhắc thật bằng tệp
   `.ics` thêm vào Lịch của máy (báo trước 30 và 7 ngày).
 - Trưởng đoàn thêm xe vào chuyến từ "Xe của bạn" (`Vehicle.carId`, `Vehicle.fuel`); Tổng quan ước tính số lít xăng theo km.
+
+## Đoàn xe và SOS
+- `trips/{id}/live/{uid}`: vị trí đang chia sẻ (`src/trip/liveShare.ts`, chạy cấp module nên vẫn gửi khi đổi tab, giữ màn hình sáng
+  bằng Wake Lock). Ghi tối đa mỗi 20 giây, khi đi được 100 m hoặc 90 giây một lần (`shouldSend`) để nằm trong hạn mức Spark.
+  Trình duyệt không đọc GPS khi tắt màn hình hay chạy nền: đây là giới hạn của PWA, không sửa được bằng code.
+- Vị trí cũ hơn 5 phút coi là mất tín hiệu; từ 3 xe trở lên, xe cách xe gần nhất quá 3 km bị báo "cách đoàn" (`src/lib/convoy.ts`).
+- `trips/{id}/alerts`: SOS. Giữ nút 1,5 giây để gửi; băng đỏ hiện ở mọi màn của chuyến (`SosAlerts` trong `TripLayout`).
+  Người báo có nút gọi 112/115/113 và SMS soạn sẵn link vị trí (đi được khi không có 3G/4G); SĐT người thân lưu ở
+  `users/{uid}.emergencyPhone`, SĐT thành viên ở `members/{uid}.phone`.

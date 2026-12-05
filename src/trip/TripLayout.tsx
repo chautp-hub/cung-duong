@@ -1,11 +1,15 @@
 import { NavLink, Navigate, Outlet, useLocation, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { Logo } from '../screens/Home'
-import { TripProvider } from './TripContext'
+import { useEffect } from 'react'
+import { startSharing, wasSharing } from './liveShare'
+import { SosAlerts } from './Sos'
+import { TripProvider, useTrip } from './TripContext'
 
 const TABS = [
   { to: '', label: 'Tổng quan', icon: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
   { to: 'lich-trinh', label: 'Lịch trình', icon: <><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" /></> },
+  { to: 'doan-xe', label: 'Đoàn xe', icon: <><path d="M5 17h14v-5l-2-5H7l-2 5z" /><path d="M5 12h14" /><circle cx="8" cy="17" r="2" /><circle cx="16" cy="17" r="2" /></> },
   { to: 'chi-phi', label: 'Chi phí', icon: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M16 15h2" /></> },
   { to: 'them', label: 'Thêm', icon: <><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></> },
 ]
@@ -35,13 +39,15 @@ export function TripLayout() {
         </main>
       )}
     >
+      <ResumeShare />
+      <SosAlerts />
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
         <main className={`flex flex-1 flex-col gap-3.5 px-5 pt-[max(env(safe-area-inset-top),1.25rem)] ${isForm ? 'pb-[max(env(safe-area-inset-bottom),1.25rem)]' : 'pb-24'}`}>
           <Outlet />
         </main>
         {!isForm && (
           <nav aria-label="Điều hướng chuyến" className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-card pb-[max(env(safe-area-inset-bottom),0.4rem)]">
-            <div className="mx-auto grid max-w-md grid-cols-4 px-2">
+            <div className="mx-auto grid max-w-md grid-cols-5 px-1">
               {TABS.map((t) => (
                 <NavLink
                   key={t.to}
@@ -61,4 +67,17 @@ export function TripLayout() {
       </div>
     </TripProvider>
   )
+}
+
+/** Tải lại trang giữa đường thì chia sẻ vị trí tiếp, không bắt bấm lại. */
+function ResumeShare() {
+  const { me, path, locked } = useTrip()
+  const trip = path()
+  const ready = Boolean(me)
+  useEffect(() => {
+    if (ready && me && !locked && wasSharing(trip)) startSharing(trip, me.id, { name: me.name, vehicleId: me.vehicleId ?? null })
+    // Chỉ chạy khi vào chuyến.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, trip])
+  return null
 }

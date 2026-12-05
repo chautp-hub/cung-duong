@@ -113,6 +113,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
   const [bin, setBin] = useState(m.bank?.bin ?? '')
   const [account, setAccount] = useState(m.bank?.account ?? '')
   const [holder, setHolder] = useState(m.bank?.holder ?? '')
+  const [phone, setPhone] = useState(m.phone ?? '')
 
   if (!canEdit) {
     return <p className="m-0 px-4 pb-3 text-[13px] text-muted">Chỉ {m.name} hoặc trưởng đoàn sửa được thông tin này.</p>
@@ -120,7 +121,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
 
   function save() {
     const bank = bin && account.trim() ? { bin, account: account.trim().replace(/\s/g, ''), holder: holder.trim().toUpperCase() } : null
-    update(path(`members/${m.id}`), { name: name.trim() || m.name, bank })
+    update(path(`members/${m.id}`), { name: name.trim() || m.name, bank, phone: phone.trim() || null })
     onDone()
   }
 
@@ -128,6 +129,9 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
     <div className="flex flex-col gap-3 bg-paper/60 px-4 pt-1 pb-4">
       <Field label="Tên">
         <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <Field label="Số điện thoại" hint="Để cả đoàn gọi nhau khi đi đường, nhất là lúc báo SOS.">
+        <input className={inputCls} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0912 345 678" />
       </Field>
       {vehicles.length > 0 && (
         <Field label="Đi xe">

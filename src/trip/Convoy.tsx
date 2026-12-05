@@ -1,0 +1,149 @@
+import { useMemo, useState } from 'react'
+import { useCollectionData } from '../data/hooks'
+import type { LiveDoc } from '../data/types'
+import { ago, distance, isFresh, strays } from '../lib/convoy'
+import { formatDistance } from '../lib/geo'
+import { initialOf, tintOf } from '../lib/people'
+import { Avatar, Card, TopBar } from '../ui'
+import { ConvoyMap, type Car } from './ConvoyMap'
+import { startSharing, stopSharing, useNow, useShare } from './liveShare'
+import { SosButton, useActiveAlerts } from './Sos'
+import { useTrip } from './TripContext'
+
+export function Convoy() {
+  const { members, vehicles, me, path, locked } = useTrip()
+  const live = useCollectionData<Omit<LiveDoc, 'id'>>(path('live'))
+  const share = useShare()
+  const alerts = useActiveAlerts()
+  const now = useNow()
+  const [fitKey, setFitKey] = useState(0)
+  const sharing = share.trip === path()
+
+  // Vị trí của chính mình lấy thẳng từ GPS máy, không chờ vòng qua máy chủ.
+  const positions = useMemo(() => {
+    const out: Record<string, LiveDoc> = {}
+    for (const d of live.data) out[d.id] = d
+    if (sharing && share.last && me) out[me.id] = { ...(out[me.id] ?? { id: me.id, name: me.name }), ...share.last }
+    return out
+  }, [live.data, sharing, share.last, me])
+
+  const away = strays(positions, now)
+  const sosBy = new Set(alerts.map((a) => a.by))
+  const mine = me ? positions[me.id] : undefined
+  const myLoc = mine && isFresh(mine, now) ? mine : null
+
+  const cars: Car[] = Object.values(positions).map((p) => {
+    const m = members.find((x) => x.id === p.id)
+    const name = m?.name ?? p.name
+    return { id: p.id, loc: p, name, initial: initialOf(name), color: tintOf(p.id), stale: !isFresh(p, now), sos: sosBy.has(p.id), me: p.id === me?.id }
+  })
+  // Người báo SOS mà chưa chia sẻ vị trí: vẽ theo vị trí trong tin SOS.
+  for (const a of alerts) {
+    if (positions[a.by] || a.lat == null || a.lng == null) continue
+    cars.push({ id: a.by, loc: { lat: a.lat, lng: a.lng }, name: a.name, initial: initialOf(a.name), color: tintOf(a.by), sos: true, me: a.by === me?.id })
+  }
+
+  const onRoad = Object.values(positions).filter((p) => isFresh(p, now)).length
+  const rows = [...members].sort((a, b) => {
+    const pa = positions[a.id]
+    const pb = positions[b.id]
+    return Number(Boolean(pb && isFresh(pb, now))) - Number(Boolean(pa && isFresh(pa, now)))
+  })
+
+  return (
+    <>
+      <TopBar title="Đoàn xe" right={<span className="text-[14px] text-muted">{onRoad ? `${onRoad} người đang chia sẻ` : 'Chưa ai chia sẻ'}</span>} />
+
+      {cars.length > 0 ? (
+        <div className="relative">
+          <ConvoyMap cars={cars} fitKey={fitKey} />
+          <button type="button" onClick={() => setFitKey((k) => k + 1)} className="absolute bottom-3 left-3 h-10 rounded-md bg-card px-3.5 text-[14px] font-semibold text-sign shadow-md">
+            Xem cả đoàn
+          </button>
+        </div>
+      ) : (
+        <Card className="flex flex-col gap-1 p-4">
+          <span className="display text-[20px] font-semibold">Bản đồ đoàn xe</span>
+          <span className="text-[15px] text-muted">Khi lên đường, mỗi người bật chia sẻ vị trí để cả đoàn thấy nhau trên bản đồ và biết xe nào tụt lại.</span>
+        </Card>
+      )}
+
+      {!locked && me && (
+        <Card className="flex flex-col gap-2.5 p-4">
+          {sharing ? (
+            <>
+              <div className="flex items-center gap-2.5">
+                <span className="relative flex size-3">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-go opacity-60" />
+                  <span className="relative inline-flex size-3 rounded-full bg-go" />
+                </span>
+                <span className="flex-1 text-[16px] font-semibold">Đang chia sẻ vị trí của bạn</span>
+                <button type="button" onClick={stopSharing} className="h-10 rounded-md border border-edge-strong px-3.5 text-[14px] font-semibold">
+                  Dừng
+                </button>
+              </div>
+              <p className="m-0 text-[14px] text-muted">
+                {share.error ?? (share.last ? `Sai số khoảng ${share.last.acc ?? '?'} m. ` : 'Đang tìm vị trí… ')}
+                Để app mở trên màn hình khi lái; tắt màn hình hoặc chuyển app là ngừng gửi.
+              </p>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn-primary" onClick={() => startSharing(path(), me.id, { name: me.name, vehicleId: me.vehicleId ?? null })}>
+                Chia sẻ vị trí của bạn
+              </button>
+              <p className="m-0 text-[14px] text-muted">
+                {share.error ?? 'Chỉ người trong chuyến thấy. Vị trí tự xoá khi bạn bấm dừng.'}
+              </p>
+            </>
+          )}
+        </Card>
+      )}
+
+      <Card className="overflow-hidden">
+        {rows.map((m) => {
+          const p = positions[m.id]
+          const fresh = p && isFresh(p, now)
+          const v = vehicles.find((x) => x.id === m.vehicleId)
+          const gap = away[m.id]
+          const parts = []
+          if (!p) parts.push(m.placeholder ? 'Không dùng app' : 'Chưa chia sẻ vị trí')
+          else {
+            if (m.id !== me?.id && myLoc && fresh) parts.push(`Cách bạn ${formatDistance(distance(myLoc, p))}`)
+            if (fresh && p.speed != null && p.speed > 1) parts.push(`${Math.round(p.speed * 3.6)} km/h`)
+            parts.push(fresh ? ago(now - p.t) : `Mất tín hiệu, ${ago(now - p.t)}`)
+          }
+          return (
+            <div key={m.id} className="flex min-h-[60px] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
+              <span className={fresh ? '' : 'opacity-45'}>
+                <Avatar name={m.name} id={m.id} size={36} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-[16px] font-semibold">
+                  {m.name}
+                  {m.id === me?.id ? ' (bạn)' : ''}
+                  {v ? <span className="font-normal text-muted"> · {v.name}</span> : null}
+                </span>
+                <span className="text-[13.5px] text-muted">{parts.join(' · ')}</span>
+                {sosBy.has(m.id) ? (
+                  <span className="text-[13.5px] font-semibold text-km">Đang báo SOS</span>
+                ) : gap ? (
+                  <span className="text-[13.5px] font-semibold text-amber-ink">Cách đoàn {formatDistance(gap)}</span>
+                ) : null}
+              </span>
+              {m.phone && m.id !== me?.id && (
+                <a href={`tel:${m.phone}`} aria-label={`Gọi ${m.name}`} className="flex size-11 items-center justify-center rounded-full border border-edge-strong text-sign">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+                  </svg>
+                </a>
+              )}
+            </div>
+          )
+        })}
+      </Card>
+
+      {me && !locked && <SosButton />}
+    </>
+  )
+}

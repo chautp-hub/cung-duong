@@ -75,7 +75,7 @@ service cloud.firestore {
       // Lịch trình: ngày, điểm dừng, xe, checklist, ngân sách.
       match /{coll}/{docId} {
         allow read: if isMember(tripId)
-          && coll in ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements'];
+          && coll in ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements', 'live', 'alerts'];
         allow write: if coll in ['days', 'stops'] && canEditPlan(tripId);
         allow write: if coll in ['vehicles', 'budget'] && isLeader(tripId);
         allow write: if coll == 'checklist' && isMember(tripId);
@@ -89,6 +89,15 @@ service cloud.firestore {
         allow delete: if coll == 'expenses' && unlocked(tripId)
           && (isTreasurer(tripId) || resource.data.createdBy == uid());
         allow write: if coll == 'fund' && isTreasurer(tripId) && unlocked(tripId);
+        // Vị trí đang chia sẻ: mỗi người chỉ ghi, xoá vị trí của chính mình.
+        allow write: if coll == 'live' && isMember(tripId) && docId == uid();
+        // SOS: tự báo cho mình; ai cũng báo "đang tới"; người báo hoặc trưởng đoàn tắt SOS.
+        allow create: if coll == 'alerts' && isMember(tripId)
+          && request.resource.data.by == uid() && request.resource.data.resolved == false;
+        allow update: if coll == 'alerts' && isMember(tripId) && (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coming'])
+          || ((resource.data.by == uid() || isLeader(tripId))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved'])));
         // Xác nhận đã nhận tiền: trưởng đoàn hoặc chính người nhận.
         allow write: if coll == 'settlements'
           && (isLeader(tripId) || (isMember(tripId) && request.resource.data.to == uid()));
