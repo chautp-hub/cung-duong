@@ -1,0 +1,129 @@
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
+import { doc, getDoc, setDoc, updateDoc, writeBatch, deleteDoc } from 'firebase/firestore'
+import { readFileSync } from 'node:fs'
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
+
+let env: RulesTestEnvironment
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-cung-duong',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
+  })
+})
+afterAll(() => env.cleanup())
+beforeEach(() => env.clearFirestore())
+
+const db = (uid?: string) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore()
+
+/** Minh tạo chuyến HG, mời bằng mã HG27QX; Lan là thủ quỹ; Tuấn đã vào. */
+async function seed(status = 'planning') {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const d = ctx.firestore()
+    await setDoc(doc(d, 'trips/hg'), { name: 'Hà Giang', ownerId: 'minh', inviteCode: 'HG27QX', status, membersCanEditPlan: false })
+    await setDoc(doc(d, 'trips/hg/members/minh'), { role: 'leader', name: 'Minh' })
+    await setDoc(doc(d, 'trips/hg/members/lan'), { role: 'treasurer', name: 'Lan' })
+    await setDoc(doc(d, 'trips/hg/members/tuan'), { role: 'member', name: 'Tuấn' })
+    await setDoc(doc(d, 'invites/HG27QX'), { tripId: 'hg' })
+    await setDoc(doc(d, 'trips/hg/expenses/e1'), { amount: 100_000, createdBy: 'tuan' })
+  })
+}
+
+describe('tạo chuyến', () => {
+  it('người tạo thêm chuyến và chính mình làm trưởng đoàn trong cùng một lần ghi', async () => {
+    const d = db('minh')
+    const b = writeBatch(d)
+    b.set(doc(d, 'trips/t1'), { ownerId: 'minh', inviteCode: 'ABC123', status: 'planning' })
+    b.set(doc(d, 'trips/t1/members/minh'), { role: 'leader', name: 'Minh' })
+    b.set(doc(d, 'invites/ABC123'), { tripId: 't1' })
+    await assertSucceeds(b.commit())
+  })
+
+  it('không tạo chuyến đứng tên người khác', async () => {
+    const d = db('minh')
+    const b = writeBatch(d)
+    b.set(doc(d, 'trips/t1'), { ownerId: 'lan', inviteCode: 'X', status: 'planning' })
+    b.set(doc(d, 'trips/t1/members/minh'), { role: 'leader' })
+    await assertFails(b.commit())
+  })
+
+  it('chưa đăng nhập thì không làm được gì', async () => {
+    await seed()
+    await assertFails(getDoc(doc(db(), 'trips/hg')))
+    await assertFails(getDoc(doc(db(), 'invites/HG27QX')))
+  })
+})
+
+describe('vào chuyến bằng mã mời', () => {
+  it('khách tra mã mời rồi tự thêm mình làm thành viên', async () => {
+    await seed()
+    await assertSucceeds(getDoc(doc(db('khach'), 'invites/HG27QX')))
+    await assertSucceeds(setDoc(doc(db('khach'), 'trips/hg/members/khach'), { role: 'member', name: 'Hà', inviteCode: 'HG27QX' }))
+    await assertSucceeds(getDoc(doc(db('khach'), 'trips/hg')))
+  })
+
+  it('sai mã, tự phong trưởng đoàn hay thêm hộ người khác đều bị chặn', async () => {
+    await seed()
+    await assertFails(setDoc(doc(db('khach'), 'trips/hg/members/khach'), { role: 'member', inviteCode: 'SAIMA1' }))
+    await assertFails(setDoc(doc(db('khach'), 'trips/hg/members/khach'), { role: 'leader', inviteCode: 'HG27QX' }))
+    await assertFails(setDoc(doc(db('khach'), 'trips/hg/members/ai-do'), { role: 'member', inviteCode: 'HG27QX' }))
+  })
+
+  it('người ngoài không đọc được chuyến', async () => {
+    await seed()
+    await assertFails(getDoc(doc(db('nguoi-ngoai'), 'trips/hg')))
+    await assertFails(getDoc(doc(db('nguoi-ngoai'), 'trips/hg/expenses/e1')))
+  })
+
+  it('thành viên không tự đổi vai trò của mình', async () => {
+    await seed()
+    await assertSucceeds(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { name: 'Tuấn béo' }))
+    await assertFails(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { role: 'leader' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg/members/tuan'), { role: 'treasurer' }))
+  })
+})
+
+describe('chi tiêu', () => {
+  it('thành viên ghi khoản chi số nguyên dương', async () => {
+    await seed()
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/expenses/e2'), { amount: 250_000, createdBy: 'tuan' }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e3'), { amount: 0, createdBy: 'tuan' }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e4'), { amount: 1.5, createdBy: 'tuan' }))
+  })
+
+  it('chỉ người tạo hoặc thủ quỹ được xoá khoản chi', async () => {
+    await seed()
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'trips/hg/members/mai'), { role: 'member' }))
+    await assertFails(deleteDoc(doc(db('mai'), 'trips/hg/expenses/e1')))
+    await assertSucceeds(deleteDoc(doc(db('lan'), 'trips/hg/expenses/e1')))
+  })
+
+  it('chuyến đã tất toán thì khoá chi tiêu', async () => {
+    await seed('settled')
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e2'), { amount: 250_000, createdBy: 'tuan' }))
+    await assertFails(deleteDoc(doc(db('lan'), 'trips/hg/expenses/e1')))
+    await assertSucceeds(getDoc(doc(db('tuan'), 'trips/hg/expenses/e1')))
+  })
+
+  it('quỹ chung chỉ thủ quỹ hoặc trưởng đoàn ghi', async () => {
+    await seed()
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/fund/f1'), { memberId: 'tuan', amount: 1_000_000 }))
+    await assertSucceeds(setDoc(doc(db('lan'), 'trips/hg/fund/f1'), { memberId: 'tuan', amount: 1_000_000 }))
+  })
+})
+
+describe('lịch trình', () => {
+  it('mặc định chỉ trưởng đoàn sửa; bật quyền thì thành viên sửa được', async () => {
+    await seed()
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/stops/s1'), { name: 'Cột cờ Lũng Cú' }))
+    await assertSucceeds(setDoc(doc(db('minh'), 'trips/hg/stops/s1'), { name: 'Cột cờ Lũng Cú' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg'), { membersCanEditPlan: true }))
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/stops/s2'), { name: 'Đèo Mã Pí Lèng' }))
+    await assertFails(updateDoc(doc(db('tuan'), 'trips/hg'), { membersCanEditPlan: false }))
+  })
+
+  it('collection lạ không đọc ghi được', async () => {
+    await seed()
+    await assertFails(setDoc(doc(db('minh'), 'trips/hg/bi-mat/x'), { a: 1 }))
+  })
+})

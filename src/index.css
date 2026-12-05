@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+/* Màu và chữ lấy từ bộ mockup. */
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  --color-paper: #f4f2ec;
+  --color-card: #ffffff;
+  --color-ink: #18241f;
+  --color-muted: #5b6761;
+  --color-edge: #e4e0d6;
+  --color-hairline: #f0ede6;
+
+  --color-pine: #1e5a43;
+  --color-pine-soft: #e3efe8;
+  --color-pine-edge: #c9d9cf;
+
+  --color-amber: #e39a3b;
+  --color-amber-ink: #8a4708;
+  --color-amber-soft: #fcefd9;
+
+  --color-danger: #a63e32;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+@layer components {
+  .btn-primary {
+    @apply flex h-[52px] w-full items-center justify-center rounded-[14px] border-0 bg-pine text-[16px] font-semibold text-white disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply flex h-[52px] w-full items-center justify-center rounded-[14px] border border-pine-edge bg-card text-[16px] font-semibold text-pine;
+  }
+}
