@@ -25,7 +25,7 @@ async function seed(status = 'planning') {
     await setDoc(doc(d, 'trips/hg/members/lan'), { role: 'treasurer', name: 'Lan' })
     await setDoc(doc(d, 'trips/hg/members/tuan'), { role: 'member', name: 'Tuấn' })
     await setDoc(doc(d, 'invites/HG27QX'), { tripId: 'hg' })
-    await setDoc(doc(d, 'trips/hg/expenses/e1'), { amount: 100_000, createdBy: 'tuan' })
+    await setDoc(doc(d, 'trips/hg/expenses/e1'), { amount: 100_000, createdBy: 'tuan', shares: { tuan: 100_000 } })
   })
 }
 
@@ -86,9 +86,19 @@ describe('vào chuyến bằng mã mời', () => {
 describe('chi tiêu', () => {
   it('thành viên ghi khoản chi số nguyên dương', async () => {
     await seed()
-    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/expenses/e2'), { amount: 250_000, createdBy: 'tuan' }))
-    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e3'), { amount: 0, createdBy: 'tuan' }))
-    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e4'), { amount: 1.5, createdBy: 'tuan' }))
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/expenses/e2'), { amount: 250_000, createdBy: 'tuan', shares: { tuan: 250_000 } }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e3'), { amount: 0, createdBy: 'tuan', shares: {} }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e4'), { amount: 1.5, createdBy: 'tuan', shares: {} }))
+  })
+
+  it('khoản chi phải đứng tên người ghi; chỉ người ghi hoặc thủ quỹ sửa được', async () => {
+    await seed()
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'trips/hg/members/mai'), { role: 'member' }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e5'), { amount: 1000, createdBy: 'mai', shares: {} }))
+    await assertFails(updateDoc(doc(db('mai'), 'trips/hg/expenses/e1'), { amount: 5000 }))
+    await assertSucceeds(updateDoc(doc(db('tuan'), 'trips/hg/expenses/e1'), { amount: 5000 }))
+    await assertSucceeds(updateDoc(doc(db('lan'), 'trips/hg/expenses/e1'), { amount: 6000 }))
+    await assertFails(updateDoc(doc(db('lan'), 'trips/hg/expenses/e1'), { createdBy: 'lan' }))
   })
 
   it('chỉ người tạo hoặc thủ quỹ được xoá khoản chi', async () => {
@@ -100,7 +110,7 @@ describe('chi tiêu', () => {
 
   it('chuyến đã tất toán thì khoá chi tiêu', async () => {
     await seed('settled')
-    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e2'), { amount: 250_000, createdBy: 'tuan' }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/expenses/e2'), { amount: 250_000, createdBy: 'tuan', shares: { tuan: 250_000 } }))
     await assertFails(deleteDoc(doc(db('lan'), 'trips/hg/expenses/e1')))
     await assertSucceeds(getDoc(doc(db('tuan'), 'trips/hg/expenses/e1')))
   })
@@ -109,6 +119,23 @@ describe('chi tiêu', () => {
     await seed()
     await assertFails(setDoc(doc(db('tuan'), 'trips/hg/fund/f1'), { memberId: 'tuan', amount: 1_000_000 }))
     await assertSucceeds(setDoc(doc(db('lan'), 'trips/hg/fund/f1'), { memberId: 'tuan', amount: 1_000_000 }))
+  })
+})
+
+describe('thành viên không dùng app và tất toán', () => {
+  it('trưởng đoàn thêm hộ người không dùng app, thành viên thường thì không', async () => {
+    await seed()
+    await assertSucceeds(setDoc(doc(db('minh'), 'trips/hg/members/p1'), { name: 'Bà Tư', role: 'member', placeholder: true }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/members/p2'), { name: 'X', role: 'member', placeholder: true }))
+    await assertFails(setDoc(doc(db('minh'), 'trips/hg/members/p3'), { name: 'X', role: 'treasurer', placeholder: true }))
+  })
+
+  it('chỉ người nhận hoặc trưởng đoàn xác nhận đã nhận tiền', async () => {
+    await seed()
+    const t = { from: 'tuan', to: 'lan', amount: 200_000, paid: true }
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/settlements/tuan_lan'), t))
+    await assertSucceeds(setDoc(doc(db('lan'), 'trips/hg/settlements/tuan_lan'), t))
+    await assertSucceeds(setDoc(doc(db('minh'), 'trips/hg/settlements/tuan_lan'), t))
   })
 })
 

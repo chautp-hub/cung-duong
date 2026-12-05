@@ -1,0 +1,239 @@
+import { useState } from 'react'
+import { newId, remove, setAt, update } from '../data/ops'
+import type { Member, Role } from '../data/types'
+import { BANKS, bankName } from '../lib/banks'
+import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
+import { useTrip } from './TripContext'
+
+const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer: 'Thủ quỹ', member: '' }
+
+export function Members() {
+  const { trip, members, vehicles, isLeader, me, path, vehicleRiders } = useTrip()
+  const [editing, setEditing] = useState<string | null>(null)
+  const link = `${location.origin}/j/${trip.inviteCode}`
+  const groups = [
+    ...vehicles.map((v) => ({ key: v.id, title: v.name, plate: v.plate, people: members.filter((m) => m.vehicleId === v.id) })),
+    { key: 'none', title: vehicles.length ? 'Chưa xếp xe' : 'Thành viên', plate: '', people: members.filter((m) => !m.vehicleId || !vehicleRiders[m.vehicleId]) },
+  ].filter((g) => g.people.length || g.key !== 'none')
+
+  async function share() {
+    const text = `Vào chuyến "${trip.name}" trên Cung đường: ${link}`
+    if (navigator.share) await navigator.share({ title: trip.name, text, url: link }).catch(() => {})
+    else {
+      await navigator.clipboard.writeText(link)
+      alert('Đã sao chép link mời')
+    }
+  }
+
+  return (
+    <>
+      <TopBar title="Thành viên" back=".." right={<span className="text-[13px] text-muted">{members.length} người · {vehicles.length} xe</span>} />
+
+      <Card className="flex items-center gap-2.5 py-2.5 pr-3 pl-4">
+        <span className="flex flex-1 flex-col">
+          <span className="text-[12px] text-muted">Mã mời</span>
+          <span className="text-[18px] font-bold tracking-[0.12em]">{trip.inviteCode}</span>
+        </span>
+        <button
+          onClick={() => void navigator.clipboard.writeText(link).then(() => alert('Đã sao chép link mời'))}
+          className="h-10 rounded-[10px] border border-pine-edge bg-card px-3 text-[13px] font-semibold text-pine"
+        >
+          Sao chép
+        </button>
+        <button onClick={() => void share()} className="h-10 rounded-[10px] bg-pine px-3 text-[13px] font-semibold text-white">
+          Gửi Zalo
+        </button>
+      </Card>
+      <p className="-mt-1 m-0 text-[12.5px] text-muted">Người được mời mở link, nhập tên là vào được, không cần đăng ký.</p>
+
+      {groups.map((g) => (
+        <div key={g.key} className="flex flex-col gap-1.5">
+          <div className="flex justify-between px-0.5 text-[12px] font-semibold tracking-wide text-muted uppercase">
+            <span>{g.title}</span>
+            <span>{g.plate}</span>
+          </div>
+          <Card className="overflow-hidden">
+            {g.people.length === 0 && <p className="m-0 px-4 py-3 text-[13px] text-muted">Chưa có ai trên xe này</p>}
+            {g.people.map((m) => (
+              <div key={m.id} className="border-b border-hairline last:border-b-0">
+                <button onClick={() => setEditing(editing === m.id ? null : m.id)} className="flex min-h-[52px] w-full items-center gap-3 px-4 py-1.5 text-left">
+                  <Avatar name={m.name} id={m.id} />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-[14.5px] font-semibold">
+                      {m.name}
+                      {m.id === me?.id ? ' (bạn)' : ''}
+                    </span>
+                    <span className={`text-[12px] ${m.bank ? 'text-muted' : 'font-medium text-amber-ink'}`}>
+                      {m.placeholder ? 'Không dùng app · ' : ''}
+                      {m.bank ? `${bankName(m.bank.bin)} · ${m.bank.account}` : 'Chưa có TK nhận tiền'}
+                    </span>
+                  </span>
+                  {ROLE_LABEL[m.role] && (
+                    <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${m.role === 'leader' ? 'bg-pine-soft text-pine' : 'bg-amber-soft text-amber-ink'}`}>
+                      {ROLE_LABEL[m.role]}
+                    </span>
+                  )}
+                </button>
+                {editing === m.id && <MemberEditor m={m} onDone={() => setEditing(null)} />}
+              </div>
+            ))}
+          </Card>
+        </div>
+      ))}
+
+      {isLeader && <AddPlaceholder />}
+      <VehicleEditor />
+
+      <Card className="flex flex-col">
+        <label className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2">
+          <span className="flex flex-col">
+            <span className="text-[14px] font-semibold">Thành viên được sửa lịch trình</span>
+            <span className="text-[12px] text-muted">{trip.membersCanEditPlan ? 'Đang bật · ai cũng thêm, sửa điểm dừng' : 'Đang tắt · chỉ trưởng đoàn sửa'}</span>
+          </span>
+          <input
+            type="checkbox"
+            disabled={!isLeader}
+            checked={trip.membersCanEditPlan}
+            onChange={(e) => update(path(), { membersCanEditPlan: e.target.checked })}
+            className="size-5.5 accent-pine"
+          />
+        </label>
+      </Card>
+    </>
+  )
+}
+
+function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
+  const { me, isLeader, vehicles, path, members } = useTrip()
+  const self = m.id === me?.id
+  const canEdit = self || isLeader
+  const [name, setName] = useState(m.name)
+  const [bin, setBin] = useState(m.bank?.bin ?? '')
+  const [account, setAccount] = useState(m.bank?.account ?? '')
+  const [holder, setHolder] = useState(m.bank?.holder ?? '')
+
+  if (!canEdit) {
+    return <p className="m-0 px-4 pb-3 text-[13px] text-muted">Chỉ {m.name} hoặc trưởng đoàn sửa được thông tin này.</p>
+  }
+
+  function save() {
+    const bank = bin && account.trim() ? { bin, account: account.trim().replace(/\s/g, ''), holder: holder.trim().toUpperCase() } : null
+    update(path(`members/${m.id}`), { name: name.trim() || m.name, bank })
+    onDone()
+  }
+
+  return (
+    <div className="flex flex-col gap-3 bg-paper/60 px-4 pt-1 pb-4">
+      <Field label="Tên">
+        <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      {vehicles.length > 0 && (
+        <Field label="Đi xe">
+          <select className={inputCls} value={m.vehicleId ?? ''} onChange={(e) => update(path(`members/${m.id}`), { vehicleId: e.target.value || null })}>
+            <option value="">Chưa xếp</option>
+            {vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+      <Field label="Tài khoản nhận tiền" hint="Dùng để tạo mã QR khi tất toán.">
+        <select className={inputCls} value={bin} onChange={(e) => setBin(e.target.value)}>
+          <option value="">Chọn ngân hàng</option>
+          {BANKS.map((b) => (
+            <option key={b.bin} value={b.bin}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <input className={inputCls} inputMode="numeric" placeholder="Số tài khoản" value={account} onChange={(e) => setAccount(e.target.value)} aria-label="Số tài khoản" />
+      <input className={inputCls} placeholder="Tên chủ tài khoản (không dấu)" value={holder} onChange={(e) => setHolder(e.target.value)} aria-label="Tên chủ tài khoản" />
+      {isLeader && m.role !== 'leader' && (
+        <Field label="Vai trò">
+          <select
+            className={inputCls}
+            value={m.role}
+            onChange={(e) => {
+              const role = e.target.value as Role
+              // Chỉ có một thủ quỹ.
+              if (role === 'treasurer') for (const o of members) if (o.role === 'treasurer') update(path(`members/${o.id}`), { role: 'member' })
+              update(path(`members/${m.id}`), { role })
+            }}
+          >
+            <option value="member">Thành viên</option>
+            <option value="treasurer">Thủ quỹ</option>
+          </select>
+        </Field>
+      )}
+      <button onClick={save} className="btn-primary h-11!">
+        Lưu
+      </button>
+    </div>
+  )
+}
+
+function AddPlaceholder() {
+  const { path } = useTrip()
+  const [name, setName] = useState('')
+  return (
+    <form
+      className="flex gap-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!name.trim()) return
+        const id = newId(path('members'))
+        setAt(path(`members/${id}`), { name: name.trim(), role: 'member', placeholder: true })
+        setName('')
+      }}
+    >
+      <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Thêm người không dùng app" aria-label="Tên người không dùng app" />
+      <button className="btn-secondary w-24! shrink-0" disabled={!name.trim()}>
+        Thêm
+      </button>
+    </form>
+  )
+}
+
+function VehicleEditor() {
+  const { vehicles, isLeader, path } = useTrip()
+  const [name, setName] = useState('')
+  const [plate, setPlate] = useState('')
+  if (!isLeader) return null
+  return (
+    <Card className="flex flex-col gap-2.5 p-4">
+      <span className="text-[15px] font-bold">Xe</span>
+      <span className="-mt-1.5 text-[12.5px] text-muted">Thêm xe để chia tiền xăng, phí đường theo xe. Bấm vào từng người để xếp xe.</span>
+      {vehicles.map((v) => (
+        <div key={v.id} className="flex items-center justify-between text-[14px]">
+          <span>
+            <b>{v.name}</b> {v.plate && <span className="text-muted">· {v.plate}</span>}
+          </span>
+          <button className="text-[13px] font-semibold text-danger" onClick={() => confirm(`Xoá ${v.name}?`) && remove(path(`vehicles/${v.id}`))}>
+            Xoá
+          </button>
+        </div>
+      ))}
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!name.trim()) return
+          setAt(path(`vehicles/${newId(path('vehicles'))}`), { name: name.trim(), plate: plate.trim().toUpperCase() })
+          setName('')
+          setPlate('')
+        }}
+      >
+        <div className="grid grid-cols-2 gap-2">
+          <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={`Xe ${vehicles.length + 1} · Fortuner`} aria-label="Tên xe" />
+          <input className={inputCls} value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="30G-415.82" aria-label="Biển số" />
+        </div>
+        <button className="btn-secondary h-11!" disabled={!name.trim()}>
+          + Thêm xe
+        </button>
+      </form>
+    </Card>
+  )
+}

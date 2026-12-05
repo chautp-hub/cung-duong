@@ -1,5 +1,17 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
+import { Budget } from './trip/Budget'
+import { Checklist } from './trip/Checklist'
+import { ExpenseForm } from './trip/ExpenseForm'
+import { Expenses } from './trip/Expenses'
+import { Fund } from './trip/Fund'
+import { Itinerary } from './trip/Itinerary'
+import { Members } from './trip/Members'
+import { More } from './trip/More'
+import { Overview } from './trip/Overview'
+import { Settle } from './trip/Settle'
+import { TripLayout } from './trip/TripLayout'
+import { CreateTrip } from './screens/CreateTrip'
 import { Home } from './screens/Home'
 import { Join } from './screens/Join'
 
@@ -9,7 +21,21 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/tao-chuyen" element={<CreateTrip />} />
           <Route path="/j/:code" element={<Join />} />
+          <Route path="/t/:tripId" element={<TripLayout />}>
+            <Route index element={<Overview />} />
+            <Route path="lich-trinh" element={<Itinerary />} />
+            <Route path="chi-phi" element={<Expenses />} />
+            <Route path="chi-phi/moi" element={<ExpenseForm key="new" />} />
+            <Route path="chi-phi/sua/:expenseId" element={<ExpenseForm />} />
+            <Route path="tat-toan" element={<Settle />} />
+            <Route path="thanh-vien" element={<Members />} />
+            <Route path="quy" element={<Fund />} />
+            <Route path="ngan-sach" element={<Budget />} />
+            <Route path="checklist" element={<Checklist />} />
+            <Route path="them" element={<More />} />
+          </Route>
           <Route path="*" element={<Home />} />
         </Routes>
       </BrowserRouter>

@@ -1,0 +1,172 @@
+import QRCode from 'qrcode'
+import { useEffect, useState } from 'react'
+import { setAt, update } from '../data/ops'
+import { bankName } from '../lib/banks'
+import { formatBalance, formatDong } from '../lib/format'
+import type { Transfer } from '../lib/money'
+import { transferMessage, vietQrPayload } from '../lib/vietqr'
+import { Avatar, Card, Empty, TopBar } from '../ui'
+import { useTrip } from './TripContext'
+
+const keyOf = (t: Transfer) => `${t.from}_${t.to}`
+
+export function Settle() {
+  const { trip, members, money, settlements, isLeader, locked, path, memberName } = useTrip()
+  const [selected, setSelected] = useState<Transfer | null>(null)
+  const paid = (t: Transfer) => settlements.some((s) => s.id === keyOf(t) && s.paid && s.amount === t.amount)
+  const doneCount = money.transfers.filter(paid).length
+
+  return (
+    <>
+      <TopBar title="Tất toán" back=".." />
+      <p className="-mt-2 m-0 text-[13px] text-muted">
+        {trip.name} · {locked ? 'đã chốt sổ' : 'chưa chốt sổ'}
+      </p>
+
+      {money.error ? (
+        <p className="m-0 rounded-xl bg-amber-soft p-3 text-[13px] text-amber-ink">Chưa tính được: {money.error}</p>
+      ) : (
+        <>
+          <Card className="flex items-center justify-between px-4 py-3">
+            <span className="text-[13px] text-muted">
+              Tổng chi {formatDong(money.totalSpent)} · {members.length} người
+            </span>
+            <span className="text-[13px] font-semibold text-pine">
+              {money.transfers.length ? `${doneCount}/${money.transfers.length} đã xong` : 'Không ai nợ ai'}
+            </span>
+          </Card>
+
+          {selected && <TransferCard t={selected} done={paid(selected)} onClose={() => setSelected(null)} />}
+
+          {money.transfers.length > 0 ? (
+            <section className="flex flex-col gap-1.5">
+              <div className="flex justify-between px-0.5 text-[12px] font-semibold tracking-wide text-muted">
+                <span>{money.transfers.length} LẦN CHUYỂN KHOẢN</span>
+                <span>Chạm để xem mã QR</span>
+              </div>
+              <Card className="overflow-hidden">
+                {money.transfers.map((t) => (
+                  <button
+                    key={keyOf(t)}
+                    onClick={() => setSelected(t)}
+                    className={`flex min-h-[54px] w-full items-center gap-3 border-b border-hairline px-4 py-2 text-left last:border-b-0 ${selected && keyOf(selected) === keyOf(t) ? 'bg-pine-soft' : ''}`}
+                  >
+                    <span className="flex-1 text-[14.5px] font-semibold">
+                      {memberName(t.from)} → {memberName(t.to)}
+                    </span>
+                    <span className="text-[14.5px] font-bold">{formatDong(t.amount)}</span>
+                    <span className={`w-16 text-right text-[12px] font-semibold ${paid(t) ? 'text-pine' : 'text-muted'}`}>{paid(t) ? 'Đã nhận ✓' : 'Chờ'}</span>
+                  </button>
+                ))}
+              </Card>
+            </section>
+          ) : (
+            <Empty title="Mọi người đã cân">Không cần chuyển khoản nào.</Empty>
+          )}
+
+          <section className="flex flex-col gap-1.5">
+            <span className="px-0.5 text-[12px] font-semibold tracking-wide text-muted">SỐ DƯ TỪNG NGƯỜI</span>
+            <Card className="overflow-hidden">
+              {members.map((m) => {
+                const b = money.balances?.[m.id] ?? 0
+                return (
+                  <div key={m.id} className="flex min-h-[48px] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
+                    <Avatar name={m.name} id={m.id} size={28} />
+                    <span className="flex flex-1 flex-col">
+                      <span className="text-[14px] font-medium">{m.name}</span>
+                      <span className="text-[11.5px] text-muted">
+                        đã trả {formatDong(money.spentBy[m.id] ?? 0)} · phần {formatDong(money.owedBy[m.id] ?? 0)}
+                      </span>
+                    </span>
+                    <span className={`text-[14px] font-bold ${b > 0 ? 'text-pine' : b < 0 ? 'text-amber-ink' : 'text-muted'}`}>{formatBalance(b)}</span>
+                  </div>
+                )
+              })}
+            </Card>
+            {trip.useFund && money.fundLeft !== 0 && (
+              <p className="m-0 text-[12px] text-muted">Quỹ còn {formatDong(money.fundLeft)} đang ở thủ quỹ, đã tính vào số dư của thủ quỹ.</p>
+            )}
+          </section>
+        </>
+      )}
+
+      {isLeader && (
+        <button
+          onClick={() => {
+            const msg = locked ? 'Mở lại sổ để sửa chi tiêu?' : 'Chốt sổ? Sau khi chốt không ai thêm, sửa khoản chi được nữa.'
+            if (confirm(msg)) update(path(), { status: locked ? 'planning' : 'settled' })
+          }}
+          className={locked ? 'btn-secondary' : 'btn-primary'}
+        >
+          {locked ? 'Mở lại sổ' : 'Chốt sổ'}
+        </button>
+      )}
+    </>
+  )
+}
+
+function TransferCard({ t, done, onClose }: { t: Transfer; done: boolean; onClose: () => void }) {
+  const { trip, members, me, isLeader, path, memberName } = useTrip()
+  const to = members.find((m) => m.id === t.to)
+  const from = members.find((m) => m.id === t.from)
+  const message = transferMessage(trip.name, from?.name ?? '')
+  const bin = to?.bank?.bin
+  const account = to?.bank?.account
+  let payload: string | null = null
+  try {
+    if (bin && account) payload = vietQrPayload({ bin, account, amount: t.amount, message })
+  } catch {
+    payload = null
+  }
+  const [qr, setQr] = useState<{ payload: string; url: string } | null>(null)
+
+  useEffect(() => {
+    if (!payload) return
+    let alive = true
+    void QRCode.toDataURL(payload, { margin: 1, width: 440, color: { dark: '#18241F', light: '#FFFFFF' } }).then((url) => alive && setQr({ payload, url }))
+    return () => {
+      alive = false
+    }
+  }, [payload])
+
+  const canConfirm = me?.id === t.to || isLeader
+
+  return (
+    <Card className="flex flex-col items-center gap-2.5 p-4 text-center">
+      <div className="flex w-full justify-between">
+        <span className="text-[14px] font-semibold">
+          {memberName(t.from)} chuyển cho {memberName(t.to)}
+        </span>
+        <button onClick={onClose} aria-label="Đóng" className="text-[18px] text-muted">
+          ×
+        </button>
+      </div>
+      <span className="text-[26px] font-bold">{formatDong(t.amount)}</span>
+      {to?.bank ? (
+        <>
+          {qr && qr.payload === payload && <img src={qr.url} alt={`Mã VietQR chuyển ${formatDong(t.amount)} cho ${to.name}`} className="size-56 rounded-xl border border-edge" />}
+          <span className="text-[13px] text-muted">
+            {bankName(to.bank.bin)} · {to.bank.account} · {to.bank.holder}
+            <br />
+            ND: {message}
+          </span>
+          <span className="text-[12px] text-muted">Mở app ngân hàng, chọn quét QR. Số tiền và nội dung đã điền sẵn.</span>
+        </>
+      ) : (
+        <span className="rounded-xl bg-amber-soft p-3 text-[13px] text-amber-ink">{to?.name ?? 'Người nhận'} chưa nhập tài khoản nhận tiền. Vào Thành viên để thêm.</span>
+      )}
+      {done ? (
+        <span className="text-[14px] font-semibold text-pine">Đã nhận ✓</span>
+      ) : (
+        canConfirm && (
+          <button
+            onClick={() => setAt(path(`settlements/${keyOf(t)}`), { from: t.from, to: t.to, amount: t.amount, paid: true })}
+            className="btn-primary h-11!"
+          >
+            Xác nhận đã nhận
+          </button>
+        )
+      )}
+    </Card>
+  )
+}

@@ -16,6 +16,10 @@ service cloud.firestore {
     function isLeader(tripId) { return isMember(tripId) && role(tripId) == 'leader'; }
     function isTreasurer(tripId) { return isMember(tripId) && role(tripId) in ['leader', 'treasurer']; }
     function unlocked(tripId) { return trip(tripId).status != 'settled'; }
+    function validExpense() {
+      let d = request.resource.data;
+      return d.amount is int && d.amount > 0 && d.amount < 10000000000 && d.shares is map;
+    }
     function canEditPlan(tripId) {
       return isLeader(tripId) || (isMember(tripId) && trip(tripId).membersCanEditPlan == true);
     }
@@ -53,7 +57,10 @@ service cloud.firestore {
           // Người được mời tự thêm mình bằng mã mời đúng.
           || (request.resource.data.role == 'member'
             && request.resource.data.inviteCode == trip(tripId).inviteCode)
-        );
+        )
+        // Trưởng đoàn thêm hộ người không dùng app.
+        || (isLeader(tripId) && memberId != uid()
+          && request.resource.data.role == 'member' && request.resource.data.placeholder == true);
         // Tự sửa tên, tài khoản nhận tiền; trưởng đoàn đổi vai trò, xếp xe.
         allow update: if isLeader(tripId)
           || (memberId == uid() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
@@ -67,13 +74,19 @@ service cloud.firestore {
         allow write: if coll in ['days', 'stops'] && canEditPlan(tripId);
         allow write: if coll in ['vehicles', 'budget'] && isLeader(tripId);
         allow write: if coll == 'checklist' && isMember(tripId);
-        // Chi tiêu: thành viên nào cũng ghi được khi chuyến chưa khoá.
-        allow create, update: if coll == 'expenses' && isMember(tripId) && unlocked(tripId)
-          && request.resource.data.amount is int && request.resource.data.amount > 0;
+        // Chi tiêu: thành viên nào cũng ghi được khi chuyến chưa khoá;
+        // sửa thì chỉ người ghi hoặc thủ quỹ, trưởng đoàn.
+        allow create: if coll == 'expenses' && isMember(tripId) && unlocked(tripId)
+          && request.resource.data.createdBy == uid() && validExpense();
+        allow update: if coll == 'expenses' && unlocked(tripId)
+          && (isTreasurer(tripId) || (isMember(tripId) && resource.data.createdBy == uid()))
+          && request.resource.data.createdBy == resource.data.createdBy && validExpense();
         allow delete: if coll == 'expenses' && unlocked(tripId)
           && (isTreasurer(tripId) || resource.data.createdBy == uid());
         allow write: if coll == 'fund' && isTreasurer(tripId) && unlocked(tripId);
-        allow write: if coll == 'settlements' && isLeader(tripId);
+        // Xác nhận đã nhận tiền: trưởng đoàn hoặc chính người nhận.
+        allow write: if coll == 'settlements'
+          && (isLeader(tripId) || (isMember(tripId) && request.resource.data.to == uid()));
       }
     }
   }

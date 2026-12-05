@@ -1,0 +1,128 @@
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { useAuth } from '../auth/AuthProvider'
+import { useCollectionData, useDocData } from '../data/hooks'
+import type { BudgetDoc, ExpenseDoc, FundDoc, Member, SettlementDoc, Trip, Vehicle } from '../data/types'
+import { computeBalances, FUND, settle, type Dong, type Transfer } from '../lib/money'
+
+export interface TripState {
+  trip: Trip
+  members: Member[]
+  vehicles: Vehicle[]
+  expenses: ExpenseDoc[]
+  fund: FundDoc[]
+  budget: BudgetDoc[]
+  settlements: SettlementDoc[]
+  me: Member | undefined
+  isLeader: boolean
+  isTreasurer: boolean
+  canEditPlan: boolean
+  locked: boolean
+  /** Đã tải xong mọi collection của chuyến. */
+  ready: boolean
+  /** Người giữ quỹ: thủ quỹ, chưa có thì trưởng đoàn. */
+  treasurerId: string | undefined
+  memberName: (id: string) => string
+  path: (sub?: string) => string
+  money: {
+    totalSpent: Dong
+    fundIn: Dong
+    fundLeft: Dong
+    spentBy: Record<string, Dong>
+    owedBy: Record<string, Dong>
+    balances: Record<string, Dong> | null
+    transfers: Transfer[]
+    error: string | null
+  }
+  vehicleRiders: Record<string, string[]>
+}
+
+const Ctx = createContext<TripState | null>(null)
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useTrip(): TripState {
+  const v = useContext(Ctx)
+  if (!v) throw new Error('useTrip phải nằm trong TripProvider')
+  return v
+}
+
+export function TripProvider({ tripId, children, fallback }: { tripId: string; children: ReactNode; fallback: (state: 'loading' | 'denied') => ReactNode }) {
+  const { user } = useAuth()
+  const base = `trips/${tripId}`
+  const trip = useDocData<Omit<Trip, 'id'>>(base)
+  const ok = Boolean(trip.data)
+  const members = useCollectionData<Omit<Member, 'id'>>(ok ? `${base}/members` : null)
+  const vehicles = useCollectionData<Omit<Vehicle, 'id'>>(ok ? `${base}/vehicles` : null)
+  const expenses = useCollectionData<Omit<ExpenseDoc, 'id'>>(ok ? `${base}/expenses` : null)
+  const fund = useCollectionData<Omit<FundDoc, 'id'>>(ok ? `${base}/fund` : null)
+  const budget = useCollectionData<Omit<BudgetDoc, 'id'>>(ok ? `${base}/budget` : null)
+  const settlements = useCollectionData<Omit<SettlementDoc, 'id'>>(ok ? `${base}/settlements` : null)
+
+  const value = useMemo<TripState | null>(() => {
+    if (!trip.data) return null
+    const t = trip.data as Trip
+    // Trưởng đoàn đứng đầu, rồi thủ quỹ, rồi theo tên.
+    const rank = { leader: 0, treasurer: 1, member: 2 }
+    const ms = [...(members.data as Member[])].sort((a, b) => rank[a.role] - rank[b.role] || a.name.localeCompare(b.name, 'vi'))
+    const me = ms.find((m) => m.id === user?.uid)
+    const isLeader = me?.role === 'leader'
+    const treasurerId = ms.find((m) => m.role === 'treasurer')?.id ?? ms.find((m) => m.role === 'leader')?.id
+    const exps = [...(expenses.data as ExpenseDoc[])].sort((a, b) => b.date.localeCompare(a.date))
+    const fds = fund.data as FundDoc[]
+
+    const vehicleRiders: Record<string, string[]> = {}
+    for (const v of vehicles.data) vehicleRiders[v.id] = []
+    for (const m of ms) if (m.vehicleId && vehicleRiders[m.vehicleId]) vehicleRiders[m.vehicleId].push(m.id)
+
+    const spentBy: Record<string, Dong> = {}
+    const owedBy: Record<string, Dong> = {}
+    let totalSpent = 0
+    let fundSpent = 0
+    for (const e of exps) {
+      totalSpent += e.amount
+      if (e.paidBy === FUND) fundSpent += e.amount
+      else spentBy[e.paidBy] = (spentBy[e.paidBy] ?? 0) + e.amount
+      for (const [m, v] of Object.entries(e.shares ?? {})) owedBy[m] = (owedBy[m] ?? 0) + v
+    }
+    const fundIn = fds.reduce((s, f) => s + f.amount, 0)
+
+    let balances: Record<string, Dong> | null = null
+    let transfers: Transfer[] = []
+    let error: string | null = null
+    try {
+      balances = computeBalances({
+        members: ms.map((m) => m.id),
+        expenses: exps,
+        contributions: fds,
+        treasurer: treasurerId,
+      })
+      transfers = settle(balances, ms.map((m) => m.id))
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e)
+    }
+
+    const names = new Map(ms.map((m) => [m.id, m.name]))
+    return {
+      trip: t,
+      members: ms,
+      vehicles: [...(vehicles.data as Vehicle[])].sort((a, b) => a.name.localeCompare(b.name, 'vi', { numeric: true })),
+      expenses: exps,
+      fund: fds,
+      budget: budget.data as BudgetDoc[],
+      settlements: settlements.data as SettlementDoc[],
+      me,
+      isLeader,
+      isTreasurer: me?.role === 'treasurer' || isLeader,
+      canEditPlan: isLeader || (Boolean(me) && t.membersCanEditPlan),
+      locked: t.status === 'settled',
+      ready: !members.loading && !vehicles.loading && !expenses.loading && !fund.loading,
+      treasurerId,
+      memberName: (id) => (id === FUND ? 'Quỹ chung' : (names.get(id) ?? 'Người đã rời')),
+      path: (sub) => `${base}${sub ? `/${sub}` : ''}`,
+      money: { totalSpent, fundIn, fundLeft: fundIn - fundSpent, spentBy, owedBy, balances, transfers, error },
+      vehicleRiders,
+    }
+  }, [trip.data, members, vehicles, expenses, fund, budget.data, settlements.data, user?.uid, base])
+
+  if (!value) return <>{fallback(trip.loading ? 'loading' : 'denied')}</>
+  return <Ctx value={value}>{children}</Ctx>
+}
