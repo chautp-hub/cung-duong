@@ -35,3 +35,15 @@ export function dayMonth(date: string): string {
   const [, m, d] = date.split('-')
   return `${d}/${m}`
 }
+
+/** Ngày (YYYY-MM-DD, giờ máy) của một mốc thời gian. */
+export function dateOf(ms: number): string {
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** "14:05" theo giờ máy. */
+export function clockOf(ms: number): string {
+  const d = new Date(ms)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}

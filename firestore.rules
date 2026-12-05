@@ -75,7 +75,7 @@ service cloud.firestore {
       // Lịch trình: ngày, điểm dừng, xe, checklist, ngân sách.
       match /{coll}/{docId} {
         allow read: if isMember(tripId)
-          && coll in ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements', 'live', 'alerts'];
+          && coll in ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements', 'live', 'alerts', 'tracks', 'photos', 'photoFull'];
         allow write: if coll in ['days', 'stops'] && canEditPlan(tripId);
         allow write: if coll in ['vehicles', 'budget'] && isLeader(tripId);
         allow write: if coll == 'checklist' && isMember(tripId);
@@ -98,6 +98,14 @@ service cloud.firestore {
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coming'])
           || ((resource.data.by == uid() || isLeader(tripId))
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved'])));
+        // Nhật ký: đường đi trong ngày mang id {uid}_{ngày}, chỉ chủ ghi.
+        allow write: if coll == 'tracks' && isMember(tripId) && docId.matches(uid() + '_[0-9-]+');
+        // Ảnh: ai trong đoàn cũng thêm, đứng tên mình; người đăng hoặc trưởng đoàn xoá. Giới hạn cỡ để không vượt 1 MB.
+        allow create: if coll in ['photos', 'photoFull'] && isMember(tripId) && request.resource.data.by == uid()
+          && (coll == 'photos' ? request.resource.data.thumb.size() < 120000 : request.resource.data.data.size() < 900000);
+        allow update: if coll == 'photos' && isMember(tripId) && resource.data.by == uid()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption']);
+        allow delete: if coll in ['photos', 'photoFull'] && (isLeader(tripId) || (isMember(tripId) && resource.data.by == uid()));
         // Xác nhận đã nhận tiền: trưởng đoàn hoặc chính người nhận.
         allow write: if coll == 'settlements'
           && (isLeader(tripId) || (isMember(tripId) && request.resource.data.to == uid()));
