@@ -14,6 +14,7 @@ import { TripLayout } from './trip/TripLayout'
 import { CreateTrip } from './screens/CreateTrip'
 import { Home } from './screens/Home'
 import { Join } from './screens/Join'
+import { Garage } from './screens/Garage'
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/tao-chuyen" element={<CreateTrip />} />
           <Route path="/j/:code" element={<Join />} />
+          <Route path="/xe" element={<Garage />} />
           <Route path="/t/:tripId" element={<TripLayout />}>
             <Route index element={<Overview />} />
             <Route path="lich-trinh" element={<Itinerary />} />

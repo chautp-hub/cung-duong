@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useAuth } from '../auth/AuthProvider'
+import { useMyCars } from '../screens/Garage'
 import { newId, remove, setAt, update } from '../data/ops'
 import type { Member, Role } from '../data/types'
 import { BANKS, bankName } from '../lib/banks'
@@ -199,9 +201,12 @@ function AddPlaceholder() {
 
 function VehicleEditor() {
   const { vehicles, isLeader, path } = useTrip()
+  const { user } = useAuth()
+  const myCars = useMyCars(isLeader ? user?.uid : undefined)
   const [name, setName] = useState('')
   const [plate, setPlate] = useState('')
   if (!isLeader) return null
+  const unused = myCars.data.filter((c) => !vehicles.some((v) => v.carId === c.id))
   return (
     <Card className="flex flex-col gap-2.5 p-4">
       <span className="text-[15px] font-bold">Xe</span>
@@ -210,12 +215,30 @@ function VehicleEditor() {
         <div key={v.id} className="flex items-center justify-between text-[14px]">
           <span>
             <b>{v.name}</b> {v.plate && <span className="text-muted">· {v.plate}</span>}
+            {v.fuel ? <span className="text-muted"> · {v.fuel.toLocaleString('vi-VN')} l/100 km</span> : null}
           </span>
           <button className="text-[13px] font-semibold text-danger" onClick={() => confirm(`Xoá ${v.name}?`) && remove(path(`vehicles/${v.id}`))}>
             Xoá
           </button>
         </div>
       ))}
+      {unused.length > 0 && (
+        <div className="flex flex-wrap gap-2" aria-label="Xe của bạn">
+          {unused.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() =>
+                setAt(path(`vehicles/${newId(path('vehicles'))}`), { name: c.name, plate: c.plate ?? '', fuel: c.fuel ?? null, carId: c.id })
+              }
+              className="h-10 rounded-full border border-edge-strong bg-card px-3.5 text-[14px] font-semibold text-sign"
+            >
+              + {c.name}
+              {c.plate ? ` · ${c.plate}` : ''}
+            </button>
+          ))}
+        </div>
+      )}
       <form
         className="flex flex-col gap-2"
         onSubmit={(e) => {

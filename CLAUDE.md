@@ -52,3 +52,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Ghi dữ liệu qua `src/data/ops.ts` và không chờ máy chủ (`fire`), để app dùng được khi mất sóng.
 - Đọc qua `useDocData` / `useCollectionData`; dữ liệu của chuyến lấy từ `useTrip()`.
 - Link và `TopBar back` dùng đường dẫn tương đối theo URL (`relative="path"`).
+
+## Xe của bạn
+- `users/{uid}/cars/{id}` (`src/lib/cars.ts`, màn `/xe`): biển số, lít/100 km, hạn đăng kiểm, bảo hiểm TNDS, thân vỏ.
+  Trang chủ nhắc hạn trong 30 ngày hoặc đã quá. Không có máy chủ gửi thông báo (gói Spark), nên nhắc thật bằng tệp
+  `.ics` thêm vào Lịch của máy (báo trước 30 và 7 ngày).
+- Trưởng đoàn thêm xe vào chuyến từ "Xe của bạn" (`Vehicle.carId`, `Vehicle.fuel`); Tổng quan ước tính số lít xăng theo km.

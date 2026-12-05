@@ -6,6 +6,7 @@ import type { Trip } from '../data/types'
 import { dayMonth } from '../lib/dates'
 import { Empty, inputCls } from '../ui'
 import { firebaseReady } from '../lib/firebase'
+import { CarReminders } from './Garage'
 
 export function Home() {
   const { user, loading, signInWithGoogle, signOut } = useAuth()
@@ -43,15 +44,21 @@ export function Home() {
               <Logo size={34} />
               <span className="display text-[22px] font-semibold">Cung đường</span>
             </div>
-            <button onClick={() => void signOut()} className="text-[14px] font-medium text-white/70">
-              Đăng xuất
-            </button>
+            <div className="flex items-center gap-4">
+              <Link to="/xe" className="text-[14px] font-semibold text-white">
+                Xe của bạn
+              </Link>
+              <button onClick={() => void signOut()} className="text-[14px] font-medium text-white/70">
+                Đăng xuất
+              </button>
+            </div>
           </div>
           <h1 className="display m-0 text-[36px] leading-tight font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
         </div>
         <div className="road-line" />
       </header>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+        <CarReminders uid={user.uid} />
         <TripList uid={user.uid} />
         <div className="mt-auto flex flex-col gap-3 pt-4">
           <Link to="/tao-chuyen" className="btn-primary">

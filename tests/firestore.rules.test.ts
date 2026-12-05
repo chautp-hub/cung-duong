@@ -154,3 +154,12 @@ describe('lịch trình', () => {
     await assertFails(setDoc(doc(db('minh'), 'trips/hg/bi-mat/x'), { a: 1 }))
   })
 })
+
+describe('xe của bạn', () => {
+  it('chỉ chủ xe đọc, sửa được', async () => {
+    await assertSucceeds(setDoc(doc(db('minh'), 'users/minh/cars/c1'), { name: 'Fortuner', inspection: '2027-02-10' }))
+    await assertSucceeds(getDoc(doc(db('minh'), 'users/minh/cars/c1')))
+    await assertFails(getDoc(doc(db('lan'), 'users/minh/cars/c1')))
+    await assertFails(setDoc(doc(db('lan'), 'users/minh/cars/c2'), { name: 'Xe lạ' }))
+  })
+})
