@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 
-const TINTS = ['#1E5A43', '#A85A12', '#2F6FA8', '#6A4BA5', '#A63E32', '#3F6B5E', '#5B6761', '#8A4708']
+const TINTS = ['#2B3036', '#1A5DA8', '#13714A', '#9A4A0B', '#6A4BA5', '#C8241F', '#3E6E80', '#7A5C2E']
 
 export function Avatar({ name, id, size = 32 }: { name: string; id: string; size?: number }) {
   let h = 0
@@ -9,7 +9,7 @@ export function Avatar({ name, id, size = 32 }: { name: string; id: string; size
   return (
     <span
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-full font-bold text-white"
+      className="display flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
       style={{ width: size, height: size, fontSize: size * 0.4, background: TINTS[h % TINTS.length] }}
     >
       {name.trim().split(' ').at(-1)?.[0]?.toUpperCase() ?? '?'}
@@ -32,37 +32,38 @@ export function TopBar({ title, back, right }: { title: ReactNode; back?: string
           </svg>
         </button>
       )}
-      <h1 className="m-0 min-w-0 flex-1 truncate text-[19px] font-bold">{title}</h1>
+      <h1 className="display m-0 min-w-0 flex-1 truncate text-[28px] leading-tight font-bold">{title}</h1>
       {right}
     </div>
   )
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-edge bg-card ${className}`}>{children}</div>
+  return <div className={`rounded-lg border border-edge bg-card ${className}`}>{children}</div>
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-semibold text-muted">{label}</span>
+      <span className="text-[14px] font-medium text-muted">{label}</span>
       {children}
-      {hint && <span className="text-[12px] text-muted">{hint}</span>}
+      {hint && <span className="text-[13px] text-muted">{hint}</span>}
     </label>
   )
 }
 
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string; disabled?: boolean }[]; onChange: (v: T) => void }) {
   return (
-    <div role="radiogroup" className="grid gap-1 rounded-xl bg-hairline p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div role="radiogroup" className="grid gap-1 rounded-lg bg-road-soft p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map((o) => (
         <button
           key={o.value}
+          type="button"
           role="radio"
           aria-checked={value === o.value}
           disabled={o.disabled}
           onClick={() => onChange(o.value)}
-          className={`h-9 rounded-lg text-[13px] font-semibold disabled:opacity-40 ${value === o.value ? 'bg-card text-pine shadow-sm' : 'text-muted'}`}
+          className={`h-9 rounded-md text-[14px] font-semibold disabled:opacity-40 ${value === o.value ? 'bg-road text-white' : 'text-muted'}`}
         >
           {o.label}
         </button>
@@ -74,9 +75,10 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`h-9 shrink-0 rounded-full border px-3.5 text-[13px] font-semibold ${active ? 'border-pine bg-pine text-white' : 'border-edge bg-card text-ink'}`}
+      className={`h-9 shrink-0 rounded-md border px-3.5 text-[14px] font-semibold ${active ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
     >
       {children}
     </button>
@@ -85,19 +87,19 @@ export function Chip({ active, onClick, children }: { active: boolean; onClick: 
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-edge bg-card px-6 py-8 text-center">
-      <span className="text-[15px] font-semibold">{title}</span>
-      {children && <span className="text-[13.5px] text-muted">{children}</span>}
+    <div className="flex flex-col items-start gap-1 border-l-4 border-line bg-card px-5 py-5">
+      <span className="display text-[20px] font-semibold">{title}</span>
+      {children && <span className="text-[15px] text-muted">{children}</span>}
     </div>
   )
 }
 
 export function RowLink({ to, title, sub, right }: { to: string; title: string; sub?: string; right?: ReactNode }) {
   return (
-    <Link to={to} relative="path" className="flex min-h-[56px] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
+    <Link to={to} relative="path" className="flex min-h-[60px] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[15px] font-semibold">{title}</span>
-        {sub && <span className="text-[12.5px] text-muted">{sub}</span>}
+        <span className="text-[16px] font-semibold">{title}</span>
+        {sub && <span className="text-[13.5px] text-muted">{sub}</span>}
       </span>
       {right ?? <span className="text-muted">›</span>}
     </Link>
@@ -107,14 +109,35 @@ export function RowLink({ to, title, sub, right }: { to: string; title: string; 
 /** Thanh tiến độ. Không có max (chưa đặt ngân sách) thì vẽ thanh trung tính. */
 export function Bar({ value, max, mark }: { value: number; max: number; mark?: number }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : value > 0 ? 100 : 0
-  const color = !max ? 'var(--color-pine-edge)' : value / max > 0.9 ? 'var(--color-danger)' : pct > 60 ? 'var(--color-amber)' : 'var(--color-pine)'
+  const color = !max ? 'var(--color-edge-strong)' : value / max > 0.9 ? 'var(--color-danger)' : pct > 60 ? 'var(--color-amber)' : 'var(--color-road)'
   return (
-    <div className="relative h-1.5 rounded-full bg-hairline">
-      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
+    <div className="relative h-2 rounded-sm bg-road-soft">
+      <div className="h-full rounded-sm" style={{ width: `${pct}%`, background: color }} />
       {mark !== undefined && <div className="absolute -top-1 h-3.5 w-0.5 bg-ink" style={{ left: `${Math.min(100, mark * 100)}%` }} />}
     </div>
   )
 }
 
 export const inputCls =
-  'h-12 w-full rounded-xl border border-edge bg-card px-3.5 text-[16px] text-ink outline-none focus:border-pine focus:ring-2 focus:ring-pine-soft'
+  'h-12 w-full rounded-lg border border-edge-strong bg-card px-3.5 text-[17px] text-ink outline-none focus:border-road focus:ring-2 focus:ring-road-soft'
+
+/**
+ * Cột cây số: đầu đỏ bo tròn ghi nhãn ngắn, thân trắng ghi con số. Dấu hiệu nhận diện của app.
+ * `size` là chiều rộng (px); chiều cao theo tỉ lệ cột thật.
+ */
+export function KmPost({ value, cap = 'Km', size = 64, className = '' }: { value: ReactNode; cap?: string; size?: number; className?: string }) {
+  return (
+    <span
+      className={`display inline-flex shrink-0 flex-col overflow-hidden border-2 border-white bg-white text-center leading-none shadow-[0_1px_0_rgba(0,0,0,.25)] ${className}`}
+      style={{ width: size, borderRadius: `${size / 2}px ${size / 2}px ${size / 10}px ${size / 10}px` }}
+      aria-hidden="true"
+    >
+      <span className="flex items-end justify-center bg-km font-semibold text-white" style={{ height: size * 0.5, fontSize: size * 0.2, paddingBottom: size * 0.06 }}>
+        {cap}
+      </span>
+      <span className="flex items-center justify-center font-bold text-ink" style={{ height: size * 0.56, fontSize: size * 0.36 }}>
+        {value}
+      </span>
+    </span>
+  )
+}

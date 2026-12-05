@@ -40,16 +40,44 @@ export interface Vehicle {
 
 export const STOP_KINDS = ['Ăn', 'Ngủ', 'Ngắm cảnh', 'Đổ xăng', 'Nghỉ', 'Khác'] as const
 
+/** Gợi ý nhanh cho nội dung điểm dừng; `kind` dùng để phân loại. */
+export const STOP_PRESETS: { label: string; kind: (typeof STOP_KINDS)[number] }[] = [
+  { label: 'Xuất phát', kind: 'Khác' },
+  { label: 'Đổ xăng', kind: 'Đổ xăng' },
+  { label: 'Ăn sáng', kind: 'Ăn' },
+  { label: 'Nghỉ ăn trưa', kind: 'Ăn' },
+  { label: 'Ăn tối', kind: 'Ăn' },
+  { label: 'Cà phê', kind: 'Nghỉ' },
+  { label: 'Nghỉ chân', kind: 'Nghỉ' },
+  { label: 'Tham quan', kind: 'Ngắm cảnh' },
+  { label: 'Chụp ảnh', kind: 'Ngắm cảnh' },
+  { label: 'Nhận phòng', kind: 'Ngủ' },
+  { label: 'Về đích', kind: 'Khác' },
+]
+
+export interface StopPlace {
+  /** Id OSM, hoặc 'gmaps' / 'pin' khi lấy từ link Google Maps / chạm trên bản đồ. */
+  id: string
+  lat: number
+  lng: number
+  address: string
+  /** Tên địa điểm (Đèo Mã Pí Lèng). Điểm dừng cũ không có, khi đó `Stop.name` là tên địa điểm. */
+  name?: string
+}
+
 export interface Stop {
   id: string
   day: number
   time?: string // HH:MM
+  /** Nội dung: Xuất phát, Nghỉ ăn trưa, Tham quan… */
   name: string
   kind: string
   note?: string
   order: number
-  /** Địa điểm chọn từ Google Maps; không có nếu nhập tay. */
-  place?: { id: string; lat: number; lng: number; address: string } | null
+  /** Vị trí trên bản đồ; không có nếu chưa ghim. */
+  place?: StopPlace | null
+  /** Link Google Maps người dùng dán vào, để mở lại đúng chỗ. */
+  link?: string | null
 }
 
 /** Kết quả tính đường của một ngày, lưu lại để người khác xem không phải gọi Google. Id = số ngày. */

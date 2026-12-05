@@ -13,6 +13,25 @@ export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 const VN_BBOX = '102.1,8.2,109.5,23.4'
 
 /** `near`: ưu tiên kết quả gần điểm này (ví dụ điểm dừng vừa ghim), vì nhiều nơi trùng tên. */
+/** Gọi máy chủ dùng chung; lỗi mạng hoặc máy chủ bận thì thử lại tối đa hai lần. */
+async function getJson<T>(url: string, what: string, signal?: AbortSignal, okStatus: number[] = []): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, { signal })
+      if (!res.ok && !okStatus.includes(res.status)) {
+        if (attempt < 2 && (res.status === 429 || res.status >= 500)) throw new Error('retry')
+        throw Object.assign(new Error(`${what} lỗi ${res.status}`), { final: true })
+      }
+      return (await res.json()) as T
+    } catch (e) {
+      const err = e as Error & { final?: boolean }
+      if (err.name === 'AbortError' || err.final || attempt >= 2) throw err
+      await new Promise((r) => setTimeout(r, 700 * (attempt + 1)))
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    }
+  }
+}
+
 export async function searchPlaces(q: string, near?: LatLng | null, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
   const params = new URLSearchParams({ q, limit: '8', bbox: VN_BBOX })
   if (near) {
@@ -21,14 +40,16 @@ export async function searchPlaces(q: string, near?: LatLng | null, signal?: Abo
     params.set('zoom', '9')
     params.set('location_bias_scale', '0.2')
   }
-  const res = await fetch(`https://photon.komoot.io/api/?${params}`, { signal })
-  if (!res.ok) throw new Error(`Tìm địa điểm lỗi ${res.status}`)
-  return parsePhoton((await res.json()) as PhotonResponse)
+  return parsePhoton(await getJson<PhotonResponse>(`https://photon.komoot.io/api/?${params}`, 'Tìm địa điểm', signal))
 }
 
 export async function computeRoute(points: LatLng[]): Promise<DayRoute | null> {
-  const res = await fetch(osrmUrl(points))
   // OSRM trả 400 kèm code NoRoute khi không có đường; coi như không tính được.
-  if (!res.ok && res.status !== 400) throw new Error(`Tính đường lỗi ${res.status}`)
-  return parseOsrm(points, (await res.json()) as OsrmResponse)
+  return parseOsrm(points, await getJson<OsrmResponse>(osrmUrl(points), 'Tính đường', undefined, [400]))
+}
+
+/** Tên chỗ gần một toạ độ (khi chạm chọn trên bản đồ). */
+export async function reversePlace(loc: LatLng, signal?: AbortSignal): Promise<PlaceSuggestion | null> {
+  const params = new URLSearchParams({ lat: String(loc.lat), lon: String(loc.lng), limit: '1' })
+  return parsePhoton(await getJson<PhotonResponse>(`https://photon.komoot.io/reverse?${params}`, 'Tìm tên địa điểm', signal))[0] ?? null
 }

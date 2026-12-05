@@ -14,41 +14,53 @@ export function Home() {
   if (loading) return <Splash />
   if (!user) {
     return (
-      <Screen>
-        <div className="flex flex-1 flex-col justify-end gap-3 pb-6">
-          <Logo />
-          <h1 className="m-0 text-[34px] leading-tight font-bold">Cung đường</h1>
-          <p className="m-0 text-lg text-muted">Cuộc đời là những chuyến đi</p>
-          <p className="m-0 mt-2 text-[15px] leading-relaxed text-muted">
+      <main className="flex min-h-dvh flex-col bg-road text-white">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-end gap-3 px-6 pt-[max(env(safe-area-inset-top),2.5rem)] pb-8">
+          <Logo size={64} />
+          <h1 className="display m-0 mt-3 text-[56px] leading-[0.95] font-bold">Cung đường</h1>
+          <p className="display m-0 text-[24px] font-medium text-line">Cuộc đời là những chuyến đi</p>
+          <p className="m-0 mt-3 text-[17px] leading-relaxed text-white/75">
             Lên lịch trình, ghi chi tiêu và chia tiền cho cả đoàn. Về nhà là biết ai chuyển cho ai bao nhiêu.
           </p>
         </div>
-        <button onClick={() => void signInWithGoogle()} className="btn-primary">
-          Đăng nhập bằng Google
-        </button>
-        <p className="m-0 text-center text-[13px] text-muted">Được bạn mời? Mở link mời để vào thẳng chuyến đi.</p>
-      </Screen>
+        <div className="road-line" />
+        <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-6 pt-6 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+          <button onClick={() => void signInWithGoogle()} className="btn-primary bg-white! text-road!">
+            Đăng nhập bằng Google
+          </button>
+          <p className="m-0 text-center text-[15px] text-white/70">Được bạn mời? Mở link mời để vào thẳng chuyến đi.</p>
+        </div>
+      </main>
     )
   }
 
   return (
-    <Screen>
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <Logo size={32} />
-          <span className="text-[17px] font-bold">Cung đường</span>
+    <div className="flex min-h-dvh flex-col">
+      <header className="bg-road text-white">
+        <div className="mx-auto flex max-w-md flex-col gap-4 px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Logo size={34} />
+              <span className="display text-[22px] font-semibold">Cung đường</span>
+            </div>
+            <button onClick={() => void signOut()} className="text-[14px] font-medium text-white/70">
+              Đăng xuất
+            </button>
+          </div>
+          <h1 className="display m-0 text-[36px] leading-tight font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
         </div>
-        <button onClick={() => void signOut()} className="text-[13px] font-semibold text-muted">
-          Đăng xuất
-        </button>
+        <div className="road-line" />
       </header>
-      <h1 className="m-0 mt-2 text-[22px] font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}</h1>
-      <TripList uid={user.uid} />
-      <Link to="/tao-chuyen" className="btn-primary mt-auto">
-        Tạo chuyến mới
-      </Link>
-      <JoinByCode />
-    </Screen>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+        <TripList uid={user.uid} />
+        <div className="mt-auto flex flex-col gap-3 pt-4">
+          <Link to="/tao-chuyen" className="btn-primary">
+            Tạo chuyến mới
+          </Link>
+          <JoinByCode />
+        </div>
+      </main>
+    </div>
   )
 }
 
@@ -60,25 +72,36 @@ function TripList({ uid }: { uid: string }) {
     return <Empty title="Chưa có chuyến nào">Tạo chuyến đầu tiên rồi gửi mã mời cho cả nhóm.</Empty>
   }
   return (
-    <div className="flex flex-col gap-2.5">
+    <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label="Chuyến đi của bạn">
       {ids.map((id) => (
-        <TripCard key={id} id={id} />
+        <TripSign key={id} id={id} />
       ))}
-    </div>
+    </ul>
   )
 }
 
-function TripCard({ id }: { id: string }) {
+/** Mỗi chuyến là một biển chỉ dẫn xanh, viền trắng như biển thật. Chuyến đã tất toán thì xám. */
+function TripSign({ id }: { id: string }) {
   const { data } = useDocData<Trip>(`trips/${id}`)
   if (!data) return null
+  const done = data.status === 'settled'
   return (
-    <Link to={`/t/${id}`} className="flex flex-col gap-1 rounded-2xl border border-edge bg-card px-4 py-3.5">
-      <span className="text-[16px] font-bold">{data.name}</span>
-      <span className="text-[13px] text-muted">
-        {dayMonth(data.startDate)} – {dayMonth(data.endDate)}
-        {data.status === 'settled' ? ' · đã tất toán' : ''}
-      </span>
-    </Link>
+    <li>
+      <Link to={`/t/${id}`} className={`block rounded-lg p-1 ${done ? 'bg-muted' : 'bg-sign'}`}>
+        <span className="flex items-center gap-3 rounded-md border-2 border-white px-4 py-3 text-white">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="display truncate text-[24px] leading-tight font-semibold">{data.name}</span>
+            <span className="text-[15px] text-white/80">
+              {dayMonth(data.startDate)} đến {dayMonth(data.endDate)}
+              {done ? ', đã tất toán' : ''}
+            </span>
+          </span>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h13M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      </Link>
+    </li>
   )
 }
 
@@ -117,7 +140,7 @@ export function Screen({ children }: { children: React.ReactNode }) {
 }
 
 export function Logo({ size = 56 }: { size?: number }) {
-  return <img src="/favicon.svg" width={size} height={size} alt="" className="rounded-[22%]" />
+  return <img src="/favicon.svg" width={size} height={size} alt="" className="rounded-[22%] ring-1 ring-white/15" />
 }
 
 function Splash() {

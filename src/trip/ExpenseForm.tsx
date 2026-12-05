@@ -112,7 +112,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
       {readOnly && <p className="m-0 rounded-xl bg-amber-soft p-3 text-[13px] text-amber-ink">Chuyến đã chốt sổ, không sửa được khoản chi.</p>}
 
       <fieldset disabled={readOnly} className="m-0 flex flex-col gap-3.5 border-0 p-0">
-        <label className="flex items-baseline gap-2 border-b-2 border-pine pb-1">
+        <label className="flex items-baseline gap-2 border-b-2 border-road pb-1">
           <span className="sr-only">Số tiền</span>
           <input
             inputMode="numeric"
@@ -161,7 +161,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           </Field>
         </div>
 
-        <span className="text-[12px] font-semibold tracking-wide text-muted">CÁCH CHIA</span>
+        <span className="display text-[20px] font-semibold text-ink">Cách chia</span>
         <Segmented<Mode>
           value={mode}
           onChange={setMode}
@@ -192,7 +192,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
               {mode === 'shares' && 'Chạm − / + để đổi số phần'}
             </span>
             {result.shares ? (
-              <span className="font-semibold text-pine">Tổng khớp {formatDong(amount)} ✓</span>
+              <span className="font-semibold text-go">Tổng khớp {formatDong(amount)} ✓</span>
             ) : (
               <span className="font-semibold text-amber-ink">{mode === 'exact' && amount ? `Còn ${formatDong(amount - exactSum)}` : result.error}</span>
             )}
@@ -209,7 +209,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
                     aria-label={`Chia cho ${m.name}`}
                     checked={equalSet.includes(m.id)}
                     onChange={(e) => setEqualSet(e.target.checked ? [...equalSet, m.id] : equalSet.filter((x) => x !== m.id))}
-                    className="size-5 accent-pine"
+                    className="size-5 accent-road"
                   />
                 )}
                 <Avatar name={m.name} id={m.id} size={28} />
@@ -221,7 +221,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
                     value={showNum(exact[m.id] ?? 0)}
                     onChange={(e) => setExact({ ...exact, [m.id]: digits(e.target.value) })}
                     placeholder="0"
-                    className="h-10 w-32 rounded-lg border border-edge px-2.5 text-right text-[15px] outline-none focus:border-pine"
+                    className="h-10 w-32 rounded-lg border border-edge px-2.5 text-right text-[15px] outline-none focus:border-road"
                   />
                 ) : mode === 'shares' ? (
                   <span className="flex items-center gap-2">

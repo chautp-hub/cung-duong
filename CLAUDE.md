@@ -17,12 +17,23 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 
 ## Bản đồ (OpenStreetMap, không cần key)
 - Google Maps Platform không thanh toán được từ Việt Nam, nên dùng dịch vụ OSM miễn phí:
-  nền bản đồ OpenFreeMap vẽ bằng MapLibre GL (`src/trip/TripMap.tsx`, nhãn ưu tiên `name:vi`),
+  nền bản đồ OpenFreeMap vẽ bằng MapLibre GL (`src/trip/mapBase.ts`, nhãn ưu tiên `name:vi`),
   tìm địa điểm Photon, tính đường OSRM của FOSSGIS (`src/lib/osm.ts`). `src/lib/geo.ts` là phần thuần, có test.
 - Máy chủ dùng chung, không có SLA: gọi ít (gõ có độ trễ), lỗi thì app vẫn chạy, chỉ thiếu bản đồ/km.
 - Nút "Mở Google Maps" chỉ là link chỉ đường, không cần key.
+- Điểm dừng: `name` là nội dung (Xuất phát, Nghỉ ăn trưa…), `place` là vị trí (`place.name` là tên chỗ; điểm dừng cũ
+  không có `place.name` thì `name` là tên chỗ, dùng `placeName()`), `link` là link Google Maps người dùng dán.
+  Vị trí chọn bằng tìm tên, dán link (`parseMapsLink`) hoặc chạm bản đồ (`PickMap`). Link rút gọn maps.app.goo.gl
+  không đọc được toạ độ trong trình duyệt (không có máy chủ riêng), nên lấy tên trong đoạn chia sẻ để tìm.
 - Quãng đường mỗi ngày lưu ở `trips/{id}/days/{n}` kèm `key` của danh sách toạ độ; chỉ người sửa được lịch trình mới
   gọi OSRM khi `key` lệch, người khác chỉ đọc. Ngày sau xuất phát từ điểm có ghim cuối cùng của ngày trước.
+
+## Giao diện (bộ "Cột cây số")
+- Màu trong `@theme` (`src/index.css`): `road` nhựa đường (đầu trang, nút chính), `km` đỏ cột cây số (dấu hiệu app, tab đang chọn),
+  `line` vàng vạch kẻ đường, `sign` xanh biển chỉ dẫn (link), `go` tiền được nhận, `amber-ink` tiền phải trả.
+- Chữ Barlow; tiêu đề và con số dùng lớp `display` (Barlow Condensed). Không viết hoa toàn bộ nhãn.
+- `KmPost` (`src/ui.tsx`) là cột cây số; chuyến đi ở trang chủ là biển chỉ dẫn xanh; `.road-line` là vạch vàng đứt quãng.
+- Hạn chế khung thẻ bo góc lặp lại: ưu tiên danh sách có đường kẻ, phân cấp bằng cỡ chữ.
 
 ## Quy tắc tiền (mục 5 tài liệu đặc tả)
 - Tiền là số nguyên đồng (`Dong`), không bao giờ dùng số thực.

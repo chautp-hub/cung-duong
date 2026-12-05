@@ -22,7 +22,7 @@ export function More() {
         <RowLink to="/" title="Chuyến khác" sub="Về danh sách chuyến" />
         {user?.isAnonymous && (
           <button onClick={() => void signInWithGoogle()} className="flex min-h-[56px] w-full flex-col justify-center border-b border-hairline px-4 py-2 text-left">
-            <span className="text-[15px] font-semibold text-pine">Lưu tài khoản bằng Google</span>
+            <span className="text-[15px] font-semibold text-sign">Lưu tài khoản bằng Google</span>
             <span className="text-[12.5px] text-muted">Bạn đang là khách. Liên kết Google để không mất chuyến khi đổi máy.</span>
           </button>
         )}

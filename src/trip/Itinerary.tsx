@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCollectionData } from '../data/hooks'
 import { newId, remove, setAt } from '../data/ops'
-import { STOP_KINDS, type DayDoc, type Stop } from '../data/types'
+import { STOP_PRESETS, type DayDoc, type Stop } from '../data/types'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
-import { formatDistance, formatDuration, googleMapsDirUrl, type DayRoute, type LatLng } from '../lib/geo'
+import { formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, type DayRoute, type LatLng } from '../lib/geo'
 import { computeRoute } from '../lib/osm'
-import { Card, Empty, Field, inputCls, TopBar } from '../ui'
-import { planDay, routeFor, type DayPlan } from './dayRoute'
-import { PlaceInput } from './PlaceInput'
+import { Card, Chip, Empty, Field, inputCls, KmPost, TopBar } from '../ui'
+import { placeName, planDay, routeFor, type DayPlan } from './dayRoute'
+import { LocationField, type LocationValue } from './LocationField'
 import { TripMap, type MapPoint } from './TripMap'
 import { useTrip } from './TripContext'
 
@@ -27,22 +27,33 @@ export function Itinerary() {
 
   const mapPoints = useMemo<MapPoint[]>(() => {
     const pts: MapPoint[] = []
-    if (plan.start?.place) pts.push({ loc: plan.start.place, label: '•', title: `Xuất phát: ${plan.start.name}`, muted: true })
-    list.forEach((s, i) => s.place && pts.push({ loc: s.place, label: String(i + 1), title: s.name }))
+    if (plan.start?.place) pts.push({ loc: plan.start.place, label: '•', title: `Xuất phát: ${placeName(plan.start)}`, muted: true })
+    list.forEach((s, i) => s.place && pts.push({ loc: s.place, label: String(i + 1), title: [s.name, s.place.name].filter(Boolean).join(' · ') }))
     return pts
   }, [plan, list])
 
   const mapsUrl = googleMapsDirUrl([
-    ...(plan.start ? [{ name: plan.start.name, loc: plan.start.place ?? undefined }] : day === 1 && trip.origin ? [{ name: trip.origin }] : []),
-    ...list.map((s) => ({ name: s.place?.address || s.name, loc: s.place ?? undefined })),
+    ...(plan.start?.place ? [{ name: placeName(plan.start), loc: plan.start.place }] : day === 1 && trip.origin ? [{ name: trip.origin }] : []),
+    // Chỉ điểm đã có vị trí: nội dung như "Nghỉ ăn trưa" không chỉ đường được.
+    ...list.filter((s) => s.place).map((s) => ({ name: placeName(s), loc: s.place! })),
   ])
 
   // Điểm gần nhất đã ghim, để gợi ý địa điểm ưu tiên quanh đó (nhiều nơi trùng tên).
   const near = [...list].reverse().find((s) => s.place)?.place ?? plan.start?.place ?? stops.data.find((s) => s.place)?.place ?? null
 
-  const legTo = (s: Stop) => {
+  /** Km tích luỹ trong ngày tại điểm dừng (null nếu chưa ghim). */
+  const kmAt = (s: Stop): number | null => {
     const i = plan.pointIndex.get(s.id) ?? -1
-    return route && i > 0 ? route.legs[i - 1] : undefined
+    if (i < 0) return null
+    if (!route) return i === 0 || (plan.start && i === 1) ? 0 : null
+    return Math.round(route.legs.slice(0, i).reduce((sum, l) => sum + l.distanceMeters, 0) / 1000)
+  }
+  /** Chặng từ điểm dừng thứ i tới điểm có ghim kế tiếp. */
+  const nextLeg = (i: number) => {
+    if (!route) return undefined
+    const from = plan.pointIndex.get(list[i].id) ?? -1
+    if (from < 0 || from >= route.legs.length) return undefined
+    return route.legs[from]
   }
 
   return (
@@ -58,10 +69,10 @@ export function Itinerary() {
               setDay(d.n)
               setEditing(null)
             }}
-            className={`flex shrink-0 flex-col items-center rounded-xl border px-3.5 py-1.5 ${d.n === day ? 'border-pine bg-pine text-white' : 'border-edge bg-card'}`}
+            className={`flex shrink-0 flex-col items-start rounded-md border px-3.5 py-1.5 ${d.n === day ? 'border-road bg-road text-white' : 'border-edge-strong bg-card'}`}
           >
-            <span className="text-[13px] font-bold">Ngày {d.n}</span>
-            <span className={`text-[11.5px] ${d.n === day ? 'text-[#CFE3D7]' : 'text-muted'}`}>{shortDate(d.date)}</span>
+            <span className="display text-[18px] leading-tight font-semibold">Ngày {d.n}</span>
+            <span className={`text-[13px] ${d.n === day ? 'text-white/70' : 'text-muted'}`}>{shortDate(d.date)}</span>
           </button>
         ))}
       </div>
@@ -70,12 +81,12 @@ export function Itinerary() {
 
       {(route || mapsUrl) && (
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13.5px] font-semibold">
-            {route ? `${formatDistance(route.distanceMeters)} · ${formatDuration(route.durationSec)} lái` : ''}
-            {plan.start && route ? <span className="font-normal text-muted"> · từ {plan.start.name}</span> : null}
+          <span className="flex flex-col">
+            {route && <span className="display text-[22px] leading-tight font-semibold">{formatDistance(route.distanceMeters)}, {formatDuration(route.durationSec)} lái</span>}
+            {plan.start && route ? <span className="text-[14px] text-muted">Xuất phát từ {placeName(plan.start)}</span> : null}
           </span>
           {mapsUrl && (
-            <a href={mapsUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[13px] font-semibold text-pine">
+            <a href={mapsUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[15px] font-semibold text-sign">
               Mở Google Maps ↗
             </a>
           )}
@@ -87,44 +98,35 @@ export function Itinerary() {
       )}
 
       {list.length > 0 && (
-        <ol className="m-0 flex list-none flex-col p-0">
+        <ol className="m-0 flex list-none flex-col p-0" aria-label={`Các điểm dừng ngày ${day}`}>
           {list.map((s, i) => {
-            const leg = legTo(s)
+            const km = kmAt(s)
+            const first = i === 0
+            const last = i === list.length - 1
             return (
-              <li key={s.id} className="flex flex-col">
-                {leg && (
-                  <span className="ml-15 pb-1.5 text-[12px] font-medium text-muted">
-                    ↓ {formatDistance(leg.distanceMeters)} · {formatDuration(leg.durationSec)}
+              <li key={s.id} className="grid grid-cols-[52px_1fr] gap-x-3">
+                {/* Con đường: dải nhựa có vạch vàng, mỗi điểm dừng có ghim là một cột cây số. */}
+                <div className="relative flex items-start justify-center" aria-hidden="true">
+                  <span className={`absolute w-3.5 bg-road ${first ? 'top-5' : 'top-0'} ${last ? 'h-5' : 'bottom-0'}`}>
+                    <span className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[repeating-linear-gradient(180deg,var(--color-line)_0_8px,transparent_8px_14px)]" />
                   </span>
-                )}
-                <div className="flex gap-3">
-                  <div className="flex w-12 shrink-0 flex-col items-center pt-3.5">
-                    <span className="text-[13px] font-bold">{s.time || '--:--'}</span>
-                    {i < list.length - 1 && <span className="mt-1.5 w-0.5 flex-1 bg-pine-edge" />}
-                  </div>
-                  <div className="flex-1 pb-2.5">
-                    {editing !== 'new' && editing?.id === s.id ? (
-                      <StopForm day={day} stop={s} near={near} onDone={() => setEditing(null)} />
-                    ) : (
-                      <button
-                        disabled={!canEditPlan}
-                        onClick={() => setEditing(s)}
-                        className="flex w-full items-start gap-3 rounded-2xl border border-edge bg-card px-4 py-3 text-left disabled:opacity-100"
-                      >
-                        <span aria-hidden="true" className={`mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${s.place ? 'bg-pine' : 'bg-edge'}`}>
-                          {i + 1}
-                        </span>
-                        <span className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-[15px] font-semibold">{s.name}</span>
-                          <span className="text-[12.5px] text-muted">
-                            {s.kind}
-                            {s.note ? ` · ${s.note}` : ''}
-                            {!s.place ? ' · chưa ghim bản đồ' : ''}
-                          </span>
-                        </span>
-                      </button>
-                    )}
-                  </div>
+                  {km !== null ? (
+                    <KmPost value={km} size={38} className="relative mt-1" />
+                  ) : (
+                    <span className="relative mt-3.5 size-4 rounded-full border-[3px] border-road bg-paper" />
+                  )}
+                </div>
+                <div className={`min-w-0 ${last ? 'pb-2' : 'pb-5'}`}>
+                  {editing !== 'new' && editing?.id === s.id ? (
+                    <StopForm day={day} stop={s} near={near} onDone={() => setEditing(null)} />
+                  ) : (
+                    <StopRow stop={s} canEdit={canEditPlan} onEdit={() => setEditing(s)} />
+                  )}
+                                    {nextLeg(i) && (
+                    <p className="m-0 mt-3 text-[14px] text-muted">
+                      {formatDistance(nextLeg(i)!.distanceMeters)} tới điểm sau, khoảng {formatDuration(nextLeg(i)!.durationSec)}
+                    </p>
+                  )}
                 </div>
               </li>
             )
@@ -137,7 +139,7 @@ export function Itinerary() {
           <StopForm day={day} near={near} onDone={() => setEditing(null)} />
         ) : (
           <button onClick={() => setEditing('new')} className="btn-secondary">
-            + Thêm điểm dừng
+            Thêm điểm dừng
           </button>
         ))}
     </>
@@ -162,13 +164,39 @@ function useAutoRoute(day: number, plan: DayPlan, route: DayRoute | null, allowe
   }, [day, plan, route, allowed, path])
 }
 
+function StopRow({ stop: s, canEdit, onEdit }: { stop: Stop; canEdit: boolean; onEdit: () => void }) {
+  const where = s.place ? s.place.name || s.place.address : null
+  const openUrl = s.link || (s.place ? googleMapsPlaceUrl(s.place) : null)
+  return (
+    <div className="flex items-start gap-3 pt-1">
+      <button type="button" disabled={!canEdit} onClick={onEdit} aria-label={`Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col text-left disabled:opacity-100">
+        <span className="display text-[16px] font-semibold text-muted">{s.time || 'Chưa đặt giờ'}</span>
+        <span className="display text-[23px] leading-tight font-semibold">{s.name}</span>
+        <span className={`text-[15px] ${where ? 'text-ink' : 'text-muted'}`}>{where ?? 'Chưa có vị trí'}</span>
+        {s.note && <span className="mt-0.5 text-[14px] text-muted">{s.note}</span>}
+      </button>
+      {openUrl && (
+        <a href={openUrl} target="_blank" rel="noreferrer" className="mt-6 shrink-0 rounded-md border border-edge-strong bg-card px-3 py-1.5 text-[14px] font-semibold text-sign">
+          Chỉ đường
+        </a>
+      )}
+    </div>
+  )
+}
+
 function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?: LatLng | null; onDone: () => void }) {
   const { path } = useTrip()
+  // Điểm dừng cũ: tên là tên chỗ, chưa có nội dung riêng.
+  const legacy = Boolean(stop?.place && !stop.place.name)
   const [name, setName] = useState(stop?.name ?? '')
   const [time, setTime] = useState(stop?.time ?? '')
-  const [kind, setKind] = useState(stop?.kind ?? 'Ngắm cảnh')
   const [note, setNote] = useState(stop?.note ?? '')
-  const [place, setPlace] = useState<Stop['place']>(stop?.place ?? null)
+  const [loc, setLoc] = useState<LocationValue>({
+    place: stop?.place ? { ...stop.place, name: stop.place.name || (legacy ? stop.name : undefined) } : null,
+    link: stop?.link ?? null,
+  })
+  const preset = STOP_PRESETS.find((p) => p.label === name.trim())
+  const title = name.trim() || loc.place?.name || ''
 
   return (
     <Card className="flex flex-col gap-3 p-4">
@@ -176,37 +204,40 @@ function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?
         className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault()
-          if (!name.trim()) return
+          if (!title) return
           const id = stop?.id ?? newId(path('stops'))
-          setAt(path(`stops/${id}`), { day, name: name.trim(), time, kind, note: note.trim(), order: stop?.order ?? Date.now(), place: place ?? null })
+          setAt(path(`stops/${id}`), {
+            day,
+            name: title,
+            time,
+            kind: preset?.kind ?? stop?.kind ?? 'Khác',
+            note: note.trim(),
+            order: stop?.order ?? Date.now(),
+            place: loc.place ? { id: loc.place.id, lat: loc.place.lat, lng: loc.place.lng, address: loc.place.address, name: loc.place.name ?? '' } : null,
+            link: loc.link,
+          })
           onDone()
         }}
       >
-        <Field label="Tên điểm dừng">
-          <PlaceInput
-            value={name}
-            onChange={setName}
-            picked={Boolean(place)}
-            onPick={(p) => setPlace(p ? { id: p.id, lat: p.lat, lng: p.lng, address: p.address } : null)}
-            placeholder="Cột cờ Lũng Cú"
-            near={stop?.place ?? near}
-          />
+        <Field label="Nội dung">
+          <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nghỉ ăn trưa" autoFocus={!stop} />
         </Field>
+        <div className="-mx-4 -mt-1 flex gap-1.5 overflow-x-auto px-4 pb-1" aria-label="Gợi ý nội dung">
+          {STOP_PRESETS.map((p) => (
+            <Chip key={p.label} active={name.trim() === p.label} onClick={() => setName(p.label)}>
+              {p.label}
+            </Chip>
+          ))}
+        </div>
+        <LocationField value={loc} onChange={setLoc} near={near} />
         <div className="grid grid-cols-2 gap-2">
           <Field label="Giờ">
             <input type="time" className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} />
           </Field>
-          <Field label="Loại">
-            <select className={inputCls} value={kind} onChange={(e) => setKind(e.target.value)}>
-              {STOP_KINDS.map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
+          <Field label="Ghi chú">
+            <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="SĐT, đặt trước…" />
           </Field>
         </div>
-        <Field label="Ghi chú">
-          <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Đặt trước, SĐT chủ nhà…" />
-        </Field>
         <div className="flex gap-2">
           {stop && (
             <button
@@ -225,7 +256,7 @@ function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?
           <button type="button" onClick={onDone} className="btn-secondary h-11! flex-1">
             Huỷ
           </button>
-          <button className="btn-primary h-11! flex-1" disabled={!name.trim()}>
+          <button className="btn-primary h-11! flex-1" disabled={!title}>
             Lưu
           </button>
         </div>

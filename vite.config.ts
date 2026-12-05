@@ -18,8 +18,8 @@ export default defineConfig({
         lang: 'vi',
         start_url: '/',
         display: 'standalone',
-        background_color: '#F4F2EC',
-        theme_color: '#1E5A43',
+        background_color: '#ECEEEF',
+        theme_color: '#2B3036',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },

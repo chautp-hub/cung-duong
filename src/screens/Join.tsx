@@ -40,15 +40,20 @@ export function Join() {
 
   return (
     <Screen>
-      <div className="flex flex-1 flex-col justify-end gap-3 pb-4">
-        <Logo />
-        <p className="m-0 text-[15px] text-muted">Bạn được mời tham gia chuyến đi</p>
-        {invite ? (
-          <p className="m-0 text-[26px] leading-tight font-bold">{invite.tripName}</p>
-        ) : (
-          <p className="m-0 text-[28px] font-bold tracking-[0.12em]">{code.toUpperCase()}</p>
-        )}
-        {invite === null && <p className="m-0 text-[14px] text-danger">Mã mời không đúng hoặc chuyến đã bị xoá.</p>}
+      <div className="-mx-5 -mt-[max(env(safe-area-inset-top),2.5rem)] flex flex-1 flex-col bg-road text-white">
+        <div className="flex flex-1 flex-col justify-end gap-3 px-5 pt-[max(env(safe-area-inset-top),2.5rem)] pb-7">
+          <Logo />
+          <p className="m-0 mt-2 text-[17px] text-white/75">Bạn được mời tham gia chuyến đi</p>
+          {invite ? (
+            <span className="block rounded-lg bg-sign p-1">
+              <span className="display block rounded-md border-2 border-white px-4 py-3 text-[30px] leading-tight font-semibold">{invite.tripName}</span>
+            </span>
+          ) : (
+            <p className="display m-0 text-[34px] font-bold tracking-[0.12em]">{code.toUpperCase()}</p>
+          )}
+          {invite === null && <p className="m-0 text-[15px] text-line">Mã mời không đúng hoặc chuyến đã bị xoá. Hỏi lại người mời nhé.</p>}
+        </div>
+        <div className="road-line" />
       </div>
       {loading ? null : !user ? (
         <>

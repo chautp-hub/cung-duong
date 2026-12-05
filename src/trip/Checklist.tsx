@@ -27,7 +27,7 @@ export function Checklist() {
       <Card className="overflow-hidden">
         {list.map((i) => (
           <div key={i.id} className="flex min-h-[50px] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
-            <input type="checkbox" checked={i.done} onChange={(e) => update(path(`checklist/${i.id}`), { done: e.target.checked })} className="size-5 accent-pine" aria-label={i.text} />
+            <input type="checkbox" checked={i.done} onChange={(e) => update(path(`checklist/${i.id}`), { done: e.target.checked })} className="size-5 accent-road" aria-label={i.text} />
             <span className={`flex-1 text-[14.5px] ${i.done ? 'text-muted line-through' : ''}`}>{i.text}</span>
             <button aria-label={`Xoá ${i.text}`} className="px-1 text-[18px] text-muted" onClick={() => remove(path(`checklist/${i.id}`))}>
               ×
@@ -43,7 +43,7 @@ export function Checklist() {
             setText('')
           }}
         >
-          <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Thêm món" aria-label="Thêm món" />
+          <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="Thêm món đồ, ví dụ áo mưa" aria-label="Thêm món" />
           <button className="btn-primary w-20! shrink-0" disabled={!text.trim()}>
             Thêm
           </button>

@@ -132,3 +132,73 @@ export function googleMapsDirUrl(points: { name: string; loc?: LatLng }[]): stri
   if (points.length > 2) q.set('waypoints', points.slice(1, -1).map(s).join('|'))
   return `https://www.google.com/maps/dir/?${q}`
 }
+
+export interface MapsLink {
+  /** Link gốc để mở lại trên Google Maps. */
+  url: string | null
+  /** Toạ độ đọc được từ link; link rút gọn (maps.app.goo.gl) không có. */
+  loc: LatLng | null
+  /** Tên địa điểm, từ đoạn chữ chia sẻ kèm link hoặc từ đường dẫn /place/…. */
+  name: string | null
+  /** Link rút gọn: trình duyệt không mở ra được để đọc toạ độ. */
+  short: boolean
+}
+
+const validLoc = (lat: number, lng: number): LatLng | null =>
+  Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0) ? { lat, lng } : null
+
+const COORDS = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/
+
+function coordsIn(s: string | null): LatLng | null {
+  const m = s?.match(COORDS)
+  return m ? validLoc(parseFloat(m[1]), parseFloat(m[2])) : null
+}
+
+/**
+ * Đọc link Google Maps (hoặc đoạn chữ chia sẻ từ app Google Maps, hoặc toạ độ "21.03, 105.85").
+ * Trả null nếu không có gì dùng được.
+ */
+export function parseMapsLink(text: string): MapsLink | null {
+  const t = text.trim()
+  if (!t) return null
+  const urlMatch = t.match(/https?:\/\/[^\s<>"]+/)
+  const lines = t.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !/https?:\/\//.test(l))
+  const textName = lines.find((l) => !COORDS.test(l)) ?? null
+
+  if (!urlMatch) {
+    const loc = coordsIn(t)
+    return loc ? { url: null, loc, name: textName, short: false } : null
+  }
+
+  let u: URL
+  try {
+    u = new URL(urlMatch[0])
+  } catch {
+    return null
+  }
+  const host = u.hostname.toLowerCase()
+  const short = host === 'maps.app.goo.gl' || host === 'goo.gl' || host === 'g.co'
+  const full = decodeURIComponent(u.pathname + u.search).replace(/\+/g, ' ')
+
+  // Ưu tiên toạ độ của chính địa điểm (!3d…!4d…), rồi tham số q/query/ll/destination, rồi tâm bản đồ (@lat,lng).
+  const pin = full.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)
+  let loc = pin ? validLoc(parseFloat(pin[1]), parseFloat(pin[2])) : null
+  for (const k of ['q', 'query', 'll', 'destination', 'daddr', 'center']) {
+    if (!loc) loc = coordsIn(u.searchParams.get(k))
+  }
+  if (!loc) {
+    const at = full.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)
+    if (at) loc = validLoc(parseFloat(at[1]), parseFloat(at[2]))
+  }
+
+  const placeSeg = u.pathname.match(/\/place\/([^/]+)/)
+  const pathName = placeSeg ? decodeURIComponent(placeSeg[1]).replace(/\+/g, ' ') : null
+  const q = u.searchParams.get('q') ?? u.searchParams.get('query')
+  const qName = q && !COORDS.test(q) ? q : null
+  const name = textName ?? (pathName && !COORDS.test(pathName) ? pathName : null) ?? qName
+
+  return { url: u.href, loc, name, short }
+}
+
+/** Link mở một điểm trên Google Maps. */
+export const googleMapsPlaceUrl = (loc: LatLng) => `https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}`

@@ -1,31 +1,49 @@
 @import 'tailwindcss';
 
-/* Màu và chữ lấy từ bộ mockup. */
+/*
+ * Bộ "Cột cây số": màu và chữ lấy từ đường bộ Việt Nam.
+ * road = nhựa đường (nền đầu trang, nút chính), km = đỏ đầu cột cây số (dấu hiệu của app),
+ * line = vàng vạch kẻ đường, sign = xanh biển chỉ dẫn (link, hành động phụ),
+ * go = xanh lá cho tiền được nhận, amber = tiền phải trả, danger = xoá/lỗi.
+ * Chữ Barlow vẽ theo biển báo đường cao tốc; bản Condensed cho tiêu đề và con số.
+ */
 @theme {
-  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
 
-  --color-paper: #f4f2ec;
+  --color-paper: #eceeef;
   --color-card: #ffffff;
-  --color-ink: #18241f;
-  --color-muted: #5b6761;
-  --color-edge: #e4e0d6;
-  --color-hairline: #f0ede6;
+  --color-ink: #1d2125;
+  --color-muted: #626b73;
+  --color-edge: #d6dbdf;
+  --color-edge-strong: #bfc7ce;
+  --color-hairline: #e7eaec;
 
-  --color-pine: #1e5a43;
-  --color-pine-soft: #e3efe8;
-  --color-pine-edge: #c9d9cf;
+  --color-road: #2b3036;
+  --color-road-2: #3b4148;
+  --color-road-soft: #e3e7ea;
+
+  --color-km: #c8241f;
+  --color-line: #f2c21b;
+  --color-sign: #1a5da8;
+
+  --color-go: #13714a;
+  --color-go-soft: #e2f1e9;
+  --color-go-edge: #b9dcc9;
 
   --color-amber: #e39a3b;
-  --color-amber-ink: #8a4708;
-  --color-amber-soft: #fcefd9;
+  --color-amber-ink: #9a4a0b;
+  --color-amber-soft: #fbeedb;
 
-  --color-danger: #a63e32;
+  --color-danger: #b3261e;
 }
 
 html {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 16px;
+  font-feature-settings: 'tnum' 1;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -36,9 +54,22 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply flex h-[52px] w-full items-center justify-center rounded-[14px] border-0 bg-pine text-[16px] font-semibold text-white disabled:opacity-50;
+    @apply flex h-[52px] w-full items-center justify-center rounded-lg border-0 bg-road text-[17px] font-semibold text-white disabled:opacity-45;
   }
   .btn-secondary {
-    @apply flex h-[52px] w-full items-center justify-center rounded-[14px] border border-pine-edge bg-card text-[16px] font-semibold text-pine;
+    @apply flex h-[52px] w-full items-center justify-center rounded-lg border border-edge-strong bg-card text-[17px] font-semibold text-ink;
+  }
+  .display {
+    font-family: var(--font-display);
+    letter-spacing: 0.005em;
+  }
+  /* Vạch kẻ đường vàng đứt quãng, dùng ở đáy phần đầu trang. */
+  .road-line {
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--color-line) 0 22px, transparent 22px 38px);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sign);
+    outline-offset: 2px;
   }
 }

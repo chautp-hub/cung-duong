@@ -2,10 +2,10 @@ import { Link } from 'react-router'
 import { useCollectionData } from '../data/hooks'
 import { CATEGORIES, type DayDoc, type Stop } from '../data/types'
 import { formatDistance, formatDuration } from '../lib/geo'
-import { planDay, routeFor } from './dayRoute'
+import { placeName, planDay, routeFor } from './dayRoute'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
 import { formatBalance, formatDong } from '../lib/format'
-import { Bar, Card, TopBar } from '../ui'
+import { Bar, KmPost } from '../ui'
 import { useTrip } from './TripContext'
 
 export function Overview() {
@@ -26,74 +26,76 @@ export function Overview() {
   const budgetTotal = budget.reduce((s, b) => s + b.amount, 0)
 
   const status = current
-    ? `NGÀY ${current.n}/${days.length} · ${shortDate(current.date).toUpperCase()}`
+    ? `Ngày ${current.n} trên ${days.length}, ${shortDate(current.date)}`
     : dayIndex < 1
-      ? `CÒN ${1 - dayIndex} NGÀY NỮA · ${days.length} NGÀY`
-      : 'CHUYẾN ĐÃ KẾT THÚC'
+      ? `Còn ${1 - dayIndex} ngày nữa, đi ${days.length} ngày`
+      : 'Chuyến đã kết thúc'
+  // Điểm đầu và cuối có vị trí trong ngày (bỏ qua mục như "Ăn tối" chưa ghim).
+  const pinned = dayStops.filter((s) => s.place)
+  const ends = pinned.length >= 2 ? [pinned[0], pinned.at(-1)!] : dayStops.length >= 2 ? [dayStops[0], dayStops.at(-1)!] : null
+  const avg = members.length ? Math.round(money.totalSpent / members.length / 1000) * 1000 : 0
 
   return (
     <>
-      <TopBar
-        title={trip.name}
-        back="/"
-        right={
-          <Link to="thanh-vien" className="flex h-9 items-center rounded-full border border-pine-edge bg-card px-3.5 text-[13px] font-semibold text-pine">
-            Mời
+      <header className="-mx-5 -mt-[max(env(safe-area-inset-top),1.25rem)] flex flex-col bg-road pt-[max(env(safe-area-inset-top),0.75rem)] text-white">
+        <div className="flex items-center justify-between px-3">
+          <Link to="/" aria-label="Danh sách chuyến" className="flex size-11 items-center justify-center text-white/80">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
           </Link>
-        }
-      />
-
-      <Link to="lich-trinh" className="flex flex-col gap-2 rounded-2xl bg-pine p-4 text-white">
-        <span className="flex items-center justify-between text-[12.5px] font-semibold text-[#CFE3D7]">
-          <span>{status}</span>
-          <span className="text-white">Xem lịch trình ›</span>
-        </span>
-        <span className="text-[19px] font-bold">
-          {dayStops.length > 0 ? `${dayStops[0].name} → ${dayStops.at(-1)!.name}` : `Ngày ${shown.n}: chưa có điểm dừng`}
-        </span>
-        <span className="flex gap-4 text-[13px] text-[#E4EFE8]">
-          {shownRoute && <span>{formatDistance(shownRoute.distanceMeters)}</span>}
-          {shownRoute && <span>{formatDuration(shownRoute.durationSec)} lái</span>}
-          <span>{dayStops.length} điểm dừng</span>
-          {!shownRoute && <span>{members.length} người · {vehicles.length} xe</span>}
-        </span>
-      </Link>
-
-      <div className="grid grid-cols-2 gap-2.5">
-        <Stat label="Đã chi" value={formatDong(money.totalSpent)} to="chi-phi" />
-        {trip.useFund ? (
-          <Stat label="Quỹ chung còn" value={formatDong(money.fundLeft)} to="quy" />
-        ) : (
-          <Stat label="Số khoản chi" value={String(expenses.length)} to="chi-phi" />
-        )}
-        {totalKm > 0 ? (
-          <Stat label={current ? 'Đã đi' : 'Quãng đường'} value={current ? `${formatDistance(doneKm)} / ${formatDistance(totalKm)}` : formatDistance(totalKm)} to="lich-trinh" />
-        ) : (
-          <Stat label="Mỗi người (TB)" value={formatDong(members.length ? Math.round(money.totalSpent / members.length / 1000) * 1000 : 0)} to="chi-phi" />
-        )}
-        <Stat
-          label={myBalance >= 0 ? 'Bạn được nhận lại' : 'Bạn cần trả thêm'}
-          value={formatBalance(myBalance)}
-          to="tat-toan"
-          tone={myBalance > 0 ? 'good' : myBalance < 0 ? 'warn' : undefined}
-        />
-      </div>
-
-      <Card className="flex flex-col gap-3 px-4 py-3.5">
-        <div className="flex items-baseline justify-between">
-          <span className="text-[15px] font-bold">Ngân sách theo hạng mục</span>
-          <Link to="ngan-sach" className="text-[12.5px] font-semibold text-pine">
-            {budgetTotal ? `${Math.round((money.totalSpent / budgetTotal) * 100)}% · ` : ''}Chi tiết ›
+          <Link to="thanh-vien" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
+            Mời bạn
           </Link>
         </div>
-        {budgetTotal === 0 && <span className="text-[13px] text-muted">Chưa đặt ngân sách. Trưởng đoàn đặt ở mục Ngân sách.</span>}
+        <div className="flex flex-col gap-1 px-5 pt-1">
+          <h1 className="display m-0 text-[36px] leading-[1.05] font-bold">{trip.name}</h1>
+          <p className="m-0 text-[15px] text-white/70">{status}</p>
+        </div>
+        <Link to="lich-trinh" className="mt-5 flex items-end gap-4 px-5 pb-5">
+          <KmPost value={totalKm > 0 ? Math.round(totalKm / 1000) : days.length} cap={totalKm > 0 ? 'Km' : 'Ngày'} size={72} />
+          <span className="flex min-w-0 flex-col gap-0.5 pb-1">
+            <span className="text-[14px] text-white/70">{current ? `Hôm nay, ngày ${shown.n}` : `Ngày ${shown.n}`}</span>
+            <span className="display text-[21px] leading-tight font-semibold">
+              {ends ? `${placeName(ends[0])} đến ${placeName(ends[1])}` : dayStops.length > 0 ? placeName(dayStops[0]) : 'Chưa có điểm dừng'}
+            </span>
+            <span className="text-[14px] text-white/70">
+              {shownRoute ? `${formatDistance(shownRoute.distanceMeters)}, khoảng ${formatDuration(shownRoute.durationSec)} lái` : `${members.length} người, ${vehicles.length} xe`}
+            </span>
+          </span>
+        </Link>
+        <div className="road-line" />
+      </header>
+
+      <Link to="tat-toan" className="-mx-5 flex items-center justify-between border-b border-edge bg-card px-5 py-4">
+        <span className="flex flex-col">
+          <span className="text-[15px] text-muted">{myBalance >= 0 ? 'Bạn được nhận lại' : 'Bạn cần trả thêm'}</span>
+          <span className={`display text-[34px] leading-tight font-bold ${myBalance > 0 ? 'text-go' : myBalance < 0 ? 'text-amber-ink' : ''}`}>{formatBalance(myBalance)}</span>
+        </span>
+        <span className="text-[15px] font-semibold text-sign">Tất toán</span>
+      </Link>
+
+      <dl className="-mx-5 -mt-3.5 m-0 grid grid-cols-3 border-b border-edge bg-card">
+        <Stat label="Đã chi" value={formatDong(money.totalSpent)} to="chi-phi" />
+        {trip.useFund ? <Stat label="Quỹ còn" value={formatDong(money.fundLeft)} to="quy" /> : <Stat label="Số khoản" value={String(expenses.length)} to="chi-phi" />}
+        {totalKm > 0 && current ? <Stat label="Đã đi" value={formatDistance(doneKm)} to="lich-trinh" /> : <Stat label="Mỗi người" value={formatDong(avg)} to="chi-phi" />}
+      </dl>
+
+      <section className="mt-2 flex flex-col gap-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="display m-0 text-[22px] font-semibold">Ngân sách</h2>
+          <Link to="ngan-sach" className="text-[14px] font-semibold text-sign">
+            {budgetTotal ? `Đã dùng ${Math.round((money.totalSpent / budgetTotal) * 100)}%` : 'Đặt ngân sách'}
+          </Link>
+        </div>
+        {budgetTotal === 0 && expenses.length === 0 && <p className="m-0 text-[15px] text-muted">Chưa có khoản chi nào. Trưởng đoàn đặt ngân sách cho từng hạng mục để cả đoàn theo dõi.</p>}
         {CATEGORIES.map((c) => {
           const spent = expenses.filter((e) => e.category === c.id).reduce((s, e) => s + e.amount, 0)
           const plan = budget.find((b) => b.id === c.id)?.amount ?? 0
           if (!plan && !spent) return null
           return (
             <div key={c.id} className="flex flex-col gap-1.5">
-              <div className="flex justify-between text-[13px]">
+              <div className="flex justify-between text-[15px]">
                 <span className="font-medium">{c.label}</span>
                 <span className="text-muted">
                   {formatDong(spent)}
@@ -104,17 +106,16 @@ export function Overview() {
             </div>
           )
         })}
-      </Card>
+      </section>
     </>
   )
 }
 
-function Stat({ label, value, to, tone }: { label: string; value: string; to: string; tone?: 'good' | 'warn' }) {
-  const cls = tone === 'good' ? 'border-pine-edge bg-pine-soft text-pine' : tone === 'warn' ? 'border-amber-soft bg-amber-soft text-amber-ink' : 'border-edge bg-card'
+function Stat({ label, value, to }: { label: string; value: string; to: string }) {
   return (
-    <Link to={to} className={`flex flex-col gap-1 rounded-[14px] border px-3.5 py-3 ${cls}`}>
-      <span className={`text-[12px] ${tone ? '' : 'text-muted'}`}>{label}</span>
-      <span className="text-[16.5px] font-bold">{value}</span>
+    <Link to={to} className="flex flex-col gap-0.5 border-r border-hairline px-5 py-3 last:border-r-0">
+      <dt className="text-[13.5px] text-muted">{label}</dt>
+      <dd className="display m-0 text-[19px] leading-tight font-semibold">{value}</dd>
     </Link>
   )
 }

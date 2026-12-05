@@ -62,7 +62,7 @@ export function CreateTrip() {
             <span className="text-[15px] font-semibold">Dùng quỹ chung</span>
             <span className="text-[12.5px] text-muted">Mọi người góp trước, chi từ quỹ. Bạn giữ quỹ, đổi thủ quỹ sau được.</span>
           </span>
-          <input type="checkbox" checked={useFund} onChange={(e) => setUseFund(e.target.checked)} className="size-5.5 accent-pine" />
+          <input type="checkbox" checked={useFund} onChange={(e) => setUseFund(e.target.checked)} className="size-5.5 accent-road" />
         </label>
         <button className="btn-primary mt-auto" disabled={!valid}>
           Tạo chuyến · {days > 0 ? `${days} ngày` : ''}
