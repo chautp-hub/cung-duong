@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 
-const TINTS = ['#2B3036', '#1A5DA8', '#13714A', '#9A4A0B', '#6A4BA5', '#C8241F', '#3E6E80', '#7A5C2E']
+import { initialOf, tintOf } from './lib/people'
 
 export function Avatar({ name, id, size = 32 }: { name: string; id: string; size?: number }) {
-  let h = 0
-  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0
   return (
     <span
       aria-hidden="true"
       className="display flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
-      style={{ width: size, height: size, fontSize: size * 0.4, background: TINTS[h % TINTS.length] }}
+      style={{ width: size, height: size, fontSize: size * 0.4, background: tintOf(id) }}
     >
-      {name.trim().split(' ').at(-1)?.[0]?.toUpperCase() ?? '?'}
+      {initialOf(name)}
     </span>
   )
 }

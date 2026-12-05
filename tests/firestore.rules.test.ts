@@ -163,3 +163,25 @@ describe('xe của bạn', () => {
     await assertFails(setDoc(doc(db('lan'), 'users/minh/cars/c2'), { name: 'Xe lạ' }))
   })
 })
+
+describe('đoàn xe và SOS', () => {
+  it('mỗi người chỉ ghi vị trí của mình; người ngoài không xem được', async () => {
+    await seed()
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/live/tuan'), { lat: 21, lng: 105, t: 1 }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/live/lan'), { lat: 21, lng: 105, t: 1 }))
+    await assertSucceeds(getDoc(doc(db('lan'), 'trips/hg/live/tuan')))
+    await assertFails(getDoc(doc(db('nguoila'), 'trips/hg/live/tuan')))
+    await assertSucceeds(deleteDoc(doc(db('tuan'), 'trips/hg/live/tuan')))
+  })
+
+  it('báo SOS đứng tên mình; ai cũng báo đang tới; người báo hoặc trưởng đoàn tắt', async () => {
+    await seed()
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/alerts/x'), { by: 'lan', name: 'Lan', t: 1, resolved: false }))
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/alerts/a1'), { by: 'tuan', name: 'Tuấn', t: 1, resolved: false, coming: [] }))
+    await assertSucceeds(updateDoc(doc(db('lan'), 'trips/hg/alerts/a1'), { coming: ['lan'] }))
+    await assertFails(updateDoc(doc(db('lan'), 'trips/hg/alerts/a1'), { resolved: true }))
+    await assertFails(updateDoc(doc(db('lan'), 'trips/hg/alerts/a1'), { by: 'lan' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg/alerts/a1'), { resolved: true }))
+    await assertFails(setDoc(doc(db('nguoila'), 'trips/hg/alerts/a2'), { by: 'nguoila', name: 'X', t: 1, resolved: false }))
+  })
+})

@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { Budget } from './trip/Budget'
 import { Checklist } from './trip/Checklist'
+import { Convoy } from './trip/Convoy'
 import { ExpenseForm } from './trip/ExpenseForm'
 import { Expenses } from './trip/Expenses'
 import { Fund } from './trip/Fund'
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/t/:tripId" element={<TripLayout />}>
             <Route index element={<Overview />} />
             <Route path="lich-trinh" element={<Itinerary />} />
+            <Route path="doan-xe" element={<Convoy />} />
             <Route path="chi-phi" element={<Expenses />} />
             <Route path="chi-phi/moi" element={<ExpenseForm key="new" />} />
             <Route path="chi-phi/sua/:expenseId" element={<ExpenseForm />} />

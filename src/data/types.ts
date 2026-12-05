@@ -1,3 +1,4 @@
+import type { LivePos } from '../lib/convoy'
 import type { Dong, Payer, Shares, Split } from '../lib/money'
 
 export type Role = 'leader' | 'treasurer' | 'member'
@@ -29,6 +30,29 @@ export interface Member {
   bank?: BankInfo | null
   /** Người không dùng app, do trưởng đoàn thêm hộ. */
   placeholder?: boolean
+  /** Số điện thoại, để cả đoàn gọi nhau khi cần. */
+  phone?: string | null
+}
+
+/** Vị trí đang chia sẻ, id = uid. */
+export interface LiveDoc extends LivePos {
+  id: string
+  name: string
+  vehicleId?: string | null
+}
+
+/** Báo SOS của một thành viên. */
+export interface AlertDoc {
+  id: string
+  by: string
+  name: string
+  lat?: number | null
+  lng?: number | null
+  /** Thời điểm bấm (ms, giờ máy gửi). */
+  t: number
+  resolved: boolean
+  /** Ai đang tới hỗ trợ. */
+  coming?: string[]
 }
 
 export interface Vehicle {
