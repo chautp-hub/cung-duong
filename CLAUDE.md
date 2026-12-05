@@ -4,7 +4,8 @@ Web app (PWA, ưu tiên điện thoại) để một nhóm lên kế hoạch và
 Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung bằng tiếng Việt.
 
 ## Lệnh
-- `npm run dev` · `npm run build` · `npm run lint` · `npx vitest run`
+- `npm run dev` · `npm run build` · `npm run lint` · `npx vitest run` · `npm run test:rules` (cần Java)
+- Deploy tự động qua GitHub Actions khi code vào `main` (secret `FIREBASE_SERVICE_ACCOUNT`)
 - `npm run emulators` (cần firebase-tools và Java) rồi đặt `VITE_USE_EMULATORS=true` trong `.env.local`
 
 ## Kiến trúc
