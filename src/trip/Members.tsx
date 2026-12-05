@@ -227,7 +227,7 @@ function VehicleEditor() {
         </div>
       ))}
       {unused.length > 0 && (
-        <div className="flex flex-wrap gap-2" aria-label="Xe của bạn">
+        <div className="flex flex-wrap gap-2" aria-label="Xe của tôi">
           {unused.map((c) => (
             <button
               key={c.id}

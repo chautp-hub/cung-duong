@@ -46,7 +46,7 @@ export function Home() {
             </div>
             <div className="flex items-center gap-4">
               <Link to="/xe" className="text-[14px] font-semibold text-white">
-                Xe của bạn
+                Xe của tôi
               </Link>
               <button onClick={() => void signOut()} className="text-[14px] font-medium text-white/70">
                 Đăng xuất

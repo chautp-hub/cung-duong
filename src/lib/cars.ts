@@ -1,4 +1,5 @@
 import { addDays, daysBetween } from './dates'
+import { dueIn, formatKm, REMIND_KM, type Upcoming } from './service'
 
 /** Xe của một người, lưu ở `users/{uid}/cars/{id}`, dùng lại được cho nhiều chuyến. */
 export interface Car {
@@ -13,6 +14,10 @@ export interface Car {
   insurance?: string | null
   /** Bảo hiểm vật chất (thân vỏ), không bắt buộc. */
   bodyInsurance?: string | null
+  /** Số km trên đồng hồ, nhập tay hoặc lấy từ sổ bảo dưỡng. */
+  odo?: number | null
+  /** Mốc bảo dưỡng sắp tới, tính lại mỗi khi sửa sổ bảo dưỡng. */
+  upcoming?: Upcoming[]
 }
 
 export const DEADLINES = [
@@ -29,32 +34,52 @@ export interface Reminder {
   carId: string
   carName: string
   plate?: string
-  key: DeadlineKey
+  key: string
   label: string
-  date: string
+  /** Ngày tới hạn, nếu mốc tính theo ngày. */
+  date?: string | null
   /** Âm là đã quá hạn. */
-  daysLeft: number
+  daysLeft: number | null
+  /** Số km còn lại tới mốc bảo dưỡng, âm là đã quá. */
+  kmLeft: number | null
 }
 
-/** Các hạn sắp tới (trong `window` ngày) hoặc đã quá, gấp nhất trước. */
+/** Mức gấp để xếp: quy km ra ngày theo khoảng 50 km/ngày. */
+const urgency = (r: Reminder) => Math.min(r.daysLeft ?? Infinity, r.kmLeft != null ? r.kmLeft / 50 : Infinity)
+
+/** Các hạn sắp tới (trong `window` ngày, hoặc 1.000 km với bảo dưỡng) hoặc đã quá, gấp nhất trước. */
 export function reminders(cars: Car[], today: string, window = REMIND_DAYS): Reminder[] {
   const out: Reminder[] = []
   for (const car of cars) {
+    const base = { carId: car.id, carName: car.name, plate: car.plate }
     for (const d of DEADLINES) {
       const date = car[d.key]
       if (!date) continue
       const daysLeft = daysBetween(today, date)
-      if (daysLeft <= window) out.push({ carId: car.id, carName: car.name, plate: car.plate, key: d.key, label: d.label, date, daysLeft })
+      if (daysLeft <= window) out.push({ ...base, key: d.key, label: d.label, date, daysLeft, kmLeft: null })
+    }
+    for (const u of car.upcoming ?? []) {
+      const { daysLeft, kmLeft } = dueIn(u, today, car.odo ?? null)
+      if ((daysLeft != null && daysLeft <= window) || (kmLeft != null && kmLeft <= REMIND_KM)) {
+        out.push({ ...base, key: `service-${u.kind}`, label: u.label, date: u.date, daysLeft, kmLeft })
+      }
     }
   }
-  return out.sort((a, b) => a.daysLeft - b.daysLeft)
+  return out.sort((a, b) => urgency(a) - urgency(b))
 }
 
-/** "Còn 12 ngày", "Hết hạn hôm nay", "Quá hạn 3 ngày". */
+/** "còn 12 ngày", "hết hạn hôm nay", "quá hạn 3 ngày". */
 export function dueText(daysLeft: number): string {
   if (daysLeft > 0) return `còn ${daysLeft} ngày`
   if (daysLeft === 0) return 'hết hạn hôm nay'
   return `quá hạn ${-daysLeft} ngày`
+}
+
+/** Mô tả hạn của một nhắc: theo km hoặc ngày, cái nào gấp hơn. */
+export function reminderText(r: Pick<Reminder, 'daysLeft' | 'kmLeft'>): string {
+  const byKm = r.kmLeft != null && (r.daysLeft == null || r.kmLeft / 50 < r.daysLeft)
+  if (byKm) return r.kmLeft! > 0 ? `còn ${formatKm(r.kmLeft!)}` : r.kmLeft === 0 ? 'đến hạn' : `quá ${formatKm(-r.kmLeft!)}`
+  return r.daysLeft != null ? dueText(r.daysLeft) : ''
 }
 
 /** Ước tính số lít xăng cho quãng đường, làm tròn lên. */

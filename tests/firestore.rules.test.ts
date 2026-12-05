@@ -162,6 +162,12 @@ describe('xe của bạn', () => {
     await assertFails(getDoc(doc(db('lan'), 'users/minh/cars/c1')))
     await assertFails(setDoc(doc(db('lan'), 'users/minh/cars/c2'), { name: 'Xe lạ' }))
   })
+
+  it('sổ bảo dưỡng chỉ chủ xe đọc, ghi', async () => {
+    await assertSucceeds(setDoc(doc(db('minh'), 'users/minh/cars/c1/logs/l1'), { date: '2026-12-01', kind: 'oil', cost: 900_000 }))
+    await assertFails(getDoc(doc(db('lan'), 'users/minh/cars/c1/logs/l1')))
+    await assertFails(setDoc(doc(db('lan'), 'users/minh/cars/c1/logs/l2'), { date: '2026-12-01', kind: 'oil', cost: 1 }))
+  })
 })
 
 describe('đoàn xe và SOS', () => {

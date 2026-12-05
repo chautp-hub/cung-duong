@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useCollectionData } from '../data/hooks'
 import { newId, remove, setAt } from '../data/ops'
-import { carCalendar, DEADLINES, dueText, reminders, REMIND_DAYS, type Car, type Reminder } from '../lib/cars'
+import { carCalendar, DEADLINES, dueText, reminders, reminderText, REMIND_DAYS, type Car, type Reminder } from '../lib/cars'
+import { formatKm } from '../lib/service'
 import { daysBetween, today } from '../lib/dates'
 import { Card, Empty, Field, inputCls, TopBar } from '../ui'
 import { Screen } from './Home'
@@ -28,11 +29,11 @@ export function Garage() {
   const list = [...cars.data].sort((a, b) => a.name.localeCompare(b.name, 'vi'))
   return (
     <Screen>
-      <TopBar title="Xe của bạn" back="/" />
+      <TopBar title="Xe của tôi" back="/" />
       <p className="-mt-2 m-0 text-[15px] text-muted">
         Lưu hạn đăng kiểm, bảo hiểm để app nhắc trước {REMIND_DAYS} ngày. Khi tạo chuyến, chọn xe ở đây cho nhanh.
       </p>
-      {!cars.loading && list.length === 0 && editing !== 'new' && <Empty title="Chưa có xe nào">Thêm xe của bạn để không lỡ hạn đăng kiểm.</Empty>}
+      {!cars.loading && list.length === 0 && editing !== 'new' && <Empty title="Chưa có xe nào">Thêm xe để không lỡ hạn đăng kiểm.</Empty>}
       {list.map((car) =>
         editing === car.id ? (
           <CarForm key={car.id} uid={user.uid} car={car} onDone={() => setEditing(null)} />
@@ -79,6 +80,13 @@ function CarCard({ car, onEdit }: { car: Car; onEdit: () => void }) {
           )
         })}
       </dl>
+      <Link to={`/xe/${car.id}`} className="flex min-h-[52px] items-center gap-3 border-t border-hairline px-4 py-2">
+        <span className="flex flex-1 flex-col">
+          <span className="text-[15px] font-semibold">Sổ bảo dưỡng</span>
+          <span className="text-[13.5px] text-muted">{car.odo ? `Đồng hồ ${formatKm(car.odo)}` : 'Ghi lại các lần bảo dưỡng, sửa chữa'}</span>
+        </span>
+        <span className="text-muted">›</span>
+      </Link>
       <div className="flex border-t border-hairline">
         <button type="button" onClick={onEdit} className="h-12 flex-1 text-[15px] font-semibold text-sign">
           Sửa
@@ -186,19 +194,20 @@ export function CarReminders({ uid }: { uid: string }) {
   const list = reminders(cars.data, today())
   if (list.length === 0) return null
   return (
-    <Link to="/xe" className="flex flex-col overflow-hidden rounded-lg border-2 border-amber bg-amber-soft">
+    <Link to={list.length === 1 && list[0].key.startsWith('service-') ? `/xe/${list[0].carId}` : '/xe'} className="flex flex-col overflow-hidden rounded-lg border-2 border-amber bg-amber-soft">
       {list.map((r: Reminder) => (
         <span key={`${r.carId}-${r.key}`} className="flex items-center gap-3 border-b border-amber/40 px-4 py-2.5 last:border-b-0">
-          <span className={`display flex size-9 shrink-0 items-center justify-center rounded-full text-[17px] font-bold text-white ${r.daysLeft < 0 ? 'bg-danger' : 'bg-amber-ink'}`} aria-hidden="true">
+          <span className={`display flex size-9 shrink-0 items-center justify-center rounded-full text-[17px] font-bold text-white ${(r.daysLeft ?? 0) < 0 || (r.kmLeft ?? 0) < 0 ? 'bg-danger' : 'bg-amber-ink'}`} aria-hidden="true">
             !
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[15px] font-semibold text-ink">
-              {r.label} {dueText(r.daysLeft)}
+              {r.label} {reminderText(r)}
             </span>
             <span className="truncate text-[13.5px] text-amber-ink">
               {r.carName}
-              {r.plate ? ` · ${r.plate}` : ''} · {dmy(r.date)}
+              {r.plate ? ` · ${r.plate}` : ''}
+              {r.date ? ` · ${dmy(r.date)}` : ''}
             </span>
           </span>
           <span className="text-amber-ink">›</span>
