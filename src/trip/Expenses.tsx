@@ -6,10 +6,12 @@ import { formatDong } from '../lib/format'
 import { FUND } from '../lib/money'
 import { Card, Empty, TopBar } from '../ui'
 import { useTrip } from './TripContext'
+import { useTabBack } from '../useGoBack'
 import { LockNote } from './LockNote'
 
 export function Expenses() {
   const { trip, expenses, fund, money, me, memberName, can, treasurerId } = useTrip()
+  const tabBack = useTabBack()
   const [filter, setFilter] = useState<string>('all')
   const shown = filter === 'all' ? expenses : expenses.filter((e) => e.category === filter)
   const groups = new Map<string, typeof shown>()
@@ -26,7 +28,7 @@ export function Expenses() {
 
   return (
     <>
-      <TopBar title="Chi phí" right={<Link to="../tat-toan" relative="path" className="text-[15px] font-semibold text-sign">Tất toán</Link>} />
+      <TopBar title="Chi phí" back={tabBack} right={<Link to="../tat-toan" relative="path" className="text-[15px] font-semibold text-sign">Tất toán</Link>} />
 
       <Card className="overflow-hidden">
         <div className="flex flex-col px-4 pt-3.5 pb-3">

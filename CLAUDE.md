@@ -54,6 +54,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 ## Quy ước code
 - Nút quay lại (`TopBar back`) và sau khi lưu form dùng `useGoBack` (`src/useGoBack.ts`): về đúng màn trước như nút Back của máy;
   giá trị `back` chỉ là trang dự phòng khi mở thẳng bằng link. Không `navigate(cha, { replace })` sau khi lưu.
+- Tab của chuyến (Lịch trình, Đoàn xe, Chi phí) không có nút quay lại; link từ màn khác (ô ở Tổng quan) mở tab thì thêm `{...FROM_LINK}`
+  và tab đó dùng `back={useTabBack()}` để hiện nút quay lại, giống các màn con như Quỹ chung.
 - Ghi dữ liệu qua `src/data/ops.ts` và không chờ máy chủ (`fire`), để app dùng được khi mất sóng.
 - Đọc qua `useDocData` / `useCollectionData`; dữ liệu của chuyến lấy từ `useTrip()`.
 - Link và `TopBar back` dùng đường dẫn tương đối theo URL (`relative="path"`).

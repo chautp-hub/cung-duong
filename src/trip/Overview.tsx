@@ -9,6 +9,7 @@ import { dateOf, dayMonth, daysBetween, shortDate, today, tripDays } from '../li
 import { formatDong } from '../lib/format'
 import { Bar, Card, inputCls, KmPost } from '../ui'
 import { useTrip } from './TripContext'
+import { FROM_LINK } from '../useGoBack'
 import { useRoadReports } from './RoadReports'
 import { nearRoute } from '../lib/reports'
 import { decodePolyline } from '../lib/geo'
@@ -98,7 +99,7 @@ export function Overview() {
           <h1 className="display m-0 text-[36px] leading-[1.05] font-bold">{trip.name}</h1>
           <p className="m-0 text-[15px] text-white/70">{status}</p>
         </div>
-        <Link to="lich-trinh" className="mt-5 flex items-end gap-4 px-5 pb-5">
+        <Link to="lich-trinh" {...FROM_LINK} className="mt-5 flex items-end gap-4 px-5 pb-5">
           <KmPost value={totalKm > 0 ? Math.round(totalKm / 1000) : days.length} cap={totalKm > 0 ? 'Km' : 'Ngày'} size={72} />
           <span className="flex min-w-0 flex-col gap-0.5 pb-1">
             <span className="text-[14px] text-white/70">{current ? `Hôm nay, ngày ${shown.n}` : `Ngày ${shown.n}`}</span>
@@ -130,7 +131,7 @@ export function Overview() {
       )}
 
       {next && (
-        <Link to="lich-trinh" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
+        <Link to="lich-trinh" {...FROM_LINK} className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[14px] text-muted">Điểm dừng tiếp theo{next.time ? `, ${next.time}` : ''}</span>
             <span className="display truncate text-[21px] leading-tight font-semibold">{next.name}</span>
@@ -144,7 +145,7 @@ export function Overview() {
           <Link to="chi-phi/moi" className="btn-secondary">
             + Thêm chi phí
           </Link>
-          <Link to="doan-xe" className="btn-secondary">
+          <Link to="doan-xe" {...FROM_LINK} className="btn-secondary">
             Vị trí, SOS
           </Link>
         </div>
@@ -160,7 +161,7 @@ export function Overview() {
       )}
 
       {can.weather && onRoute.length > 0 && (
-        <Link to="lich-trinh" className="flex items-center gap-3 rounded-lg border border-amber bg-amber-soft px-4 py-3">
+        <Link to="lich-trinh" {...FROM_LINK} className="flex items-center gap-3 rounded-lg border border-amber bg-amber-soft px-4 py-3">
           <span className="display flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-ink text-[17px] font-bold text-white" aria-hidden="true">
             !
           </span>
@@ -242,7 +243,7 @@ export function Overview() {
 
 function Stat({ label, value, to }: { label: string; value: string; to: string }) {
   return (
-    <Link to={to} className="flex min-w-0 flex-col gap-0.5 border-r border-hairline px-3 py-3 first:pl-4 last:border-r-0">
+    <Link to={to} {...FROM_LINK} className="flex min-w-0 flex-col gap-0.5 border-r border-hairline px-3 py-3 first:pl-4 last:border-r-0">
       <dt className="text-[13.5px] text-muted">{label}</dt>
       <dd className="display m-0 text-[clamp(15px,4.6vw,18px)] leading-tight font-semibold whitespace-nowrap">{value}</dd>
     </Link>

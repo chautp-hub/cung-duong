@@ -10,12 +10,14 @@ import { ConvoyMap, type Car } from './ConvoyMap'
 import { startSharing, stopSharing, useNow, useShare } from './liveShare'
 import { SosButton, useActiveAlerts } from './Sos'
 import { useTrip } from './TripContext'
+import { useTabBack } from '../useGoBack'
 import { LockNote } from './LockNote'
 import { ReportDetail, ReportList, ReportSheet, useRoadReports } from './RoadReports'
 import { nearPoints } from '../lib/reports'
 
 export function Convoy() {
   const { members, vehicles, me, path, can, phase } = useTrip()
+  const tabBack = useTabBack()
   const live = useCollectionData<Omit<LiveDoc, 'id'>>(path('live'))
   const share = useShare()
   const alerts = useActiveAlerts()
@@ -64,7 +66,7 @@ export function Convoy() {
 
   return (
     <>
-      <TopBar title="Đoàn xe" right={<span className="text-[14px] text-muted">{onRoad ? `${onRoad} người đang chia sẻ` : 'Chưa ai chia sẻ'}</span>} />
+      <TopBar title="Đoàn xe" back={tabBack} right={<span className="text-[14px] text-muted">{onRoad ? `${onRoad} người đang chia sẻ` : 'Chưa ai chia sẻ'}</span>} />
 
       {cars.length > 0 ? (
         <div className="relative">
