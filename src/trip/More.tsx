@@ -1,16 +1,15 @@
-import { useNavigate } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { formatDong } from '../lib/format'
-import { Card, RowLink, TopBar } from '../ui'
+import { Avatar, Card, RowLink, TopBar } from '../ui'
 import { InstallRow } from '../InstallGuide'
-import { ThemeRow } from '../ThemePicker'
 import { useTrip } from './TripContext'
 import { TripDanger } from './TripDanger'
 
 export function More() {
   const { trip, members, money, locked } = useTrip()
-  const { user, signInWithGoogle, signOut } = useAuth()
-  const navigate = useNavigate()
+  const { user } = useAuth()
+  const { pathname } = useLocation()
   return (
     <>
       <TopBar title="Thêm" />
@@ -24,23 +23,17 @@ export function More() {
       </Card>
       <Card className="overflow-hidden">
         <InstallRow />
-        <ThemeRow />
         <RowLink to="/" title="Chuyến khác" sub="Về danh sách chuyến" />
-        {user?.isAnonymous && (
-          <button onClick={() => void signInWithGoogle()} className="flex min-h-[56px] w-full flex-col justify-center border-b border-hairline px-4 py-2 text-left">
-            <span className="text-[15px] font-semibold text-sign">Lưu tài khoản bằng Google</span>
-            <span className="text-[12.5px] text-muted">Bạn đang là khách. Liên kết Google để không mất chuyến khi đổi máy.</span>
-          </button>
-        )}
-        <button
-          onClick={() => {
-            if (user?.isAnonymous && !confirm('Bạn đang là khách. Đăng xuất sẽ không vào lại được tài khoản này. Tiếp tục?')) return
-            void signOut().then(() => navigate('/'))
-          }}
-          className="flex min-h-[52px] w-full items-center px-4 text-left text-[15px] font-semibold text-danger"
-        >
-          Đăng xuất
-        </button>
+        <Link to="/tai-khoan" state={{ from: pathname }} className="flex min-h-[60px] items-center gap-3 px-4 py-2">
+          {user && <Avatar name={user.displayName || 'Khách'} id={user.uid} size={34} />}
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[16px] font-semibold">Tài khoản</span>
+            <span className={`truncate text-[13.5px] ${user?.isAnonymous ? 'font-medium text-amber-ink' : 'text-muted'}`}>
+              {user?.isAnonymous ? 'Đang là khách · lưu bằng Google' : 'Giao diện, SĐT người thân, đăng xuất'}
+            </span>
+          </span>
+          <span className="text-muted">›</span>
+        </Link>
       </Card>
       <TripDanger />
     </>
