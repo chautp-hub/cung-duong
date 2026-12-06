@@ -3,8 +3,8 @@ import { useAuth } from '../auth/AuthProvider'
 import { useMyCars } from '../screens/Garage'
 import { newId, remove, setAt, update } from '../data/ops'
 import type { Member, Role } from '../data/types'
-import { BANKS, bankName } from '../lib/banks'
-import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
+import { BANK_OPTIONS, bankName } from '../lib/banks'
+import { Avatar, Card, Chip, Field, inputCls, Picker, Segmented, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { RemoveMemberButton } from './TripDanger'
 import { LockNote } from './LockNote'
@@ -161,45 +161,39 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
         <input className={inputCls} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0912 345 678" />
       </Field>
       {vehicles.length > 0 && (
-        <Field label="Đi xe">
-          <select className={inputCls} disabled={!can.manage} value={m.vehicleId ?? ''} onChange={(e) => update(path(`members/${m.id}`), { vehicleId: e.target.value || null })}>
-            <option value="">Chưa xếp</option>
-            {vehicles.map((v) => (
-              <option key={v.id} value={v.id}>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-medium text-muted">Đi xe</span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Đi xe">
+            {[{ id: '', name: 'Chưa xếp' }, ...vehicles].map((v) => (
+              <Chip key={v.id} active={(m.vehicleId ?? '') === v.id} onClick={() => can.manage && update(path(`members/${m.id}`), { vehicleId: v.id || null })}>
                 {v.name}
-              </option>
+              </Chip>
             ))}
-          </select>
-        </Field>
+          </div>
+        </div>
       )}
       <Field label="Tài khoản nhận tiền" hint="Dùng để tạo mã QR khi tất toán.">
-        <select className={inputCls} value={bin} onChange={(e) => setBin(e.target.value)}>
-          <option value="">Chọn ngân hàng</option>
-          {BANKS.map((b) => (
-            <option key={b.bin} value={b.bin}>
-              {b.name}
-            </option>
-          ))}
-        </select>
+        <Picker title="Ngân hàng" placeholder="Chọn ngân hàng" value={bin} onChange={setBin} options={BANK_OPTIONS} />
       </Field>
       <input className={inputCls} inputMode="numeric" placeholder="Số tài khoản" value={account} onChange={(e) => setAccount(e.target.value)} aria-label="Số tài khoản" />
       <input className={inputCls} placeholder="Tên chủ tài khoản (không dấu)" value={holder} onChange={(e) => setHolder(e.target.value)} aria-label="Tên chủ tài khoản" />
       {isLeader && can.manage && m.role !== 'leader' && (
-        <Field label="Vai trò">
-          <select
-            className={inputCls}
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-medium text-muted">Vai trò</span>
+          <Segmented<Role>
             value={m.role}
-            onChange={(e) => {
-              const role = e.target.value as Role
+            onChange={(role) => {
+              if (role === m.role) return
               // Chỉ có một thủ quỹ.
               if (role === 'treasurer') for (const o of members) if (o.role === 'treasurer') update(path(`members/${o.id}`), { role: 'member' })
               update(path(`members/${m.id}`), { role })
             }}
-          >
-            <option value="member">Thành viên</option>
-            <option value="treasurer">Thủ quỹ</option>
-          </select>
-        </Field>
+            options={[
+              { value: 'member', label: 'Thành viên' },
+              { value: 'treasurer', label: 'Thủ quỹ' },
+            ]}
+          />
+        </div>
       )}
       <button onClick={save} className="btn-primary h-11!">
         Lưu

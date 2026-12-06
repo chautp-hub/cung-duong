@@ -7,7 +7,7 @@ import { CATEGORIES, type CategoryId } from '../data/types'
 import { shortDate, today, tripDays } from '../lib/dates'
 import { formatDong } from '../lib/format'
 import { computeShares, FUND, type Payer, type Split } from '../lib/money'
-import { Avatar, Card, Chip, Field, inputCls, Segmented, TopBar } from '../ui'
+import { Avatar, Card, Chip, Field, inputCls, Picker, Segmented, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { LockNote } from './LockNote'
 
@@ -30,7 +30,7 @@ export function ExpenseForm() {
 function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
   const goBack = useGoBack()
   const { user } = useAuth()
-  const { trip, members, vehicles, vehicleRiders, expenses, me, path, isTreasurer, can } = useTrip()
+  const { trip, members, vehicles, vehicleRiders, expenses, me, path, isTreasurer, can, treasurerId } = useTrip()
   const existing = expenses.find((e) => e.id === expenseId)
   const days = tripDays(trip.startDate, trip.endDate)
   const defaultDate = days.some((d) => d.date === today()) ? today() : days[0].date
@@ -39,7 +39,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
   const [amount, setAmount] = useState(existing?.amount ?? 0)
   const [title, setTitle] = useState(existing?.title ?? '')
   const [category, setCategory] = useState<CategoryId>(existing?.category ?? 'food')
-  const [paidBy, setPaidBy] = useState<Payer>(existing?.paidBy ?? me?.id ?? allIds[0])
+  const [paidBy, setPaidBy] = useState<Payer>(existing?.paidBy ?? treasurerId ?? me?.id ?? allIds[0])
   const [date, setDate] = useState(existing?.date ?? defaultDate)
   const [mode, setMode] = useState<Mode>(existing?.split.kind ?? 'equal')
   const [equalSet, setEqualSet] = useState<string[]>(existing?.split.kind === 'equal' ? existing.split.members : allIds)
@@ -147,28 +147,36 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ăn tối ở Đồng Văn" />
         </Field>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          <Field label="Ai trả">
-            <select className={inputCls} value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
-              {trip.useFund && <option value={FUND}>Quỹ chung</option>}
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                  {m.id === me?.id ? ' (bạn)' : ''}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Ngày">
-            <select className={inputCls} value={date} onChange={(e) => setDate(e.target.value)}>
-              {days.map((d) => (
-                <option key={d.n} value={d.date}>
-                  Ngày {d.n} · {shortDate(d.date)}
-                </option>
-              ))}
-              {!days.some((d) => d.date === date) && <option value={date}>{shortDate(date)}</option>}
-            </select>
-          </Field>
+        <Field label="Ai trả">
+          <Picker
+            title="Ai trả"
+            value={paidBy}
+            onChange={setPaidBy}
+            options={[
+              ...(trip.useFund ? [{ value: FUND, label: 'Quỹ chung', sub: 'Lấy từ tiền quỹ thủ quỹ đang giữ' }] : []),
+              ...members.map((m) => ({
+                value: m.id,
+                label: `${m.name}${m.id === me?.id ? ' (bạn)' : ''}`,
+                sub: m.role === 'treasurer' ? 'Thủ quỹ' : m.role === 'leader' ? 'Trưởng đoàn' : undefined,
+                avatar: { name: m.name, id: m.id, look: m.avatar },
+              })),
+            ]}
+          />
+        </Field>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-medium text-muted">Ngày</span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Ngày">
+            {days.map((d) => (
+              <Chip key={d.n} active={date === d.date} onClick={() => setDate(d.date)}>
+                N{d.n} · {shortDate(d.date)}
+              </Chip>
+            ))}
+            {!days.some((d) => d.date === date) && (
+              <Chip active onClick={() => {}}>
+                {shortDate(date)}
+              </Chip>
+            )}
+          </div>
         </div>
 
         <span className="display text-[20px] font-semibold text-ink">Cách chia</span>
@@ -196,7 +204,14 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
         <Card className="overflow-hidden">
           <div className="flex items-center justify-between border-b border-hairline px-4 py-2.5 text-[12.5px]">
             <span className="text-muted">
-              {mode === 'equal' && `Chia đều cho ${split.kind === 'equal' ? split.members.length : 0} người`}
+              {mode === 'equal' && (
+                <>
+                  Chia đều cho {split.kind === 'equal' ? split.members.length : 0} người ·{' '}
+                  <button type="button" className="font-semibold text-sign" onClick={() => setEqualSet(equalSet.length === allIds.length ? [] : allIds)}>
+                    {equalSet.length === allIds.length ? 'Bỏ hết' : 'Chọn hết'}
+                  </button>
+                </>
+              )}
               {mode === 'vehicle' && 'Chia đều cho người trên xe'}
               {mode === 'exact' && `Đã nhập ${formatDong(exactSum)}`}
               {mode === 'shares' && 'Chạm − / + để đổi số phần'}

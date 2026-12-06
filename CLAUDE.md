@@ -54,6 +54,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 `fund`, `settlements` (id = `from_to`). Kiểu dữ liệu ở `src/data/types.ts`, luật ở `firestore.rules`.
 
 ## Quy ước code
+- Không dùng `<select>`. Chọn một trong nhiều (người, ngân hàng, hạng bằng) dùng `Picker` (`src/ui.tsx`: khung từ đáy, ảnh đại diện, ô tìm không dấu khi trên 7 lựa chọn); ít lựa chọn ngắn dùng `Chip` hoặc `Segmented`. Nhãn của nhóm chip là `<span>`, không bọc trong `Field` (`<label>` bấm vào sẽ chọn chip đầu).
+- Khoản chi mới mặc định người trả là thủ quỹ, không có thủ quỹ thì trưởng đoàn (`treasurerId`).
 - Nút quay lại (`TopBar back`) và sau khi lưu form dùng `useGoBack` (`src/useGoBack.ts`): về đúng màn trước như nút Back của máy;
   giá trị `back` chỉ là trang dự phòng khi mở thẳng bằng link. Không `navigate(cha, { replace })` sau khi lưu.
 - Tab của chuyến (Lịch trình, Đoàn xe, Chi phí) không có nút quay lại; link từ màn khác (ô ở Tổng quan) mở tab thì thêm `{...FROM_LINK}`
