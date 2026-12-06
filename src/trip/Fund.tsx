@@ -6,10 +6,10 @@ import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 
 export function Fund() {
-  const { trip, members, fund, money, isTreasurer, locked, path, memberName, treasurerId } = useTrip()
+  const { trip, members, fund, money, isTreasurer, can, path, memberName, treasurerId } = useTrip()
   const [memberId, setMemberId] = useState(members[0]?.id ?? '')
   const [amount, setAmount] = useState(0)
-  const canEdit = isTreasurer && !locked
+  const canEdit = isTreasurer && can.editMoney
 
   if (!trip.useFund) {
     return (

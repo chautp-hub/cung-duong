@@ -65,9 +65,9 @@ async function locate(q: string, near: LatLng | null): Promise<StopPlace | null>
 
 /** Trợ lý lên lịch trình: hỏi Gemini, xem trước theo ngày, chọn ngày rồi thêm (tự ghim vị trí qua Photon). */
 export function AiPlan({ stops }: { stops: Stop[] }) {
-  const { trip, members, canEditPlan, locked } = useTrip()
+  const { trip, members, canEditPlan, can } = useTrip()
   const [open, setOpen] = useState(false)
-  if (!canEditPlan || locked) return null
+  if (!canEditPlan || !can.aiPlan) return null
   return (
     <>
       <AiRow
@@ -220,14 +220,14 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
 
 /** Trợ lý soạn danh sách đồ cần mang theo nơi đến, mùa, số ngày; bỏ món đã có. */
 export function AiChecklist({ items, stops }: { items: ChecklistItem[]; stops: Stop[] }) {
-  const { trip, members, path, locked } = useTrip()
+  const { trip, members, path, can } = useTrip()
   const [open, setOpen] = useState(false)
   const [state, setState] = useState<'ask' | 'loading' | 'result'>('ask')
   const [wish, setWish] = useState('')
   const [error, setError] = useState('')
   const [list, setList] = useState<AiItem[]>([])
   const [picked, setPicked] = useState<Set<number>>(new Set())
-  if (locked) return null
+  if (!can.checklist) return null
   const have = items.map((i) => i.text)
 
   async function ask() {

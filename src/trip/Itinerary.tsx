@@ -19,7 +19,7 @@ import { useTripWeather } from './useWeather'
 import { WeatherLine } from './WeatherLine'
 
 export function Itinerary() {
-  const { trip, path, canEditPlan, isLeader } = useTrip()
+  const { trip, path, canEditPlan, isLeader, can, phase } = useTrip()
   const stops = useCollectionData<Stop>(path('stops'))
   const saved = useCollectionData<DayDoc>(path('days'))
   const days = tripDays(trip.startDate, trip.endDate)
@@ -103,7 +103,10 @@ export function Itinerary() {
         ))}
       </div>
 
-      {(list.length > 0 || weather.days.has(day)) && <WeatherLine wx={weather.days.get(day)} availableFrom={weather.availableFrom} />}
+      {can.weather && (list.length > 0 || weather.days.has(day)) && <WeatherLine wx={weather.days.get(day)} availableFrom={weather.availableFrom} />}
+      {!can.editPlan && (
+        <p className="m-0 text-[14px] text-muted">{phase === 'cancelled' ? 'Chuyến đã huỷ' : 'Chuyến đã đi xong'}: lịch trình chỉ còn xem.</p>
+      )}
       {mapPoints.length > 0 && <TripMap points={mapPoints} polyline={route?.polyline} reports={onRouteReports} onReport={setOpenReport} />}
       <ReportList title={`${onRoute.length} cảnh báo trên đường ngày ${day}`} items={onRoute.map((x) => ({ report: x.report, where: alongText(x.along, x.off) }))} onOpen={setOpenReport} />
       {opened && <ReportDetail report={opened} onClose={() => setOpenReport(null)} />}
@@ -123,7 +126,7 @@ export function Itinerary() {
       )}
 
       {list.length === 0 && editing !== 'new' && (
-        <Empty title={`Ngày ${day} chưa có điểm dừng`}>{canEditPlan ? 'Thêm chỗ ăn, chỗ ngủ, điểm ngắm cảnh, cây xăng…' : 'Trưởng đoàn sẽ thêm lịch trình.'}</Empty>
+        <Empty title={`Ngày ${day} chưa có điểm dừng`}>{canEditPlan ? 'Thêm chỗ ăn, chỗ ngủ, điểm ngắm cảnh, cây xăng…' : can.editPlan ? 'Trưởng đoàn sẽ thêm lịch trình.' : 'Lịch trình chỉ còn xem.'}</Empty>
       )}
 
       {list.length > 0 && (
@@ -146,7 +149,7 @@ export function Itinerary() {
                   )}
                 </div>
                 <div className={`min-w-0 ${last ? 'pb-2' : 'pb-5'}`}>
-                  <StopRow stop={s} canEdit={canEditPlan} isLeader={isLeader} onEdit={() => setEditing(s)} />
+                  <StopRow stop={s} canEdit={canEditPlan} canPass={canEditPlan && can.markPassed} isLeader={isLeader} onEdit={() => setEditing(s)} />
                   {nextLeg(i) && (
                     <p className="m-0 mt-3 text-[14px] text-muted">
                       {formatDistance(nextLeg(i)!.distanceMeters)} tới điểm sau, khoảng {formatDuration(nextLeg(i)!.durationSec)}
@@ -207,7 +210,7 @@ const hhmm = (ms: number) => {
  * Một điểm dừng. Đánh dấu "Đã qua" thì khoá: không sửa, không xoá (luật Firestore cũng chặn);
  * chỉ trưởng đoàn bỏ đánh dấu được, phòng bấm nhầm.
  */
-function StopRow({ stop: s, canEdit, isLeader, onEdit }: { stop: Stop; canEdit: boolean; isLeader: boolean; onEdit: () => void }) {
+function StopRow({ stop: s, canEdit, canPass, isLeader, onEdit }: { stop: Stop; canEdit: boolean; canPass: boolean; isLeader: boolean; onEdit: () => void }) {
   const { path } = useTrip()
   const passed = Boolean(s.passed)
   const markPassed = () => {
@@ -236,12 +239,12 @@ function StopRow({ stop: s, canEdit, isLeader, onEdit }: { stop: Stop; canEdit: 
             Chỉ đường
           </a>
         )}
-        {canEdit && !passed && (
+        {canPass && !passed && (
           <button type="button" onClick={markPassed} className="rounded-md border border-go-edge bg-go-soft px-3 py-1.5 text-[14px] font-semibold text-go">
             ✓ Đã qua
           </button>
         )}
-        {passed && isLeader && (
+        {passed && isLeader && canEdit && (
           <button type="button" onClick={unmark} className="px-1 text-[13px] font-semibold text-muted underline">
             Bỏ đánh dấu
           </button>

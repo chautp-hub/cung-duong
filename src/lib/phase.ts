@@ -1,37 +1,129 @@
 /**
- * Trạng thái đi của chuyến: dự kiến, đang đi, đã đi xong. Trưởng đoàn đặt tay (`Trip.phase`);
- * chưa đặt thì suy theo ngày. Khác `status` (tiền: đã tất toán thì khoá sổ), nhưng đã tất toán thì coi như đã đi xong.
+ * Trạng thái đi của chuyến: kế hoạch, đang đi, đã đi xong, đã huỷ. Trưởng đoàn chuyển tay (`Trip.phase`);
+ * chưa chuyển thì suy theo ngày (trừ huỷ). Khác `status` (tiền: chốt sổ thì khoá), nhưng đã chốt sổ thì coi như đã đi xong.
+ * Mỗi trạng thái mở, tắt chức năng khác nhau: xem `tripAbilities`.
  */
-export type TripPhase = 'planned' | 'ongoing' | 'done'
+export type TripPhase = 'planned' | 'ongoing' | 'done' | 'cancelled'
 
 export const PHASES: { id: TripPhase; label: string; group: string }[] = [
-  { id: 'planned', label: 'Dự kiến', group: 'Sắp đi' },
+  { id: 'planned', label: 'Kế hoạch', group: 'Sắp đi' },
   { id: 'ongoing', label: 'Đang đi', group: 'Đang đi' },
   { id: 'done', label: 'Đã đi xong', group: 'Đã đi' },
+  { id: 'cancelled', label: 'Đã huỷ', group: 'Đã huỷ' },
 ]
 
-export function phaseByDate(startDate: string, endDate: string, today: string): TripPhase {
+export function phaseByDate(startDate: string, endDate: string, today: string): Exclude<TripPhase, 'cancelled'> {
   if (today < startDate) return 'planned'
   if (today > endDate) return 'done'
   return 'ongoing'
 }
 
 export function tripPhase(t: { phase?: TripPhase | null; status?: string; startDate: string; endDate: string }, today: string): TripPhase {
-  if (t.phase && PHASES.some((p) => p.id === t.phase)) return t.phase
+  if (t.phase === 'cancelled') return 'cancelled'
   if (t.status === 'settled') return 'done'
+  if (t.phase && PHASES.some((p) => p.id === t.phase)) return t.phase
   return phaseByDate(t.startDate, t.endDate, today)
 }
 
 export const phaseLabel = (p: TripPhase) => PHASES.find((x) => x.id === p)!.label
 
-/** Xếp danh sách chuyến: đang đi trước, rồi sắp đi (gần nhất trước), rồi đã đi (mới nhất trước). */
+/** Xếp danh sách chuyến: đang đi, sắp đi (gần nhất trước), đã đi (mới nhất trước), đã huỷ ở cuối. */
 export function groupTrips<T extends { startDate: string }>(list: { trip: T; phase: TripPhase }[]): { phase: TripPhase; label: string; trips: T[] }[] {
-  const order: TripPhase[] = ['ongoing', 'planned', 'done']
+  const order: TripPhase[] = ['ongoing', 'planned', 'done', 'cancelled']
   return order
     .map((phase) => {
       const trips = list.filter((x) => x.phase === phase).map((x) => x.trip)
-      trips.sort((a, b) => (phase === 'done' ? b.startDate.localeCompare(a.startDate) : a.startDate.localeCompare(b.startDate)))
+      trips.sort((a, b) => (phase === 'planned' || phase === 'ongoing' ? a.startDate.localeCompare(b.startDate) : b.startDate.localeCompare(a.startDate)))
       return { phase, label: PHASES.find((p) => p.id === phase)!.group, trips }
     })
     .filter((g) => g.trips.length)
+}
+
+export interface PhaseAction {
+  to: TripPhase
+  label: string
+  /** Hỏi lại trước khi chuyển. */
+  confirm?: string
+  /** Nút chính (nổi bật). */
+  primary?: boolean
+}
+
+/** Trưởng đoàn chuyển trạng thái được sang đâu. Đã chốt sổ thì phải mở sổ trước. Đang đi không huỷ, chỉ kết thúc sớm. */
+export function phaseActions(phase: TripPhase, o: { locked: boolean; startsToday: boolean }): PhaseAction[] {
+  if (o.locked) return []
+  switch (phase) {
+    case 'planned':
+      return [
+        { to: 'ongoing', label: 'Bắt đầu chuyến', primary: o.startsToday, confirm: o.startsToday ? undefined : 'Chưa tới ngày đi. Bắt đầu chuyến ngay bây giờ?' },
+        { to: 'cancelled', label: 'Huỷ chuyến' },
+      ]
+    case 'ongoing':
+      return [{ to: 'done', label: 'Kết thúc chuyến', confirm: 'Kết thúc chuyến? Chia sẻ vị trí, SOS sẽ tắt; lịch trình chỉ còn xem.' }]
+    case 'done':
+      return [{ to: 'ongoing', label: 'Mở lại chuyến', confirm: 'Mở lại chuyến thành đang đi?' }]
+    case 'cancelled':
+      return [{ to: 'planned', label: 'Khôi phục chuyến', primary: true }]
+  }
+}
+
+/**
+ * Dữ liệu ghi lên chuyến khi chuyển trạng thái. Chuyển về đúng trạng thái theo ngày thì xoá chọn tay,
+ * để app tự chuyển khi tới ngày; huỷ thì lưu ngày giờ và lý do, khôi phục thì xoá.
+ */
+export function phasePatch(to: TripPhase, t: { startDate: string; endDate: string }, today: string, now: number, reason = ''): Record<string, unknown> {
+  if (to === 'cancelled') return { phase: 'cancelled', cancelledAt: now, cancelReason: reason.trim().slice(0, 200) }
+  return { phase: to === phaseByDate(t.startDate, t.endDate, today) ? null : to, cancelledAt: null, cancelReason: '' }
+}
+
+export interface TripAbilities {
+  /** Thêm, sửa, xoá điểm dừng; checklist. */
+  editPlan: boolean
+  /** Trợ lý AI lên lịch trình. */
+  aiPlan: boolean
+  /** Nút "Đã qua" ở điểm dừng. */
+  markPassed: boolean
+  weather: boolean
+  /** Chia sẻ vị trí, ghi đường đi, SOS. */
+  live: boolean
+  /** Mục Nhật ký (đường đã đi, ảnh). */
+  journal: boolean
+  addPhotos: boolean
+  /** Hiện mục Chi phí, Quỹ, Tất toán. */
+  money: boolean
+  /** Thêm, sửa khoản chi, góp quỹ. */
+  editMoney: boolean
+  /** Chốt sổ (trưởng đoàn). */
+  closeBooks: boolean
+  checklist: boolean
+  /** Ngày đi, ngày về sửa được: cả hai, chỉ ngày về (đang đi thì kéo dài), hay không. */
+  editDates: 'both' | 'end' | 'none'
+  invite: boolean
+}
+
+/**
+ * Chức năng theo trạng thái. `hasMoney`: đã có khoản chi hoặc góp quỹ (chuyến huỷ mà mất cọc vẫn chia tiền được).
+ * Chốt sổ (`locked`) thì chỉ còn xem; mở sổ lại thì về như đã đi xong.
+ */
+export function tripAbilities(phase: TripPhase, o: { locked: boolean; hasMoney: boolean }): TripAbilities {
+  const planning = phase === 'planned'
+  const going = phase === 'ongoing'
+  const done = phase === 'done'
+  const cancelled = phase === 'cancelled'
+  const open = !o.locked
+  const money = !cancelled || o.hasMoney
+  return {
+    editPlan: open && (planning || going),
+    aiPlan: open && planning,
+    markPassed: open && going,
+    weather: planning || going,
+    live: open && going,
+    journal: going || done,
+    addPhotos: open && (going || done),
+    money,
+    editMoney: open && money,
+    closeBooks: done || (cancelled && o.hasMoney),
+    checklist: planning || going,
+    editDates: !open ? 'none' : planning ? 'both' : going ? 'end' : 'none',
+    invite: !cancelled,
+  }
 }

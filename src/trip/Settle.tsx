@@ -11,7 +11,7 @@ import { useTrip } from './TripContext'
 const keyOf = (t: Transfer) => `${t.from}_${t.to}`
 
 export function Settle() {
-  const { trip, members, money, settlements, isLeader, locked, path, memberName } = useTrip()
+  const { trip, members, money, settlements, isLeader, locked, path, memberName, can } = useTrip()
   const [selected, setSelected] = useState<Transfer | null>(null)
   const paid = (t: Transfer) => settlements.some((s) => s.id === keyOf(t) && s.paid && s.amount === t.amount)
   const doneCount = money.transfers.filter(paid).length
@@ -90,7 +90,10 @@ export function Settle() {
         </>
       )}
 
-      {isLeader && (
+      {!locked && !can.closeBooks && (
+        <p className="m-0 text-[13.5px] text-muted">Số trên là tạm tính. Chốt sổ được khi chuyến đã đi xong.</p>
+      )}
+      {isLeader && (locked || can.closeBooks) && (
         <button
           onClick={() => {
             const msg = locked ? 'Mở lại sổ để sửa chi tiêu?' : 'Chốt sổ? Sau khi chốt không ai thêm, sửa khoản chi được nữa.'

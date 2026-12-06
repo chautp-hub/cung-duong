@@ -14,7 +14,7 @@ import { ShareChoices } from '../screens/ProfileShare'
 const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer: 'Thủ quỹ', member: '' }
 
 export function Members() {
-  const { trip, members, vehicles, isLeader, me, path, vehicleRiders } = useTrip()
+  const { trip, members, vehicles, isLeader, me, path, vehicleRiders, can } = useTrip()
   const [editing, setEditing] = useState<string | null>(null)
   const link = `${location.origin}/j/${trip.inviteCode}`
   const groups = [
@@ -35,6 +35,9 @@ export function Members() {
     <>
       <TopBar title="Thành viên" back=".." right={<span className="text-[13px] text-muted">{members.length} người · {vehicles.length} xe</span>} />
 
+      {!can.invite && <p className="m-0 text-[14px] text-muted">Chuyến đã huỷ nên không mời thêm người.</p>}
+      {can.invite && (
+      <>
       <Card className="flex items-center gap-2.5 py-2.5 pr-3 pl-4">
         <span className="flex flex-1 flex-col">
           <span className="text-[12px] text-muted">Mã mời</span>
@@ -51,6 +54,8 @@ export function Members() {
         </button>
       </Card>
       <p className="-mt-1 m-0 text-[12.5px] text-muted">Người được mời mở link, nhập tên là vào được, không cần đăng ký.</p>
+      </>
+      )}
 
       {prefSummary(members) && (
         <Card className="flex flex-col gap-0.5 px-4 py-3">
