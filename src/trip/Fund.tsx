@@ -91,7 +91,7 @@ export function Fund() {
       <Card className="overflow-hidden">
         {members.map((m) => (
           <div key={m.id} className="flex min-h-[48px] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
-            <Avatar name={m.name} id={m.id} size={28} />
+            <Avatar name={m.name} id={m.id} look={m.avatar} size={28} />
             <span className="flex-1 text-[14px] font-medium">{m.name}</span>
             <span className={`text-[14px] font-semibold ${byMember.get(m.id) ? '' : 'text-amber-ink'}`}>{byMember.get(m.id) ? formatDong(byMember.get(m.id)!) : 'Chưa góp'}</span>
           </div>

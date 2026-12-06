@@ -77,8 +77,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Trình duyệt không đọc GPS khi tắt màn hình hay chạy nền: đây là giới hạn của PWA, không sửa được bằng code.
 - Vị trí cũ hơn 5 phút coi là mất tín hiệu; từ 3 xe trở lên, xe cách xe gần nhất quá 3 km bị báo "cách đoàn" (`src/lib/convoy.ts`).
 - `trips/{id}/alerts`: SOS. Giữ nút 1,5 giây để gửi; băng đỏ hiện ở mọi màn của chuyến (`SosAlerts` trong `TripLayout`).
-  Người báo có nút gọi 112/115/113 và SMS soạn sẵn link vị trí (đi được khi không có 3G/4G); SĐT người thân lưu ở
-  `users/{uid}.emergencyPhone`, SĐT thành viên ở `members/{uid}.phone`.
+  Người báo có nút gọi 112/115/113 và SMS soạn sẵn link vị trí (đi được khi không có 3G/4G) cho từng người thân trong hồ sơ
+  (`profile.contacts`, hồ sơ cũ chỉ có `users/{uid}.emergencyPhone` vẫn đọc được); SĐT thành viên ở `members/{uid}.phone`.
+  Bật "gửi kèm khi SOS" trong hồ sơ thì tin SOS có thêm `medical` (nhóm máu, dị ứng…), chỉ hiện trong băng SOS.
 
 ## Nhật ký (đường đã đi, ảnh)
 - Đang chia sẻ vị trí thì `liveShare.ts` ghi luôn đường đi (điểm cách nhau 30 m, bỏ điểm sai số trên 100 m), lưu tạm ở
@@ -115,10 +116,20 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với ba nhóm, không trộn lẫn:
   - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
   - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
-  - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, liên kết Google, Xe của tôi kèm nhắc hạn
-    đăng kiểm/bảo dưỡng (số việc cần làm hiện trên tab), SĐT người thân cho SOS, giao diện, cài app, đăng xuất.
+  - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
+    và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), liên kết Google, giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
 - Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến) không có thanh tab, quay lại bằng `TopBar back`.
+
+## Hồ sơ cá nhân
+- `users/{uid}.profile` (`src/lib/profile.ts`, sửa ở `/ca-nhan/ho-so`): tên hay dùng, SĐT, tài khoản nhận tiền, 2 người thân
+  khẩn cấp, y tế, bằng lái (nhắc trước 60 ngày), sở thích (`PREF_GROUPS`), ảnh đại diện (màu trong `TINTS` hoặc ảnh 160px data URL).
+  Chỉ chính mình đọc. Luôn đọc qua `readProfile` (lọc dữ liệu lạ, chuyển `emergencyPhone` cũ thành người thân).
+- Khi tạo/vào chuyến hoặc bấm "Lấy thông tin từ hồ sơ" ở Thành viên, người dùng chọn phần nào chép vào `members/{uid}`
+  (`shareOptions` → `memberFields`). Sở thích riêng tư (`PRIVATE_PREFS`, ngủ ngáy) mặc định không chép. Y tế không bao giờ chép vào member.
+- Màn Thành viên hiện tóm tắt cả đoàn (`prefSummary`: "2 người ăn chay"), hạng bằng lái từng người.
+- Sổ cung đường `/ca-nhan/so-cung-duong` (`src/lib/roadbook.ts`, `RoadBook.tsx`): đọc một lần mọi chuyến trong `tripIds`;
+  km theo lịch trình (`days`), tỉnh đã qua so từng đoạn địa chỉ điểm dừng với 63 tỉnh thành cũ (`provincesOf`), bản đồ mọi cung đường.
 
 ## Hướng dẫn cài app
 - `src/lib/install.ts` nhận biết môi trường (đã cài, trình duyệt trong Facebook/Zalo/Messenger…, iOS, Android, máy tính)

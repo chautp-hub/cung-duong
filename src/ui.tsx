@@ -2,14 +2,19 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useGoBack } from './useGoBack'
 
-import { initialOf, tintOf } from './lib/people'
+import { initialOf, lookColor } from './lib/people'
+import type { AvatarLook } from './lib/profile'
 
-export function Avatar({ name, id, size = 32 }: { name: string; id: string; size?: number }) {
+/** Ảnh đại diện: ảnh người dùng tải lên, không thì chữ cái cuối của tên trên nền màu. */
+export function Avatar({ name, id, size = 32, look }: { name: string; id: string; size?: number; look?: AvatarLook | null }) {
+  if (look?.photo?.startsWith('data:image/')) {
+    return <img src={look.photo} alt="" aria-hidden="true" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+  }
   return (
     <span
       aria-hidden="true"
       className="display flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
-      style={{ width: size, height: size, fontSize: size * 0.4, background: tintOf(id) }}
+      style={{ width: size, height: size, fontSize: size * 0.4, background: lookColor(id, look?.color) }}
     >
       {initialOf(name)}
     </span>

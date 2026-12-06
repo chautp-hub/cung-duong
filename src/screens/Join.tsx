@@ -4,6 +4,8 @@ import { useAuth } from '../auth/AuthProvider'
 import { joinTrip, lookupInvite } from '../data/ops'
 import { Field, inputCls } from '../ui'
 import { InstallPill } from '../InstallGuide'
+import { useShareChoice } from '../data/profile'
+import { ShareChoices } from './ProfileShare'
 import { Logo, Screen } from './Home'
 
 /** Mở từ link mời: /j/MC28KD */
@@ -13,7 +15,8 @@ export function Join() {
   const { user, loading, signInAsGuest, signInWithGoogle } = useAuth()
   const [invite, setInvite] = useState<{ tripId: string; tripName: string } | null | undefined>(undefined)
   const [typed, setName] = useState<string | null>(null)
-  const name = typed ?? user?.displayName ?? ''
+  const choice = useShareChoice(user?.uid)
+  const name = typed ?? (choice.profile.name || user?.displayName || '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -30,7 +33,7 @@ export function Join() {
     setBusy(true)
     setError('')
     try {
-      await joinTrip(user.uid, name.trim(), code, invite.tripId)
+      await joinTrip(user.uid, name.trim(), code, invite.tripId, choice.fields())
       navigate(`/t/${invite.tripId}`, { replace: true })
     } catch (e) {
       console.error(e)
@@ -78,6 +81,7 @@ export function Join() {
             <Field label="Tên của bạn trong đoàn">
               <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Dũng" autoFocus />
             </Field>
+            <ShareChoices choice={choice} />
             {error && <p className="m-0 text-[13px] text-danger">{error}</p>}
             <button className="btn-primary" disabled={!name.trim() || busy}>
               {busy ? 'Đang vào…' : 'Vào chuyến'}

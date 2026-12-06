@@ -4,7 +4,7 @@ import { useCollectionData } from '../data/hooks'
 import type { LiveDoc } from '../data/types'
 import { ago, distance, isFresh, strays } from '../lib/convoy'
 import { formatDistance } from '../lib/geo'
-import { initialOf, tintOf } from '../lib/people'
+import { initialOf, lookColor, tintOf } from '../lib/people'
 import { Avatar, Card, TopBar } from '../ui'
 import { ConvoyMap, type Car } from './ConvoyMap'
 import { startSharing, stopSharing, useNow, useShare } from './liveShare'
@@ -38,7 +38,7 @@ export function Convoy() {
   const cars: Car[] = Object.values(positions).map((p) => {
     const m = members.find((x) => x.id === p.id)
     const name = m?.name ?? p.name
-    return { id: p.id, loc: p, name, initial: initialOf(name), color: tintOf(p.id), stale: !isFresh(p, now), sos: sosBy.has(p.id), me: p.id === me?.id }
+    return { id: p.id, loc: p, name, initial: initialOf(name), color: lookColor(p.id, m?.avatar?.color), stale: !isFresh(p, now), sos: sosBy.has(p.id), me: p.id === me?.id }
   })
   // Người báo SOS mà chưa chia sẻ vị trí: vẽ theo vị trí trong tin SOS.
   for (const a of alerts) {
@@ -138,7 +138,7 @@ export function Convoy() {
           return (
             <div key={m.id} className="flex min-h-[60px] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
               <span className={fresh ? '' : 'opacity-45'}>
-                <Avatar name={m.name} id={m.id} size={36} />
+                <Avatar name={m.name} id={m.id} look={m.avatar} size={36} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-[16px] font-semibold">

@@ -213,7 +213,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
                     className="size-5 accent-road"
                   />
                 )}
-                <Avatar name={m.name} id={m.id} size={28} />
+                <Avatar name={m.name} id={m.id} look={m.avatar} size={28} />
                 <span className="flex-1 text-[14px] font-medium">{m.name}</span>
                 {mode === 'exact' ? (
                   <input

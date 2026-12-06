@@ -42,13 +42,16 @@ export function inviteCode(): string {
   return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('')
 }
 
-export function createTrip(uid: string, leaderName: string, t: Omit<Trip, 'id' | 'ownerId' | 'inviteCode' | 'status'>): string {
+/** Phần hồ sơ người dùng chọn chép vào chuyến (`memberFields` trong src/lib/profile.ts). */
+export type MemberExtra = Record<string, unknown>
+
+export function createTrip(uid: string, leaderName: string, t: Omit<Trip, 'id' | 'ownerId' | 'inviteCode' | 'status'>, extra: MemberExtra = {}): string {
   const d = fs()
   const tripId = newId('trips')
   const code = inviteCode()
   const b = writeBatch(d)
   b.set(doc(d, 'trips', tripId), { ...t, ownerId: uid, inviteCode: code, status: 'planning', createdAt: serverTimestamp() })
-  b.set(doc(d, 'trips', tripId, 'members', uid), { name: leaderName, role: 'leader', joinedAt: serverTimestamp() })
+  b.set(doc(d, 'trips', tripId, 'members', uid), { ...extra, name: leaderName, role: 'leader', joinedAt: serverTimestamp() })
   b.set(doc(d, 'invites', code), { tripId, tripName: t.name })
   b.set(doc(d, 'users', uid), { tripIds: arrayUnion(tripId) }, { merge: true })
   fire(b.commit())
@@ -60,12 +63,12 @@ export async function lookupInvite(code: string): Promise<{ tripId: string; trip
   return snap.exists() ? (snap.data() as { tripId: string; tripName: string }) : null
 }
 
-export async function joinTrip(uid: string, name: string, code: string, tripId: string) {
+export async function joinTrip(uid: string, name: string, code: string, tripId: string, extra: MemberExtra = {}) {
   const d = fs()
   const memberRef = doc(d, 'trips', tripId, 'members', uid)
   const existing = await getDoc(memberRef).catch(() => null)
   if (!existing?.exists()) {
-    await setDoc(memberRef, { name, role: 'member', inviteCode: code.toUpperCase(), joinedAt: serverTimestamp() })
+    await setDoc(memberRef, { ...extra, name, role: 'member', inviteCode: code.toUpperCase(), joinedAt: serverTimestamp() })
   }
   await setDoc(doc(d, 'users', uid), { tripIds: arrayUnion(tripId) }, { merge: true })
 }
@@ -161,4 +164,9 @@ export function copyTemplateStops(tripId: string, stops: TemplateStop[], from: {
   for (const s of stopsFromTemplate(stops)) b.set(doc(collection(d, 'trips', tripId, 'stops')), s)
   fire(b.commit())
   if (from.countCopy) fire(updateDoc(doc(d, 'templates', from.id), { copies: increment(1) }))
+}
+
+/** Lưu hồ sơ cá nhân (chỉ chính mình đọc được). */
+export function saveProfile(uid: string, profile: import('../lib/profile').Profile) {
+  fire(setDoc(doc(fs(), 'users', uid), { profile }, { merge: true }))
 }
