@@ -34,6 +34,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Chữ Barlow; tiêu đề và con số dùng lớp `display` (Barlow Condensed). Không viết hoa toàn bộ nhãn.
 - `KmPost` (`src/ui.tsx`) là cột cây số; chuyến đi ở trang chủ là biển chỉ dẫn xanh; `.road-line` là vạch vàng đứt quãng.
 - Hạn chế khung thẻ bo góc lặp lại: ưu tiên danh sách có đường kẻ, phân cấp bằng cỡ chữ.
+- Giao diện thứ hai "Núi rừng" (`[data-theme='forest']` trong `index.css`, `src/lib/theme.ts`, bảng chọn `src/ThemePicker.tsx`):
+  cùng tên biến màu, chỉ đổi giá trị (rừng thông, sông Nho Quế, lúa chín), thêm dải núi trên `.road-line` và nền đầu trang chuyển màu.
+  Lựa chọn lưu ở localStorage `cd.theme`; `index.html` đặt `data-theme` trước khi vẽ. Màu mới luôn dùng biến, không viết mã màu cứng.
 
 ## Quy tắc tiền (mục 5 tài liệu đặc tả)
 - Tiền là số nguyên đồng (`Dong`), không bao giờ dùng số thực.
@@ -87,3 +90,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - `src/lib/install.ts` nhận biết môi trường (đã cài, trình duyệt trong Facebook/Zalo/Messenger…, iOS, Android, máy tính)
   và giữ sự kiện `beforeinstallprompt`; `src/InstallGuide.tsx` có nút nổi, dòng trong mục Thêm và bảng hướng dẫn từng bước.
 - Đã chạy dạng app thì không hiện gì. Bấm "Để sau" thì ẩn nút nổi 7 ngày (`cd.installDismissedAt`), mục Thêm vẫn còn.
+
+## Xoá chuyến, xoá thành viên
+- Trưởng đoàn xoá chuyến ở cuối mục Thêm (`src/trip/TripDanger.tsx`, `deleteTrip` trong `ops.ts`). Không có Cloud Functions,
+  nên máy trưởng đoàn tự xoá từng document và cần có mạng: đánh dấu `status: 'deleting'` trước (luật cho trưởng đoàn xoá mọi
+  dữ liệu con, kể cả đường đi của người khác và chi tiêu đã chốt sổ), rồi xoá các collection con, `photoFull` theo id của `photos`,
+  cuối cùng là thành viên, mã mời, chuyến. Hỏng giữa chừng thì bấm xoá lại.
+- Trưởng đoàn bỏ một người ra (`removeMember`); thành viên tự rời (`leaveTrip`); trưởng đoàn không tự rời được.
+  Người còn có tên trong khoản chi, góp quỹ hay tất toán thì chưa xoá được (`src/lib/members.ts`), để sổ tiền không lệch.
+- Không sửa được `users/{uid}.tripIds` của người khác: trang chủ của họ gặp lỗi quyền khi đọc chuyến thì tự bỏ chuyến (`forgetTrip`).

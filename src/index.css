@@ -38,6 +38,33 @@
   --color-danger: #b3261e;
 }
 
+/*
+ * Giao diện "Núi rừng": xanh rừng thông đèo Mã Pí Lèng (road), xanh ngọc sông Nho Quế (sign),
+ * vàng lúa chín ruộng bậc thang (line), nền xám xanh như sương sớm trên núi (paper),
+ * đầu cột cây số đỏ gạch đất đỏ vùng cao (km). Đáy phần đầu trang có dải núi đá vôi nhiều lớp.
+ */
+[data-theme='forest'] {
+  --color-paper: #e8eee9;
+  --color-card: #ffffff;
+  --color-ink: #15231c;
+  --color-muted: #586a60;
+  --color-edge: #cfdbd3;
+  --color-edge-strong: #b3c5b9;
+  --color-hairline: #e1e9e3;
+
+  --color-road: #1e3b2e;
+  --color-road-2: #2b5140;
+  --color-road-soft: #dbe7df;
+
+  --color-km: #b8452a;
+  --color-line: #e3b23c;
+  --color-sign: #0e6b66;
+
+  --color-go: #2e7a33;
+  --color-go-soft: #e2f0de;
+  --color-go-edge: #bcd9b4;
+}
+
 html {
   background: var(--color-paper);
   color: var(--color-ink);
@@ -50,6 +77,11 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
+}
+
+/* fieldset mặc định rộng theo nội dung (min-inline-size: min-content), làm cả trang tràn ngang. */
+fieldset {
+  min-width: 0;
 }
 
 /* iPhone: ô ngày/giờ có bề rộng tối thiểu riêng, tràn sang ô bên cạnh trong lưới hai cột. */
@@ -77,8 +109,23 @@ input[type='time']::-webkit-date-and-time-value {
   }
   /* Vạch kẻ đường vàng đứt quãng, dùng ở đáy phần đầu trang. */
   .road-line {
+    position: relative;
     height: 4px;
     background: repeating-linear-gradient(90deg, var(--color-line) 0 22px, transparent 22px 38px);
+  }
+  /* Núi rừng: dãy núi đá vôi mờ dần như trong sương, ngay trên vạch kẻ đường. */
+  /* Núi rừng: phần đầu trang đậm dần từ rừng thông trên đỉnh xuống thung lũng. */
+  [data-theme='forest'] header.bg-road,
+  [data-theme='forest'] main.bg-road {
+    background-image: linear-gradient(180deg, #132a20 0%, #1e3b2e 55%, #2a5040 100%);
+  }
+  [data-theme='forest'] .road-line::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100% 0;
+    height: 34px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V26l22-9 18 7 26-17 20 12 16-6 30 15 24-14 18 5 28-16 22 13 20-4 26 14 22-11 24 8 30-15 24 12 30-6V40z' fill='%23ffffff' fill-opacity='.09'/%3E%3Cpath d='M0 40V32l30-8 24 6 34-12 22 9 40-7 26 8 30-11 36 9 28-6 34 8 30-10 36 7 30-4V40z' fill='%23ffffff' fill-opacity='.15'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
   }
   :focus-visible {
     outline: 2px solid var(--color-sign);

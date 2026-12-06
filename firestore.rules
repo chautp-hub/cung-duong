@@ -69,7 +69,10 @@ service cloud.firestore {
         // Tự sửa tên, tài khoản nhận tiền; trưởng đoàn đổi vai trò, xếp xe.
         allow update: if isLeader(tripId)
           || (memberId == uid() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
-        allow delete: if isLeader(tripId) || memberId == uid();
+        // Trưởng đoàn bỏ người khác ra; ai cũng tự rời được, trừ trưởng đoàn (chuyến sẽ không còn ai quản lý),
+        // trừ khi trưởng đoàn đang xoá cả chuyến.
+        allow delete: if (isLeader(tripId) && memberId != uid())
+          || (memberId == uid() && (resource.data.role != 'leader' || trip(tripId).status == 'deleting'));
       }
 
       // Lịch trình: ngày, điểm dừng, xe, checklist, ngân sách.
@@ -106,6 +109,10 @@ service cloud.firestore {
         allow update: if coll == 'photos' && isMember(tripId) && resource.data.by == uid()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption']);
         allow delete: if coll in ['photos', 'photoFull'] && (isLeader(tripId) || (isMember(tripId) && resource.data.by == uid()));
+        // Trưởng đoàn bỏ người khỏi chuyến thì xoá luôn vị trí đang chia sẻ của người đó.
+        allow delete: if coll == 'live' && isLeader(tripId);
+        // Đang xoá cả chuyến: trưởng đoàn xoá được mọi dữ liệu con.
+        allow delete: if isLeader(tripId) && trip(tripId).status == 'deleting';
         // Xác nhận đã nhận tiền: trưởng đoàn hoặc chính người nhận.
         allow write: if coll == 'settlements'
           && (isLeader(tripId) || (isMember(tripId) && request.resource.data.to == uid()));

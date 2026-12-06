@@ -1,9 +1,11 @@
 import {
+  arrayRemove,
   arrayUnion,
   collection,
   deleteDoc,
   doc,
   getDoc,
+  getDocsFromServer,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -77,4 +79,63 @@ export function update(path: string, data: DocumentData) {
 
 export function remove(path: string) {
   fire(deleteDoc(doc(fs(), path)))
+}
+
+/** Các collection con của một chuyến, để xoá sạch khi xoá chuyến. `photoFull` cùng id với `photos`. */
+const TRIP_COLLECTIONS = ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements', 'live', 'alerts', 'tracks', 'photos'] as const
+
+/**
+ * Xoá hẳn một chuyến (chỉ trưởng đoàn). Không có Cloud Functions nên máy trưởng đoàn tự xoá từng document;
+ * cần có mạng, vì phải đọc danh sách từ máy chủ. Trước hết đánh dấu `deleting` để luật cho xoá dữ liệu
+ * của người khác (đường đi, vị trí, chi tiêu đã chốt sổ). Thành viên khác mất quyền đọc và chuyến tự biến
+ * khỏi trang chủ của họ.
+ */
+export async function deleteTrip(tripId: string, inviteCode: string, uid: string, onProgress?: (done: number, total: number) => void) {
+  const d = fs()
+  if (!navigator.onLine) throw new Error('Cần có mạng để xoá chuyến.')
+  await updateDoc(doc(d, 'trips', tripId), { status: 'deleting' })
+  const snaps = await Promise.all(TRIP_COLLECTIONS.map((c) => getDocsFromServer(collection(d, 'trips', tripId, c))))
+  const refs = snaps.flatMap((s) => s.docs.map((x) => x.ref))
+  const photoIds = snaps[TRIP_COLLECTIONS.indexOf('photos')].docs.map((x) => x.id)
+  refs.push(...photoIds.map((id) => doc(d, 'trips', tripId, 'photoFull', id)))
+  const total = refs.length
+  for (let i = 0; i < refs.length; i += 400) {
+    const b = writeBatch(d)
+    for (const r of refs.slice(i, i + 400)) b.delete(r)
+    await b.commit()
+    onProgress?.(Math.min(i + 400, total), total)
+  }
+  // Cuối cùng: thành viên, mã mời, chính chuyến. Mình xoá sau cùng vì luật cần mình còn là trưởng đoàn.
+  const members = await getDocsFromServer(collection(d, 'trips', tripId, 'members'))
+  const b = writeBatch(d)
+  for (const m of members.docs) if (m.id !== uid) b.delete(m.ref)
+  b.delete(doc(d, 'invites', inviteCode))
+  b.delete(doc(d, 'trips', tripId))
+  b.delete(doc(d, 'trips', tripId, 'members', uid))
+  b.set(doc(d, 'users', uid), { tripIds: arrayRemove(tripId) }, { merge: true })
+  await b.commit()
+}
+
+/** Trưởng đoàn bỏ một người khỏi chuyến. Người đó mất quyền xem chuyến; chuyến tự biến khỏi trang chủ của họ. */
+export function removeMember(tripId: string, memberId: string) {
+  const d = fs()
+  const b = writeBatch(d)
+  b.delete(doc(d, 'trips', tripId, 'members', memberId))
+  b.delete(doc(d, 'trips', tripId, 'live', memberId))
+  fire(b.commit())
+}
+
+/** Tự rời chuyến (không phải trưởng đoàn). */
+export async function leaveTrip(tripId: string, uid: string) {
+  const d = fs()
+  const b = writeBatch(d)
+  b.delete(doc(d, 'trips', tripId, 'live', uid))
+  b.delete(doc(d, 'trips', tripId, 'members', uid))
+  b.set(doc(d, 'users', uid), { tripIds: arrayRemove(tripId) }, { merge: true })
+  await b.commit()
+}
+
+/** Bỏ khỏi trang chủ một chuyến mình không còn xem được (đã bị xoá khỏi chuyến hoặc chuyến đã bị xoá). */
+export function forgetTrip(uid: string, tripId: string) {
+  fire(setDoc(doc(fs(), 'users', uid), { tripIds: arrayRemove(tripId) }, { merge: true }))
 }

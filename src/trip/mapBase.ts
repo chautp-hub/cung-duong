@@ -110,6 +110,6 @@ export async function createMap(host: HTMLElement, opts: { center?: LatLng; zoom
 export function pinElement(label: string, muted = false) {
   const pin = document.createElement('div')
   pin.textContent = label
-  pin.style.cssText = `width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font:700 12px 'Barlow Condensed',sans-serif;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);background:${muted ? '#8A939B' : '#2B3036'}`
+  pin.style.cssText = `width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font:700 12px 'Barlow Condensed',sans-serif;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);background:${muted ? '#8A939B' : 'var(--color-road)'}`
   return pin
 }

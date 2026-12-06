@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useDocData } from '../data/hooks'
+import { forgetTrip } from '../data/ops'
 import type { Trip } from '../data/types'
 import { dayMonth } from '../lib/dates'
 import { Empty, inputCls } from '../ui'
 import { firebaseReady } from '../lib/firebase'
 import { CarReminders } from './Garage'
 import { InstallPill } from '../InstallGuide'
+import { ThemeLink } from '../ThemePicker'
 
 export function Home() {
   const { user, loading, signInWithGoogle, signOut } = useAuth()
@@ -68,6 +70,7 @@ export function Home() {
             Tạo chuyến mới
           </Link>
           <JoinByCode />
+          <ThemeLink />
         </div>
       </main>
     </div>
@@ -84,16 +87,22 @@ function TripList({ uid }: { uid: string }) {
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label="Chuyến đi của bạn">
       {ids.map((id) => (
-        <TripSign key={id} id={id} />
+        <TripSign key={id} id={id} uid={uid} />
       ))}
     </ul>
   )
 }
 
 /** Mỗi chuyến là một biển chỉ dẫn xanh, viền trắng như biển thật. Chuyến đã tất toán thì xám. */
-function TripSign({ id }: { id: string }) {
-  const { data } = useDocData<Trip>(`trips/${id}`)
-  if (!data) return null
+function TripSign({ id, uid }: { id: string; uid: string }) {
+  const { data, error } = useDocData<Trip>(`trips/${id}`)
+  // Bị bỏ khỏi chuyến hoặc chuyến đã bị xoá: máy chủ từ chối đọc, nên bỏ chuyến khỏi danh sách của mình.
+  // Mất mạng thì không có lỗi quyền, nên không xoá nhầm.
+  const gone = error?.code === 'permission-denied'
+  useEffect(() => {
+    if (gone) forgetTrip(uid, id)
+  }, [gone, uid, id])
+  if (!data || data.status === 'deleting') return null
   const done = data.status === 'settled'
   return (
     <li>

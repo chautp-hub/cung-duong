@@ -6,6 +6,7 @@ import type { Member, Role } from '../data/types'
 import { BANKS, bankName } from '../lib/banks'
 import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
 import { useTrip } from './TripContext'
+import { RemoveMemberButton } from './TripDanger'
 
 const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer: 'Thủ quỹ', member: '' }
 
@@ -177,6 +178,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
       <button onClick={save} className="btn-primary h-11!">
         Lưu
       </button>
+      {isLeader && !self && m.role !== 'leader' && <RemoveMemberButton m={m} onDone={onDone} />}
     </div>
   )
 }
