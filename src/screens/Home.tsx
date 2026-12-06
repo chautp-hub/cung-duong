@@ -144,17 +144,18 @@ function TripSign({ trip: t, phase }: { trip: Trip; phase: TripPhase }) {
   const to = t.destination?.trim()
   const route = from && to ? `${from} → ${to}` : to ? `Đi ${to}` : from ? `Từ ${from}` : ''
   const settled = t.status === 'settled'
-  const bg = phase === 'ongoing' ? 'bg-go' : phase === 'done' ? 'bg-muted' : 'bg-sign'
+  const cancelled = phase === 'cancelled'
+  const bg = phase === 'ongoing' ? 'bg-go' : phase === 'planned' ? 'bg-sign' : 'bg-muted'
   return (
     <li>
-      <Link to={`/t/${t.id}`} className={`block rounded-lg p-1 ${bg}`}>
+      <Link to={`/t/${t.id}`} className={`block rounded-lg p-1 ${bg} ${cancelled ? 'opacity-70' : ''}`}>
         <span className="flex items-center gap-3 rounded-md border-2 border-white px-4 py-3 text-white">
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="display truncate text-[24px] leading-tight font-semibold">{t.name}</span>
+            <span className={`display truncate text-[24px] leading-tight font-semibold ${cancelled ? 'line-through decoration-2' : ''}`}>{t.name}</span>
             {route && <span className="truncate text-[15px] text-white/90">{route}</span>}
             <span className="text-[14.5px] text-white/80">
               {dateRange(t.startDate, t.endDate)}
-              {settled ? ' · đã tất toán' : ''}
+              {cancelled ? ' · đã huỷ' : settled ? ' · đã tất toán' : ''}
             </span>
           </span>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

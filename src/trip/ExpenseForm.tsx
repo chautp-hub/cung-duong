@@ -29,7 +29,7 @@ export function ExpenseForm() {
 function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
   const goBack = useGoBack()
   const { user } = useAuth()
-  const { trip, members, vehicles, vehicleRiders, expenses, me, path, isTreasurer, locked } = useTrip()
+  const { trip, members, vehicles, vehicleRiders, expenses, me, path, isTreasurer, can } = useTrip()
   const existing = expenses.find((e) => e.id === expenseId)
   const days = tripDays(trip.startDate, trip.endDate)
   const defaultDate = days.some((d) => d.date === today()) ? today() : days[0].date
@@ -71,8 +71,8 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
   }, [amount, split, paidBy, vehicleRiders])
 
   const exactSum = Object.values(exact).reduce((s, v) => s + v, 0)
-  const canDelete = existing && !locked && (isTreasurer || existing.createdBy === user?.uid)
-  const readOnly = locked
+  const canDelete = existing && can.editMoney && (isTreasurer || existing.createdBy === user?.uid)
+  const readOnly = !can.editMoney
 
   function save() {
     if (!result.shares || !user) return

@@ -14,7 +14,7 @@ import { ReportDetail, ReportList, ReportSheet, useRoadReports } from './RoadRep
 import { nearPoints } from '../lib/reports'
 
 export function Convoy() {
-  const { members, vehicles, me, path, locked } = useTrip()
+  const { members, vehicles, me, path, can, phase } = useTrip()
   const live = useCollectionData<Omit<LiveDoc, 'id'>>(path('live'))
   const share = useShare()
   const alerts = useActiveAlerts()
@@ -86,7 +86,12 @@ export function Convoy() {
       {reporting && <ReportSheet onClose={() => setReporting(false)} />}
       {opened && <ReportDetail report={opened} onClose={() => setOpenReport(null)} />}
 
-      {!locked && me && (
+      {!can.live && me && (
+        <p className="m-0 text-[14px] text-muted">
+          {phase === 'planned' ? 'Chia sẻ vị trí và nút SOS bật khi chuyến bắt đầu.' : phase === 'cancelled' ? 'Chuyến đã huỷ.' : 'Chuyến đã đi xong: đã tắt chia sẻ vị trí và SOS.'}
+        </p>
+      )}
+      {can.live && me && (
         <Card className="flex flex-col gap-2.5 p-4">
           {sharing ? (
             <>
@@ -165,7 +170,7 @@ export function Convoy() {
         })}
       </Card>
 
-      {me && !locked && <SosButton />}
+      {me && can.live && <SosButton />}
     </>
   )
 }

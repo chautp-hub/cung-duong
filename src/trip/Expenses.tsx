@@ -8,7 +8,7 @@ import { Card, Empty, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 
 export function Expenses() {
-  const { trip, expenses, fund, money, me, memberName, locked, treasurerId } = useTrip()
+  const { trip, expenses, fund, money, me, memberName, can, treasurerId } = useTrip()
   const [filter, setFilter] = useState<string>('all')
   const shown = filter === 'all' ? expenses : expenses.filter((e) => e.category === filter)
   const groups = new Map<string, typeof shown>()
@@ -108,7 +108,7 @@ export function Expenses() {
         </section>
       ))}
 
-      {!locked && (
+      {can.editMoney && (
         <Link to="moi" className="btn-primary fixed inset-x-5 bottom-[calc(max(env(safe-area-inset-bottom),0.5rem)+4.5rem)] z-10 mx-auto w-auto! max-w-[calc(28rem-2.5rem)] shadow-lg">
           Thêm khoản chi
         </Link>

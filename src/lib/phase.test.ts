@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dateRange } from './dates'
-import { groupTrips, tripPhase } from './phase'
+import { groupTrips, phaseActions, phasePatch, tripAbilities, tripPhase } from './phase'
 
 describe('tripPhase', () => {
   const t = { startDate: '2026-12-12', endDate: '2026-12-15' }
@@ -13,10 +13,60 @@ describe('tripPhase', () => {
     expect(tripPhase({ ...t, phase: 'done' }, '2026-12-01')).toBe('done')
     expect(tripPhase({ ...t, phase: 'ongoing' }, '2026-12-20')).toBe('ongoing')
     expect(tripPhase({ ...t, status: 'settled' }, '2026-12-13')).toBe('done')
+    expect(tripPhase({ ...t, status: 'settled', phase: 'ongoing' }, '2026-12-13')).toBe('done')
+  })
+  it('đã huỷ thì luôn là huỷ, kể cả đã chốt sổ', () => {
+    expect(tripPhase({ ...t, phase: 'cancelled', status: 'settled' }, '2026-12-13')).toBe('cancelled')
+  })
+})
+
+describe('chuyển trạng thái', () => {
+  const t = { startDate: '2026-12-12', endDate: '2026-12-15' }
+  it('nút theo trạng thái; chốt sổ thì không chuyển được', () => {
+    expect(phaseActions('planned', { locked: false, startsToday: true }).map((a) => [a.to, !!a.primary, !!a.confirm])).toEqual([
+      ['ongoing', true, false],
+      ['cancelled', false, false],
+    ])
+    expect(phaseActions('planned', { locked: false, startsToday: false })[0].confirm).toBeTruthy()
+    expect(phaseActions('ongoing', { locked: false, startsToday: false }).map((a) => a.to)).toEqual(['done'])
+    expect(phaseActions('done', { locked: false, startsToday: false }).map((a) => a.to)).toEqual(['ongoing'])
+    expect(phaseActions('cancelled', { locked: false, startsToday: false }).map((a) => a.to)).toEqual(['planned'])
+    expect(phaseActions('done', { locked: true, startsToday: false })).toEqual([])
+  })
+  it('về đúng trạng thái theo ngày thì xoá chọn tay; huỷ lưu lý do, khôi phục xoá', () => {
+    expect(phasePatch('ongoing', t, '2026-12-12', 1)).toEqual({ phase: null, cancelledAt: null, cancelReason: '' })
+    expect(phasePatch('ongoing', t, '2026-12-10', 1).phase).toBe('ongoing')
+    expect(phasePatch('done', t, '2026-12-13', 1).phase).toBe('done')
+    expect(phasePatch('cancelled', t, '2026-12-10', 7, '  Mưa bão  ')).toEqual({ phase: 'cancelled', cancelledAt: 7, cancelReason: 'Mưa bão' })
+    expect(phasePatch('planned', t, '2026-12-10', 1).phase).toBeNull()
+  })
+})
+
+describe('tripAbilities', () => {
+  const open = { locked: false, hasMoney: false }
+  it('kế hoạch: sửa lịch trình, AI, checklist; chưa có vị trí, SOS, nhật ký, chốt sổ', () => {
+    expect(tripAbilities('planned', open)).toMatchObject({ editPlan: true, aiPlan: true, markPassed: false, live: false, journal: false, checklist: true, closeBooks: false, editDates: 'both', editMoney: true, invite: true })
+  })
+  it('đang đi: sửa lịch trình, đánh dấu đã qua, vị trí, SOS; tắt AI; chỉ kéo dài ngày về', () => {
+    expect(tripAbilities('ongoing', open)).toMatchObject({ editPlan: true, aiPlan: false, markPassed: true, live: true, journal: true, addPhotos: true, closeBooks: false, editDates: 'end' })
+  })
+  it('đã đi xong: lịch trình chỉ xem, tắt vị trí; vẫn thêm ảnh, ghi tiền, chốt sổ', () => {
+    expect(tripAbilities('done', open)).toMatchObject({ editPlan: false, live: false, weather: false, journal: true, addPhotos: true, editMoney: true, closeBooks: true, checklist: false, editDates: 'none' })
+  })
+  it('đã chốt sổ: chỉ xem', () => {
+    expect(tripAbilities('done', { locked: true, hasMoney: true })).toMatchObject({ addPhotos: false, editMoney: false, closeBooks: true, editDates: 'none' })
+  })
+  it('đã huỷ: không mời, không sửa; có tiền cọc thì vẫn chia tiền, chốt sổ', () => {
+    expect(tripAbilities('cancelled', open)).toMatchObject({ editPlan: false, live: false, journal: false, money: false, editMoney: false, closeBooks: false, invite: false })
+    expect(tripAbilities('cancelled', { locked: false, hasMoney: true })).toMatchObject({ money: true, editMoney: true, closeBooks: true })
   })
 })
 
 describe('groupTrips', () => {
+  it('đã huỷ xếp cuối', () => {
+    const g = groupTrips([{ trip: { startDate: '2026-01-01' }, phase: 'cancelled' }, { trip: { startDate: '2026-02-01' }, phase: 'done' }])
+    expect(g.map((x) => x.label)).toEqual(['Đã đi', 'Đã huỷ'])
+  })
   it('đang đi, sắp đi (gần trước), đã đi (mới trước)', () => {
     const a = { startDate: '2027-01-10' }, b = { startDate: '2026-12-20' }, c = { startDate: '2026-10-01' }, d = { startDate: '2026-11-01' }, e = { startDate: '2026-12-06' }
     const g = groupTrips([{ trip: a, phase: 'planned' }, { trip: b, phase: 'planned' }, { trip: c, phase: 'done' }, { trip: d, phase: 'done' }, { trip: e, phase: 'ongoing' }])

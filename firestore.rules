@@ -20,8 +20,11 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.amount is int && d.amount > 0 && d.amount < 10000000000 && d.shares is map;
     }
+    // Chuyến đã huỷ (`phase: 'cancelled'`): không sửa kế hoạch, không mời thêm, không chia sẻ vị trí, SOS, nhật ký.
+    // Tiền (chi tiêu, quỹ, tất toán) vẫn ghi được, để chia khoản mất cọc.
+    function active(tripId) { return trip(tripId).get('phase', null) != 'cancelled'; }
     function canEditPlan(tripId) {
-      return isLeader(tripId) || (isMember(tripId) && trip(tripId).membersCanEditPlan == true);
+      return active(tripId) && (isLeader(tripId) || (isMember(tripId) && trip(tripId).membersCanEditPlan == true));
     }
 
     // Hồ sơ người dùng: tự đọc, tự sửa.
@@ -122,11 +125,11 @@ service cloud.firestore {
           (request.resource.data.role == 'leader'
             && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == uid())
           // Người được mời tự thêm mình bằng mã mời đúng.
-          || (request.resource.data.role == 'member'
+          || (request.resource.data.role == 'member' && active(tripId)
             && request.resource.data.inviteCode == trip(tripId).inviteCode)
         )
         // Trưởng đoàn thêm hộ người không dùng app.
-        || (isLeader(tripId) && memberId != uid()
+        || (isLeader(tripId) && memberId != uid() && active(tripId)
           && request.resource.data.role == 'member' && request.resource.data.placeholder == true);
         // Tự sửa tên, tài khoản nhận tiền; trưởng đoàn đổi vai trò, xếp xe.
         allow update: if isLeader(tripId)
@@ -148,8 +151,8 @@ service cloud.firestore {
           resource.data.get('passed', false) != true
           || (isLeader(tripId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['passed', 'passedAt'])));
         allow delete: if coll == 'stops' && canEditPlan(tripId) && resource.data.get('passed', false) != true;
-        allow write: if coll in ['vehicles', 'budget'] && isLeader(tripId);
-        allow write: if coll == 'checklist' && isMember(tripId);
+        allow write: if coll in ['vehicles', 'budget'] && isLeader(tripId) && active(tripId);
+        allow write: if coll == 'checklist' && isMember(tripId) && active(tripId);
         // Chi tiêu: thành viên nào cũng ghi được khi chuyến chưa khoá;
         // sửa thì chỉ người ghi hoặc thủ quỹ, trưởng đoàn.
         allow create: if coll == 'expenses' && isMember(tripId) && unlocked(tripId)
@@ -161,18 +164,19 @@ service cloud.firestore {
           && (isTreasurer(tripId) || resource.data.createdBy == uid());
         allow write: if coll == 'fund' && isTreasurer(tripId) && unlocked(tripId);
         // Vị trí đang chia sẻ: mỗi người chỉ ghi, xoá vị trí của chính mình.
-        allow write: if coll == 'live' && isMember(tripId) && docId == uid();
+        allow create, update: if coll == 'live' && isMember(tripId) && docId == uid() && active(tripId);
+        allow delete: if coll == 'live' && isMember(tripId) && docId == uid();
         // SOS: tự báo cho mình; ai cũng báo "đang tới"; người báo hoặc trưởng đoàn tắt SOS.
-        allow create: if coll == 'alerts' && isMember(tripId)
+        allow create: if coll == 'alerts' && isMember(tripId) && active(tripId)
           && request.resource.data.by == uid() && request.resource.data.resolved == false;
         allow update: if coll == 'alerts' && isMember(tripId) && (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coming'])
           || ((resource.data.by == uid() || isLeader(tripId))
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved'])));
         // Nhật ký: đường đi trong ngày mang id {uid}_{ngày}, chỉ chủ ghi.
-        allow write: if coll == 'tracks' && isMember(tripId) && docId.matches(uid() + '_[0-9-]+');
+        allow write: if coll == 'tracks' && isMember(tripId) && active(tripId) && docId.matches(uid() + '_[0-9-]+');
         // Ảnh: ai trong đoàn cũng thêm, đứng tên mình; người đăng hoặc trưởng đoàn xoá. Giới hạn cỡ để không vượt 1 MB.
-        allow create: if coll in ['photos', 'photoFull'] && isMember(tripId) && request.resource.data.by == uid()
+        allow create: if coll in ['photos', 'photoFull'] && isMember(tripId) && active(tripId) && request.resource.data.by == uid()
           && (coll == 'photos' ? request.resource.data.thumb.size() < 120000 : request.resource.data.data.size() < 900000);
         allow update: if coll == 'photos' && isMember(tripId) && resource.data.by == uid()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption']);

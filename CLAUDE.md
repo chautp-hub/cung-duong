@@ -139,9 +139,17 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   km theo lịch trình (`days`), tỉnh đã qua so từng đoạn địa chỉ điểm dừng với 63 tỉnh thành cũ (`provincesOf`), bản đồ mọi cung đường.
 
 ## Trạng thái chuyến, điểm dừng đã qua
-- `Trip.phase` (`src/lib/phase.ts`): dự kiến / đang đi / đã đi xong, trưởng đoàn chọn ở Tổng quan (`PhaseBar`). Chưa chọn thì suy theo
-  ngày (`tripPhase`); chọn lại đúng trạng thái theo ngày thì xoá chọn tay. Đã tất toán coi như đã đi xong.
-  Trang chủ xếp nhóm Đang đi / Sắp đi / Đã đi (`groupTrips`), ngày có năm (`dateRange`), kèm "xuất phát → nơi đến" (`Trip.destination`, không bắt buộc).
+- `Trip.phase` (`src/lib/phase.ts`): kế hoạch / đang đi / đã đi xong / đã huỷ. Trưởng đoàn chuyển bằng nút ở Tổng quan (`PhaseCard`,
+  `phaseActions`, `phasePatch`): Bắt đầu, Kết thúc (dẫn sang Tất toán), Huỷ (ghi `cancelledAt`, `cancelReason`), Khôi phục, Mở lại.
+  Chưa chuyển thì suy theo ngày (`tripPhase`); chuyển về đúng trạng thái theo ngày thì xoá chọn tay. Huỷ thì phải bấm.
+  Chốt sổ (`status: 'settled'`) coi như đã đi xong và chỉ còn xem; huỷ thắng chốt sổ.
+- Chức năng theo trạng thái ở một chỗ: `tripAbilities` (có test), lấy qua `useTrip().can`; `canEditPlan` đã gồm trạng thái.
+  Kế hoạch: sửa lịch trình, AI, checklist, chưa có vị trí/SOS/nhật ký, chưa chốt sổ. Đang đi: đánh dấu đã qua, vị trí, SOS,
+  nhật ký; tắt AI; không đổi ngày đi. Đã đi xong: lịch trình chỉ xem, tự tắt chia sẻ vị trí, vẫn thêm ảnh, ghi tiền, chốt sổ.
+  Đã huỷ: chỉ xem, không mời; đã có khoản chi/góp quỹ thì vẫn chia tiền, chốt sổ (mất cọc).
+- Luật Firestore chặn chuyến đã huỷ (`active()`): lịch trình, xe, ngân sách, checklist, vào bằng mã mời, vị trí, SOS, đường đi, ảnh.
+  Phần theo ngày (ẩn SOS trước ngày đi…) chỉ chặn trên giao diện.
+  Trang chủ xếp nhóm Đang đi / Sắp đi / Đã đi / Đã huỷ (`groupTrips`), ngày có năm (`dateRange`), kèm "xuất phát → nơi đến" (`Trip.destination`, không bắt buộc).
 - `Stop.passed`: bấm "✓ Đã qua" (ai sửa được lịch trình) thì điểm dừng khoá, không sửa, không xoá; luật Firestore chặn,
   chỉ trưởng đoàn bỏ đánh dấu được (chỉ đổi `passed`, `passedAt`).
 - Sửa thông tin chuyến: `/t/:id/thong-tin` (`src/trip/TripEdit.tsx`, chỉ trưởng đoàn; vào từ nút "Sửa" ở Tổng quan hoặc tab Thêm).

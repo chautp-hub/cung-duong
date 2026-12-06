@@ -178,6 +178,39 @@ describe('lịch trình', () => {
   })
 })
 
+describe('chuyến đã huỷ', () => {
+  async function cancel() {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'trips/hg'), { phase: 'cancelled', membersCanEditPlan: true })
+    })
+  }
+  it('trưởng đoàn huỷ, khôi phục được; thành viên thì không', async () => {
+    await seed()
+    await assertFails(updateDoc(doc(db('tuan'), 'trips/hg'), { phase: 'cancelled' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg'), { phase: 'cancelled', cancelledAt: 1, cancelReason: 'Bão' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg'), { phase: null, cancelledAt: null, cancelReason: '' }))
+  })
+  it('không sửa lịch trình, checklist, không vào bằng mã mời, không chia sẻ vị trí, SOS, ảnh', async () => {
+    await seed()
+    await cancel()
+    await assertFails(setDoc(doc(db('minh'), 'trips/hg/stops/s1'), { day: 1, name: 'A' }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/checklist/c1'), { text: 'Áo', done: false }))
+    await assertFails(setDoc(doc(db('khach'), 'trips/hg/members/khach'), { role: 'member', name: 'Khách', inviteCode: 'HG27QX' }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/live/tuan'), { lat: 1, lng: 1 }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/alerts/a1'), { by: 'tuan', resolved: false }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/photos/p1'), { by: 'tuan', thumb: 'x' }))
+  })
+  it('vẫn ghi chi tiêu (tiền cọc mất), tắt được vị trí cũ', async () => {
+    await seed()
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'trips/hg/live/tuan'), { lat: 1, lng: 1 })
+    })
+    await cancel()
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/expenses/e2'), { amount: 500_000, createdBy: 'tuan', shares: { tuan: 500_000 } }))
+    await assertSucceeds(deleteDoc(doc(db('tuan'), 'trips/hg/live/tuan')))
+  })
+})
+
 describe('xe của bạn', () => {
   it('chỉ chủ xe đọc, sửa được', async () => {
     await assertSucceeds(setDoc(doc(db('minh'), 'users/minh/cars/c1'), { name: 'Fortuner', inspection: '2027-02-10' }))

@@ -2,6 +2,8 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { useCollectionData, useDocData } from '../data/hooks'
 import type { BudgetDoc, ExpenseDoc, FundDoc, Member, SettlementDoc, Trip, Vehicle } from '../data/types'
+import { today } from '../lib/dates'
+import { tripAbilities, tripPhase, type TripAbilities, type TripPhase } from '../lib/phase'
 import { computeBalances, FUND, settle, type Dong, type Transfer } from '../lib/money'
 
 export interface TripState {
@@ -15,8 +17,13 @@ export interface TripState {
   me: Member | undefined
   isLeader: boolean
   isTreasurer: boolean
+  /** Được thêm, sửa điểm dừng: theo quyền trong đoàn và trạng thái chuyến. */
   canEditPlan: boolean
   locked: boolean
+  /** Kế hoạch, đang đi, đã đi xong, đã huỷ. */
+  phase: TripPhase
+  /** Chức năng nào mở ở trạng thái hiện tại (`tripAbilities`). */
+  can: TripAbilities
   /** Đã tải xong mọi collection của chuyến. */
   ready: boolean
   /** Người giữ quỹ: thủ quỹ, chưa có thì trưởng đoàn. */
@@ -101,6 +108,8 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
     }
 
     const names = new Map(ms.map((m) => [m.id, m.name]))
+    const phase = tripPhase(t, today())
+    const can = tripAbilities(phase, { locked: t.status === 'settled', hasMoney: exps.length > 0 || fds.length > 0 })
     return {
       trip: t,
       members: ms,
@@ -112,7 +121,9 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
       me,
       isLeader,
       isTreasurer: me?.role === 'treasurer' || isLeader,
-      canEditPlan: isLeader || (Boolean(me) && t.membersCanEditPlan),
+      canEditPlan: can.editPlan && (isLeader || (Boolean(me) && t.membersCanEditPlan)),
+      phase,
+      can,
       locked: t.status === 'settled',
       ready: !members.loading && !vehicles.loading && !expenses.loading && !fund.loading,
       treasurerId,

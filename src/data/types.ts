@@ -17,6 +17,9 @@ export interface Trip {
   destination?: string
   /** Trưởng đoàn đặt: dự kiến, đang đi, đã đi xong. Chưa đặt thì suy theo ngày (`tripPhase`). */
   phase?: import('../lib/phase').TripPhase | null
+  /** Lúc huỷ chuyến (ms) và lý do, khi `phase` là 'cancelled'. */
+  cancelledAt?: number | null
+  cancelReason?: string
   useFund: boolean
   membersCanEditPlan: boolean
 }
