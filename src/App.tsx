@@ -19,6 +19,8 @@ import { Home } from './screens/Home'
 import { Join } from './screens/Join'
 import { Account } from './screens/Account'
 import { Tools } from './screens/Tools'
+import { ProfileEdit } from './screens/ProfileEdit'
+import { RoadBook } from './screens/RoadBook'
 import { RoadAlerts } from './screens/RoadAlerts'
 import { Explore, TemplateDetail } from './screens/Explore'
 import { Garage } from './screens/Garage'
@@ -35,6 +37,8 @@ export default function App() {
           <Route path="/j/:code" element={<Join />} />
           <Route path="/tien-ich" element={<Tools />} />
           <Route path="/ca-nhan" element={<Account />} />
+          <Route path="/ca-nhan/ho-so" element={<ProfileEdit />} />
+          <Route path="/ca-nhan/so-cung-duong" element={<RoadBook />} />
           <Route path="/tai-khoan" element={<Navigate to="/ca-nhan" replace />} />
           <Route path="/canh-bao" element={<RoadAlerts />} />
           <Route path="/kham-pha" element={<Explore />} />

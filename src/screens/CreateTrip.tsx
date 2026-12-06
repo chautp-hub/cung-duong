@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { copyTemplateStops, createTrip } from '../data/ops'
 import { useTemplate } from '../data/templates'
+import { useShareChoice } from '../data/profile'
+import { ShareChoices } from './ProfileShare'
 import { addDays, daysBetween, today } from '../lib/dates'
 import { templateDays, type TemplateDoc } from '../lib/templates'
 import { Card, Field, inputCls, TopBar } from '../ui'
@@ -25,7 +27,9 @@ function CreateTripForm({ template }: { template: TemplateDoc | null }) {
   const [endDate, setEnd] = useState(addDays(today(), 7 + span - 1))
   const [origin, setOrigin] = useState('')
   const [useFund, setUseFund] = useState(true)
-  const [myName, setMyName] = useState(user?.displayName ?? '')
+  const choice = useShareChoice(user?.uid)
+  const [typedName, setMyName] = useState<string | null>(null)
+  const myName = typedName ?? (choice.profile.name || user?.displayName || '')
 
   const days = daysBetween(startDate, endDate) + 1
   const valid = name.trim() && myName.trim() && days >= 1 && days <= 60
@@ -56,7 +60,7 @@ function CreateTripForm({ template }: { template: TemplateDoc | null }) {
             origin: origin.trim(),
             useFund,
             membersCanEditPlan: true,
-          })
+          }, choice.fields())
           if (template) {
             copyTemplateStops(id, template.stops.filter((st) => st.day <= days), { id: template.id, countCopy: !template.curated && template.by !== user.uid })
             navigate(`/t/${id}/lich-trinh`, { replace: true })
@@ -81,6 +85,7 @@ function CreateTripForm({ template }: { template: TemplateDoc | null }) {
         <Field label="Tên bạn trong đoàn">
           <input className={inputCls} value={myName} onChange={(e) => setMyName(e.target.value)} placeholder="Minh" />
         </Field>
+        <ShareChoices choice={choice} />
         <label className="flex items-center justify-between gap-3 rounded-2xl border border-edge bg-card px-4 py-3">
           <span className="flex flex-col">
             <span className="text-[15px] font-semibold">Dùng quỹ chung</span>

@@ -33,6 +33,12 @@ export interface Member {
   placeholder?: boolean
   /** Số điện thoại, để cả đoàn gọi nhau khi cần. */
   phone?: string | null
+  /** Chép từ hồ sơ cá nhân khi vào chuyến (src/lib/profile.ts), nếu người đó đồng ý. */
+  prefs?: string[]
+  prefNote?: string
+  /** Hạng bằng lái (B, C1…). */
+  license?: string | null
+  avatar?: import('../lib/profile').AvatarLook | null
 }
 
 /** Vị trí đang chia sẻ, id = uid. */
@@ -71,6 +77,8 @@ export interface AlertDoc {
   resolved: boolean
   /** Ai đang tới hỗ trợ. */
   coming?: string[]
+  /** Nhóm máu, dị ứng…: chỉ có khi người báo bật "gửi kèm SOS" trong hồ sơ. */
+  medical?: string
 }
 
 export interface Vehicle {

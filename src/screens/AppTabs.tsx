@@ -3,6 +3,8 @@ import { useAuth } from '../auth/AuthProvider'
 import { reminders } from '../lib/cars'
 import { today } from '../lib/dates'
 import { useMyCars } from './Garage'
+import { useProfile } from '../data/profile'
+import { licenseDue } from '../lib/profile'
 
 /**
  * Ba nhóm chức năng ngoài chuyến: Chuyến đi (danh sách chuyến), Tiện ích (Khám phá, cảnh báo đường),
@@ -17,7 +19,8 @@ const TABS = [
 export function AppTabs() {
   const { user } = useAuth()
   const cars = useMyCars(user?.uid)
-  const due = reminders(cars.data, today()).length
+  const { profile } = useProfile(user?.uid)
+  const due = reminders(cars.data, today()).length + (licenseDue(profile.license, today()) != null ? 1 : 0)
   return (
     <nav aria-label="Điều hướng chính" className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-card pb-[max(env(safe-area-inset-bottom),0.4rem)]">
       <div className="mx-auto grid max-w-md grid-cols-3 px-1">
@@ -34,7 +37,7 @@ export function AppTabs() {
                 {t.icon}
               </svg>
               {t.to === '/ca-nhan' && due > 0 && (
-                <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10.5px] font-bold text-white" aria-label={`${due} việc cần làm cho xe`}>
+                <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10.5px] font-bold text-white" aria-label={`${due} việc sắp đến hạn`}>
                   {due}
                 </span>
               )}

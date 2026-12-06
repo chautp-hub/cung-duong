@@ -1,8 +1,10 @@
-import { addDoc, arrayUnion, collection, doc, setDoc, updateDoc } from 'firebase/firestore'
+import { addDoc, arrayUnion, collection, doc, updateDoc } from 'firebase/firestore'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
-import { useCollectionData, useDocData } from '../data/hooks'
-import { fire } from '../data/ops'
+import { useCollectionData } from '../data/hooks'
+import { useProfile } from '../data/profile'
+import { medicalText } from '../lib/profile'
+import { fire, saveProfile } from '../data/ops'
 import type { AlertDoc } from '../data/types'
 import { ago, distance, mapsLink, smsHref, sosText } from '../lib/convoy'
 import { db } from '../lib/firebase'
@@ -26,6 +28,9 @@ export function useActiveAlerts() {
 /** Nút SOS: giữ 1,5 giây để gửi, tránh bấm nhầm khi để điện thoại trong túi. */
 export function SosButton() {
   const { me, path } = useTrip()
+  const { user } = useAuth()
+  const { profile } = useProfile(user?.uid)
+  const medical = medicalText(profile.medical)
   const [progress, setProgress] = useState(0)
   const [hint, setHint] = useState(false)
   const timer = useRef<number | null>(null)
@@ -47,7 +52,7 @@ export function SosButton() {
       timer.current = null
       setProgress(0)
       navigator.vibrate?.([200, 100, 200])
-      if (me) void sendSos(path('alerts'), me.id, me.name)
+      if (me) void sendSos(path('alerts'), me.id, me.name, medical)
     }
   }
 
@@ -67,7 +72,7 @@ export function SosButton() {
         onPointerCancel={cancel}
         onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && me && confirm('Gửi SOS cho cả đoàn?')) void sendSos(path('alerts'), me.id, me.name)
+          if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && me && confirm('Gửi SOS cho cả đoàn?')) void sendSos(path('alerts'), me.id, me.name, medical)
         }}
         className="relative flex h-16 w-full touch-none items-center justify-center overflow-hidden rounded-lg bg-km text-white select-none"
       >
@@ -82,10 +87,10 @@ export function SosButton() {
   )
 }
 
-async function sendSos(alertsPath: string, uid: string, name: string) {
+async function sendSos(alertsPath: string, uid: string, name: string, medical: string) {
   if (!db) return
   const p = await locateOnce()
-  fire(addDoc(collection(db, alertsPath), { by: uid, name, lat: p?.lat ?? null, lng: p?.lng ?? null, t: Date.now(), resolved: false, coming: [] }))
+  fire(addDoc(collection(db, alertsPath), { by: uid, name, lat: p?.lat ?? null, lng: p?.lng ?? null, t: Date.now(), resolved: false, coming: [], ...(medical ? { medical } : {}) }))
 }
 
 /**
@@ -139,6 +144,7 @@ function OtherAlert({ a }: { a: AlertDoc }) {
         {ago(now - a.t)}
         {coming.length ? `. ${coming.join(', ')} đang tới` : ''}
       </p>
+      {a.medical && <p className="m-0 mt-1.5 rounded-md bg-white/15 px-2.5 py-1.5 text-[14px] font-semibold">Y tế: {a.medical}</p>}
       <div className="mt-2.5 flex flex-wrap gap-2">
         {loc && (
           <a className={`${btn} bg-white text-km`} href={`https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}`} target="_blank" rel="noreferrer">
@@ -169,7 +175,7 @@ function OtherAlert({ a }: { a: AlertDoc }) {
 function MySos({ a }: { a: AlertDoc }) {
   const { trip, path, members } = useTrip()
   const { user } = useAuth()
-  const profile = useDocData<{ emergencyPhone?: string }>(user ? `users/${user.uid}` : null)
+  const { profile } = useProfile(user?.uid)
   const [phone, setPhone] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
@@ -184,7 +190,7 @@ function MySos({ a }: { a: AlertDoc }) {
 
   const loc = a.lat != null && a.lng != null ? { lat: a.lat, lng: a.lng } : null
   const body = sosText(a.name, loc, trip.name)
-  const saved = profile.data?.emergencyPhone
+  const contacts = profile.contacts
   const coming = (a.coming ?? []).map((id) => members.find((m) => m.id === id)?.name).filter(Boolean)
   const big = 'flex h-14 w-full items-center justify-center rounded-lg text-[17px] font-semibold'
   const [open, setOpen] = useState(true)
@@ -228,17 +234,19 @@ function MySos({ a }: { a: AlertDoc }) {
             113 · công an
           </a>
         </div>
-        {saved ? (
-          <a className={`${big} bg-road text-white`} href={smsHref(saved, body, ios())}>
-            Nhắn SMS cho người thân
-          </a>
+        {contacts.length ? (
+          contacts.map((c) => (
+            <a key={c.phone} className={`${big} bg-road text-white`} href={smsHref(c.phone, body, ios())}>
+              Nhắn SMS cho {[c.relation, c.name].filter(Boolean).join(' ') || 'người thân'}
+            </a>
+          ))
         ) : (
           <form
             className="flex gap-2"
             onSubmit={(e) => {
               e.preventDefault()
               if (!user || !db || phone.replace(/\D/g, '').length < 9) return
-              fire(setDoc(doc(db, `users/${user.uid}`), { emergencyPhone: phone.trim() }, { merge: true }))
+              saveProfile(user.uid, { ...profile, contacts: [{ name: '', relation: 'Người thân', phone: phone.trim() }] })
             }}
           >
             <input className={inputCls} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="SĐT người thân nhận SMS" aria-label="Số điện thoại người thân" />

@@ -71,7 +71,7 @@ export function Settle() {
                 const b = money.balances?.[m.id] ?? 0
                 return (
                   <div key={m.id} className="flex min-h-[48px] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
-                    <Avatar name={m.name} id={m.id} size={28} />
+                    <Avatar name={m.name} id={m.id} look={m.avatar} size={28} />
                     <span className="flex flex-1 flex-col">
                       <span className="text-[14px] font-medium">{m.name}</span>
                       <span className="text-[11.5px] text-muted">

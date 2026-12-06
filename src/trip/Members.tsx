@@ -7,6 +7,9 @@ import { BANKS, bankName } from '../lib/banks'
 import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { RemoveMemberButton } from './TripDanger'
+import { prefLabel, prefSummary } from '../lib/profile'
+import { useShareChoice } from '../data/profile'
+import { ShareChoices } from '../screens/ProfileShare'
 
 const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer: 'Thủ quỹ', member: '' }
 
@@ -49,6 +52,13 @@ export function Members() {
       </Card>
       <p className="-mt-1 m-0 text-[12.5px] text-muted">Người được mời mở link, nhập tên là vào được, không cần đăng ký.</p>
 
+      {prefSummary(members) && (
+        <Card className="flex flex-col gap-0.5 px-4 py-3">
+          <span className="text-[13px] font-semibold text-muted">Cả đoàn lưu ý</span>
+          <span className="text-[15px] font-semibold">{prefSummary(members)}</span>
+        </Card>
+      )}
+
       {groups.map((g) => (
         <div key={g.key} className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between px-0.5">
@@ -60,7 +70,7 @@ export function Members() {
             {g.people.map((m) => (
               <div key={m.id} className="border-b border-hairline last:border-b-0">
                 <button onClick={() => setEditing(editing === m.id ? null : m.id)} className="flex min-h-[52px] w-full items-center gap-3 px-4 py-1.5 text-left">
-                  <Avatar name={m.name} id={m.id} />
+                  <Avatar name={m.name} id={m.id} look={m.avatar} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-[14.5px] font-semibold">
                       {m.name}
@@ -70,7 +80,11 @@ export function Members() {
                       {m.placeholder ? 'Không dùng app · ' : ''}
                       {m.bank ? `${bankName(m.bank.bin)} · ${m.bank.account}` : 'Chưa có TK nhận tiền'}
                     </span>
+                    {(m.prefs?.length || m.prefNote) ? (
+                      <span className="text-[12px] text-muted">{[...(m.prefs ?? []).map(prefLabel), m.prefNote].filter(Boolean).join(' · ')}</span>
+                    ) : null}
                   </span>
+                  {m.license && <span className="rounded-full border border-edge-strong px-2 py-0.5 text-[11.5px] font-semibold" title="Hạng bằng lái">Lái {m.license.replace(' (cũ)', '')}</span>}
                   {ROLE_LABEL[m.role] && (
                     <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${m.role === 'leader' ? 'bg-road-soft text-sign' : 'bg-amber-soft text-amber-ink'}`}>
                       {ROLE_LABEL[m.role]}
@@ -128,6 +142,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
 
   return (
     <div className="flex flex-col gap-3 bg-paper/60 px-4 pt-1 pb-4">
+      {self && <FromProfile onDone={onDone} />}
       <Field label="Tên">
         <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
@@ -264,5 +279,38 @@ function VehicleEditor() {
         </button>
       </form>
     </Card>
+  )
+}
+
+/** Chép (lại) thông tin trong hồ sơ cá nhân vào chuyến này. */
+function FromProfile({ onDone }: { onDone: () => void }) {
+  const { user } = useAuth()
+  const { path, me } = useTrip()
+  const choice = useShareChoice(user?.uid)
+  const [open, setOpen] = useState(false)
+  if (!me || choice.loading) return null
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="self-start text-[14px] font-semibold text-sign">
+        Lấy thông tin từ hồ sơ cá nhân
+      </button>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <ShareChoices choice={choice} />
+      {choice.options.length > 0 && (
+        <button
+          type="button"
+          className="btn-secondary h-11!"
+          onClick={() => {
+            update(path(`members/${me.id}`), choice.fields())
+            onDone()
+          }}
+        >
+          Cập nhật vào chuyến này
+        </button>
+      )}
+    </div>
   )
 }

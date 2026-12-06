@@ -1,39 +1,54 @@
-import { doc, setDoc } from 'firebase/firestore'
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import type { ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
-import { useDocData } from '../data/hooks'
-import { fire } from '../data/ops'
+import { useProfile } from '../data/profile'
 import { InstallRow } from '../InstallGuide'
-import { db } from '../lib/firebase'
+import { dueText } from '../lib/cars'
+import { today } from '../lib/dates'
+import { completeness, licenseDue } from '../lib/profile'
 import { ThemeRow } from '../ThemePicker'
-import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
+import { Avatar, Card, TopBar } from '../ui'
 import { TabScreen } from './AppTabs'
 import { CarReminders, useMyCars } from './Garage'
-import { Link } from 'react-router'
 
 /**
- * Tài khoản và cài đặt dùng chung cho cả app (không thuộc chuyến nào): tài khoản, SĐT người thân cho SOS,
- * giao diện, cài app, đăng xuất. Mở từ trang chủ hoặc mục Thêm của chuyến; quay lại đúng chỗ đã mở.
+ * Nhóm Cá nhân (không thuộc chuyến nào): hồ sơ (/ca-nhan/ho-so), Sổ cung đường, Xe của tôi,
+ * liên kết Google, giao diện, cài app, đăng xuất.
  */
 export function Account() {
   const { user, signInWithGoogle, signOut } = useAuth()
   const navigate = useNavigate()
+  const { profile } = useProfile(user?.uid)
   if (!user) return null
   const guest = user.isAnonymous
-  const name = user.displayName || (guest ? 'Khách' : 'Bạn')
+  const name = profile.name || user.displayName || (guest ? 'Khách' : 'Bạn')
+  const c = completeness(profile)
+  const licenseLeft = licenseDue(profile.license, today())
 
   return (
     <TabScreen>
       <TopBar title="Cá nhân" />
 
-      <Card className="flex items-center gap-3.5 px-4 py-4">
-        <Avatar name={name} id={user.uid} size={52} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="display truncate text-[22px] leading-tight font-semibold">{name}</span>
-          <span className="truncate text-[14px] text-muted">{guest ? 'Đang dùng tài khoản khách trên máy này' : (user.email ?? 'Tài khoản Google')}</span>
+      <Link to="/ca-nhan/ho-so" className="flex flex-col gap-3 rounded-lg border border-edge bg-card px-4 py-4">
+        <span className="flex items-center gap-3.5">
+          <Avatar name={name} id={user.uid} size={56} look={profile.avatar} />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="display truncate text-[24px] leading-tight font-semibold">{name}</span>
+            <span className="truncate text-[14px] text-muted">{guest ? 'Tài khoản khách trên máy này' : (user.email ?? 'Tài khoản Google')}</span>
+          </span>
+          <span className="text-[14px] font-semibold text-sign">Sửa</span>
         </span>
-      </Card>
+        {c.done < c.total && (
+          <span className="flex flex-col gap-1.5">
+            <span className="h-1.5 overflow-hidden rounded-full bg-hairline" aria-hidden="true">
+              <span className="block h-full rounded-full bg-go" style={{ width: `${(c.done / c.total) * 100}%` }} />
+            </span>
+            <span className="text-[13.5px] text-muted">
+              Hồ sơ {c.done}/{c.total} · còn thiếu {c.missing.join(', ')}
+            </span>
+          </span>
+        )}
+      </Link>
 
       {guest && (
         <div className="flex flex-col gap-2 rounded-lg border-2 border-amber bg-amber-soft px-4 py-3.5">
@@ -45,10 +60,26 @@ export function Account() {
         </div>
       )}
 
+      {licenseLeft != null && (
+        <Link to="/ca-nhan/ho-so" className="flex items-center gap-3 rounded-lg border-2 border-amber bg-amber-soft px-4 py-2.5">
+          <span className={`display flex size-9 shrink-0 items-center justify-center rounded-full text-[17px] font-bold text-white ${licenseLeft < 0 ? 'bg-danger' : 'bg-amber-ink'}`} aria-hidden="true">
+            !
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[15px] font-semibold text-ink">Bằng lái {dueText(licenseLeft)}</span>
+            <span className="text-[13.5px] text-amber-ink">Hạng {profile.license?.cls}</span>
+          </span>
+          <span className="text-amber-ink">›</span>
+        </Link>
+      )}
       <CarReminders uid={user.uid} />
+      <BigRow
+        to="/ca-nhan/so-cung-duong"
+        title="Sổ cung đường"
+        sub="Số chuyến, km đã đi, các tỉnh đã đặt chân tới"
+        icon={<><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5M9 8h6M9 12h4" /></>}
+      />
       <MyCarsRow uid={user.uid} />
-
-      <EmergencyPhone uid={user.uid} />
 
       <Card className="overflow-hidden">
         <ThemeRow />
@@ -69,31 +100,20 @@ export function Account() {
   )
 }
 
-/** SĐT người thân: khi bấm SOS, app soạn sẵn tin nhắn kèm vị trí gửi số này. */
-function EmergencyPhone({ uid }: { uid: string }) {
-  const profile = useDocData<{ emergencyPhone?: string }>(`users/${uid}`)
-  const saved = profile.data?.emergencyPhone ?? ''
-  const [phone, setPhone] = useState<string | null>(null)
-  const value = phone ?? saved
-  const changed = phone != null && phone.trim() !== saved
-  const valid = value.trim() === '' || value.replace(/\D/g, '').length >= 9
+function BigRow({ to, title, sub, icon }: { to: string; title: string; sub: string; icon: ReactNode }) {
   return (
-    <form
-      className="flex flex-col gap-2"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (!db || !changed || !valid) return
-        fire(setDoc(doc(db, `users/${uid}`), { emergencyPhone: value.trim() }, { merge: true }))
-        setPhone(null)
-      }}
-    >
-      <Field label="SĐT người thân" hint={valid ? 'Khi bấm SOS, app soạn sẵn tin nhắn kèm vị trí của bạn gửi số này (đi được cả khi mất 3G/4G).' : 'Số điện thoại chưa đúng.'}>
-        <div className="flex gap-2">
-          <input className={inputCls} type="tel" inputMode="tel" value={value} onChange={(e) => setPhone(e.target.value)} placeholder="0912 345 678" />
-          {changed && <button className="btn-secondary w-24! shrink-0" disabled={!valid}>Lưu</button>}
-        </div>
-      </Field>
-    </form>
+    <Link to={to} className="flex items-center gap-3.5 rounded-lg border border-edge bg-card px-4 py-3.5">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-road text-line" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {icon}
+        </svg>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[17px] font-semibold">{title}</span>
+        <span className="text-[13.5px] text-muted">{sub}</span>
+      </span>
+      <span className="text-[20px] text-muted" aria-hidden="true">›</span>
+    </Link>
   )
 }
 
@@ -102,20 +122,11 @@ function MyCarsRow({ uid }: { uid: string }) {
   const cars = useMyCars(uid)
   const n = cars.data.length
   return (
-    <Link to="/xe" className="flex items-center gap-3.5 rounded-lg border border-edge bg-card px-4 py-3.5">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-road text-line" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 17h14v-5l-2-5H7l-2 5z" />
-          <path d="M5 12h14" />
-          <circle cx="8" cy="17" r="2" />
-          <circle cx="16" cy="17" r="2" />
-        </svg>
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[17px] font-semibold">Xe của tôi</span>
-        <span className="text-[13.5px] text-muted">{n ? `${n} xe · đăng kiểm, bảo hiểm, bảo dưỡng, đổ xăng` : 'Nhắc hạn đăng kiểm, bảo hiểm, sổ bảo dưỡng, đổ xăng'}</span>
-      </span>
-      <span className="text-[20px] text-muted" aria-hidden="true">›</span>
-    </Link>
+    <BigRow
+      to="/xe"
+      title="Xe của tôi"
+      sub={n ? `${n} xe · đăng kiểm, bảo hiểm, bảo dưỡng, đổ xăng` : 'Nhắc hạn đăng kiểm, bảo hiểm, sổ bảo dưỡng, đổ xăng'}
+      icon={<><path d="M5 17h14v-5l-2-5H7l-2 5z" /><path d="M5 12h14" /><circle cx="8" cy="17" r="2" /><circle cx="16" cy="17" r="2" /></>}
+    />
   )
 }
