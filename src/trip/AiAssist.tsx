@@ -83,7 +83,7 @@ export function AiPlan({ stops }: { stops: Stop[] }) {
 function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<typeof useTrip>['trip']; people: number; prefs: string; stops: Stop[]; onClose: () => void }) {
   const days = tripDays(trip.startDate, trip.endDate)
   const busy = new Set(stops.map((s) => s.day))
-  const [wish, setWish] = useState('')
+  const [wish, setWish] = useState(trip.destination ? `Đi ${trip.destination}` : '')
   const [origin, setOrigin] = useState(trip.origin ?? '')
   const [state, setState] = useState<'ask' | 'loading' | 'result' | 'adding'>('ask')
   const [error, setError] = useState('')
@@ -127,7 +127,7 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
         place = cache.get(key) ?? null
       }
       if (place) near = place
-      out.push({ day: s.day, time: s.time, name: s.name, kind: s.kind, note: s.note, place })
+      out.push({ day: s.day, time: s.time, name: s.name, kind: s.kind, note: s.note, place, placeText: s.place })
     }
     addPlanStops(trip.id, out)
     onClose()

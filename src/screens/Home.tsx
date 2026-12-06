@@ -4,9 +4,11 @@ import { useAuth } from '../auth/AuthProvider'
 import { useDocData } from '../data/hooks'
 import { forgetTrip } from '../data/ops'
 import type { Trip } from '../data/types'
-import { dayMonth } from '../lib/dates'
+import { doc, onSnapshot } from 'firebase/firestore'
+import { dateRange, today } from '../lib/dates'
+import { groupTrips, tripPhase, type TripPhase } from '../lib/phase'
 import { Empty, inputCls } from '../ui'
-import { firebaseReady } from '../lib/firebase'
+import { db, firebaseReady } from '../lib/firebase'
 import { AppTabs } from './AppTabs'
 import { InstallPill } from '../InstallGuide'
 
@@ -67,42 +69,89 @@ export function Home() {
   )
 }
 
+/** Đọc (theo dõi) mọi chuyến của mình cùng lúc, để xếp nhóm theo trạng thái. */
+function useTripDocs(ids: string[]): { trips: Trip[]; denied: string[]; loading: boolean } {
+  const key = ids.join(',')
+  const [state, setState] = useState<{ key: string; docs: Record<string, Trip | null>; denied: string[] }>({ key: '', docs: {}, denied: [] })
+  useEffect(() => {
+    if (!db || !key) return
+    const d = db
+    const list = key.split(',')
+    const unsubs = list.map((id) =>
+      onSnapshot(
+        doc(d, 'trips', id),
+        (snap) => setState((s) => ({ key, denied: s.key === key ? s.denied : [], docs: { ...(s.key === key ? s.docs : {}), [id]: snap.exists() ? ({ id, ...snap.data() } as Trip) : null } })),
+        (err) =>
+          setState((s) => ({
+            key,
+            docs: { ...(s.key === key ? s.docs : {}), [id]: null },
+            denied: err.code === 'permission-denied' ? [...(s.key === key ? s.denied : []), id] : s.key === key ? s.denied : [],
+          })),
+      ),
+    )
+    return () => unsubs.forEach((u) => u())
+  }, [key])
+  const docs = state.key === key ? state.docs : {}
+  return {
+    trips: ids.map((id) => docs[id]).filter((t): t is Trip => Boolean(t) && t!.status !== 'deleting'),
+    denied: state.key === key ? state.denied : [],
+    loading: Boolean(key) && Object.keys(docs).length < ids.length,
+  }
+}
+
 function TripList({ uid }: { uid: string }) {
   const userDoc = useDocData<{ tripIds?: string[] }>(`users/${uid}`)
-  const ids = [...(userDoc.data?.tripIds ?? [])].reverse()
+  const ids = userDoc.data?.tripIds ?? []
+  const { trips, denied, loading } = useTripDocs(ids)
+  // Bị bỏ khỏi chuyến hoặc chuyến đã bị xoá: máy chủ từ chối đọc, nên bỏ chuyến khỏi danh sách của mình.
+  // Mất mạng thì không có lỗi quyền, nên không xoá nhầm.
+  const deniedKey = denied.join(',')
+  useEffect(() => {
+    if (deniedKey) deniedKey.split(',').forEach((id) => forgetTrip(uid, id))
+  }, [deniedKey, uid])
   if (userDoc.loading) return null
   if (ids.length === 0) {
     return <Empty title="Chưa có chuyến nào">Tạo chuyến đầu tiên rồi gửi mã mời cho cả nhóm.</Empty>
   }
+  if (loading && !trips.length) return null
+  const now = today()
+  const groups = groupTrips(trips.map((t) => ({ trip: t, phase: tripPhase(t, now) })))
   return (
-    <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label="Chuyến đi của bạn">
-      {ids.map((id) => (
-        <TripSign key={id} id={id} uid={uid} />
+    <div className="flex flex-col gap-5">
+      {groups.map((g) => (
+        <section key={g.phase} className="flex flex-col gap-2.5" aria-label={g.label}>
+          <h2 className="display m-0 flex items-baseline gap-2 text-[22px] font-semibold">
+            {g.label}
+            <span className="text-[15px] font-medium text-muted">{g.trips.length}</span>
+          </h2>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {g.trips.map((t) => (
+              <TripSign key={t.id} trip={t} phase={g.phase} />
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   )
 }
 
-/** Mỗi chuyến là một biển chỉ dẫn xanh, viền trắng như biển thật. Chuyến đã tất toán thì xám. */
-function TripSign({ id, uid }: { id: string; uid: string }) {
-  const { data, error } = useDocData<Trip>(`trips/${id}`)
-  // Bị bỏ khỏi chuyến hoặc chuyến đã bị xoá: máy chủ từ chối đọc, nên bỏ chuyến khỏi danh sách của mình.
-  // Mất mạng thì không có lỗi quyền, nên không xoá nhầm.
-  const gone = error?.code === 'permission-denied'
-  useEffect(() => {
-    if (gone) forgetTrip(uid, id)
-  }, [gone, uid, id])
-  if (!data || data.status === 'deleting') return null
-  const done = data.status === 'settled'
+/** Mỗi chuyến là một biển chỉ dẫn: đang đi xanh lá, sắp đi xanh biển, đã đi xám. */
+function TripSign({ trip: t, phase }: { trip: Trip; phase: TripPhase }) {
+  const from = t.origin?.trim()
+  const to = t.destination?.trim()
+  const route = from && to ? `${from} → ${to}` : to ? `Đi ${to}` : from ? `Từ ${from}` : ''
+  const settled = t.status === 'settled'
+  const bg = phase === 'ongoing' ? 'bg-go' : phase === 'done' ? 'bg-muted' : 'bg-sign'
   return (
     <li>
-      <Link to={`/t/${id}`} className={`block rounded-lg p-1 ${done ? 'bg-muted' : 'bg-sign'}`}>
+      <Link to={`/t/${t.id}`} className={`block rounded-lg p-1 ${bg}`}>
         <span className="flex items-center gap-3 rounded-md border-2 border-white px-4 py-3 text-white">
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="display truncate text-[24px] leading-tight font-semibold">{data.name}</span>
-            <span className="text-[15px] text-white/80">
-              {dayMonth(data.startDate)} đến {dayMonth(data.endDate)}
-              {done ? ', đã tất toán' : ''}
+            <span className="display truncate text-[24px] leading-tight font-semibold">{t.name}</span>
+            {route && <span className="truncate text-[15px] text-white/90">{route}</span>}
+            <span className="text-[14.5px] text-white/80">
+              {dateRange(t.startDate, t.endDate)}
+              {settled ? ' · đã tất toán' : ''}
             </span>
           </span>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

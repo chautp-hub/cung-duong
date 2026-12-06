@@ -11,9 +11,12 @@ import { useTrip } from './TripContext'
 import { useRoadReports } from './RoadReports'
 import { nearRoute } from '../lib/reports'
 import { decodePolyline } from '../lib/geo'
+import { update } from '../data/ops'
+import { PHASES, phaseByDate, phaseLabel, tripPhase, type TripPhase } from '../lib/phase'
 
 export function Overview() {
-  const { trip, me, money, budget, expenses, path, members, vehicles } = useTrip()
+  const { trip, me, money, budget, expenses, path, members, vehicles, isLeader } = useTrip()
+  const phase = tripPhase(trip, today())
   const stops = useCollectionData<Stop>(path('stops'))
   const saved = useCollectionData<DayDoc>(path('days'))
   const days = tripDays(trip.startDate, trip.endDate)
@@ -33,11 +36,16 @@ export function Overview() {
   const fueled = vehicles.filter((v) => v.fuel)
   const liters = fueled.reduce((s, v) => s + fuelLiters(totalKm / 1000, v.fuel!), 0)
 
-  const status = current
-    ? `Ngày ${current.n} trên ${days.length}, ${shortDate(current.date)}`
-    : dayIndex < 1
-      ? `Còn ${1 - dayIndex} ngày nữa, đi ${days.length} ngày`
-      : 'Chuyến đã kết thúc'
+  const status =
+    phase === 'done'
+      ? 'Chuyến đã đi xong'
+      : current
+        ? `Ngày ${current.n} trên ${days.length}, ${shortDate(current.date)}`
+        : dayIndex < 1
+          ? phase === 'ongoing'
+            ? `Đang đi, sớm hơn dự kiến ${1 - dayIndex} ngày`
+            : `Còn ${1 - dayIndex} ngày nữa, đi ${days.length} ngày`
+          : 'Đang đi, quá ngày về dự kiến'
   // Điểm đầu và cuối có vị trí trong ngày (bỏ qua mục như "Ăn tối" chưa ghim).
   const pinned = dayStops.filter((s) => s.place)
   const ends = pinned.length >= 2 ? [pinned[0], pinned.at(-1)!] : dayStops.length >= 2 ? [dayStops[0], dayStops.at(-1)!] : null
@@ -52,9 +60,16 @@ export function Overview() {
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </Link>
-          <Link to="thanh-vien" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
-            Mời bạn
-          </Link>
+          <span className="flex gap-2">
+            {isLeader && (
+              <Link to="thong-tin" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
+                Sửa
+              </Link>
+            )}
+            <Link to="thanh-vien" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
+              Mời bạn
+            </Link>
+          </span>
         </div>
         <div className="flex flex-col gap-1 px-5 pt-1">
           <h1 className="display m-0 text-[36px] leading-[1.05] font-bold">{trip.name}</h1>
@@ -75,6 +90,8 @@ export function Overview() {
         <div className="road-line" />
       </header>
 
+      <PhaseBar phase={phase} manual={Boolean(trip.phase)} byDate={phaseByDate(trip.startDate, trip.endDate, today())} canEdit={isLeader} onSet={(p) => update(path(), { phase: p })} />
+
       {onRoute.length > 0 && (
         <Link to="lich-trinh" className="flex items-center gap-3 rounded-lg border border-amber bg-amber-soft px-4 py-3">
           <span className="display flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-ink text-[17px] font-bold text-white" aria-hidden="true">
@@ -90,7 +107,7 @@ export function Overview() {
         </Link>
       )}
 
-      {dayIndex > days.length && (
+      {phase === 'done' && (
         <Link to="tom-tat" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="display text-[20px] leading-tight font-semibold">Xem tóm tắt chuyến đi</span>
@@ -158,5 +175,41 @@ function Stat({ label, value, to }: { label: string; value: string; to: string }
       <dt className="text-[13.5px] text-muted">{label}</dt>
       <dd className="display m-0 text-[clamp(15px,4.6vw,18px)] leading-tight font-semibold whitespace-nowrap">{value}</dd>
     </Link>
+  )
+}
+
+/**
+ * Trạng thái đi của chuyến. Trưởng đoàn chọn; chưa chọn thì app suy theo ngày (ghi rõ "theo ngày").
+ * Chọn lại đúng trạng thái theo ngày thì xoá chọn tay, để app tự chuyển khi tới ngày.
+ */
+function PhaseBar({ phase, manual, byDate, canEdit, onSet }: { phase: TripPhase; manual: boolean; byDate: TripPhase; canEdit: boolean; onSet: (p: TripPhase | null) => void }) {
+  if (!canEdit) {
+    return (
+      <p className="m-0 text-[14.5px] text-muted">
+        Trạng thái: <b className="text-ink">{phaseLabel(phase)}</b>
+      </p>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between">
+        <span className="text-[14px] font-semibold text-muted">Trạng thái chuyến</span>
+        <span className="text-[12.5px] text-muted">{manual ? 'Trưởng đoàn đã chọn' : 'Tự theo ngày đi, về'}</span>
+      </div>
+      <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Trạng thái chuyến">
+        {PHASES.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="radio"
+            aria-checked={phase === p.id}
+            onClick={() => onSet(p.id === byDate ? null : p.id)}
+            className={`h-10 rounded-md border text-[14.5px] font-semibold ${phase === p.id ? (p.id === 'ongoing' ? 'border-go bg-go text-white' : 'border-road bg-road text-white') : 'border-edge-strong bg-card text-ink'}`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }

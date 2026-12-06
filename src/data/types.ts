@@ -13,6 +13,10 @@ export interface Trip {
   startDate: string // YYYY-MM-DD
   endDate: string
   origin?: string
+  /** Nơi đến (không bắt buộc). */
+  destination?: string
+  /** Trưởng đoàn đặt: dự kiến, đang đi, đã đi xong. Chưa đặt thì suy theo ngày (`tripPhase`). */
+  phase?: import('../lib/phase').TripPhase | null
   useFund: boolean
   membersCanEditPlan: boolean
 }
@@ -132,6 +136,11 @@ export interface Stop {
   place?: StopPlace | null
   /** Link Google Maps người dùng dán vào, để mở lại đúng chỗ. */
   link?: string | null
+  /** Tên chỗ dạng chữ khi chưa ghim được trên bản đồ (ví dụ AI gợi ý mà không tìm thấy). Ghim rồi thì bỏ. */
+  placeText?: string
+  /** Đã đi qua: không sửa, không xoá được nữa (trưởng đoàn bỏ đánh dấu được nếu bấm nhầm). */
+  passed?: boolean
+  passedAt?: number | null
 }
 
 /** Kết quả tính đường của một ngày, lưu lại để người khác xem không phải gọi Google. Id = số ngày. */

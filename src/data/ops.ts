@@ -167,8 +167,17 @@ export function copyTemplateStops(tripId: string, stops: TemplateStop[], from: {
 }
 
 /** Thêm điểm dừng trợ lý AI gợi ý vào chuyến (một batch). */
-export function addPlanStops(tripId: string, stops: TemplateStop[]) {
-  copyTemplateStops(tripId, stops, { id: '', countCopy: false })
+export function addPlanStops(tripId: string, stops: (TemplateStop & { placeText: string })[]) {
+  const d = fs()
+  const b = writeBatch(d)
+  const base = Date.now()
+  stops.forEach((s, i) => b.set(doc(collection(d, 'trips', tripId, 'stops')), { ...stopsFromTemplate([s], base + i)[0], placeText: s.place ? '' : s.placeText }))
+  fire(b.commit())
+}
+
+/** Đổi tên chuyến lưu kèm mã mời (trang vào chuyến hiện tên này). */
+export function renameInvite(code: string, tripName: string) {
+  fire(updateDoc(doc(fs(), 'invites', code), { tripName }))
 }
 
 /** Lưu hồ sơ cá nhân (chỉ chính mình đọc được). */

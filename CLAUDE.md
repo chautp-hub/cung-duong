@@ -131,6 +131,16 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Sổ cung đường `/ca-nhan/so-cung-duong` (`src/lib/roadbook.ts`, `RoadBook.tsx`): đọc một lần mọi chuyến trong `tripIds`;
   km theo lịch trình (`days`), tỉnh đã qua so từng đoạn địa chỉ điểm dừng với 63 tỉnh thành cũ (`provincesOf`), bản đồ mọi cung đường.
 
+## Trạng thái chuyến, điểm dừng đã qua
+- `Trip.phase` (`src/lib/phase.ts`): dự kiến / đang đi / đã đi xong, trưởng đoàn chọn ở Tổng quan (`PhaseBar`). Chưa chọn thì suy theo
+  ngày (`tripPhase`); chọn lại đúng trạng thái theo ngày thì xoá chọn tay. Đã tất toán coi như đã đi xong.
+  Trang chủ xếp nhóm Đang đi / Sắp đi / Đã đi (`groupTrips`), ngày có năm (`dateRange`), kèm "xuất phát → nơi đến" (`Trip.destination`, không bắt buộc).
+- `Stop.passed`: bấm "✓ Đã qua" (ai sửa được lịch trình) thì điểm dừng khoá, không sửa, không xoá; luật Firestore chặn,
+  chỉ trưởng đoàn bỏ đánh dấu được (chỉ đổi `passed`, `passedAt`).
+- Sửa thông tin chuyến: `/t/:id/thong-tin` (`src/trip/TripEdit.tsx`, chỉ trưởng đoàn; vào từ nút "Sửa" ở Tổng quan hoặc tab Thêm).
+  Điểm dừng gắn số ngày, nên dời ngày đi thì cả lịch trình dời; rút ngắn chuyến thì điểm dừng ngày bị cắt bị ẩn, không xoá.
+  Đổi tên thì đổi cả `invites/{code}.tripName` (`renameInvite`; luật chỉ cho trưởng đoàn sửa đúng trường này).
+
 ## Trợ lý AI
 - Gemini qua Firebase AI Logic, nhà cung cấp Gemini Developer API (gói miễn phí, chạy trên Spark, không gắn thẻ).
   Phải bật AI Logic trong Firebase Console thì mới gọi được; chưa bật thì app báo "chưa được bật", mọi chức năng khác vẫn chạy.
@@ -138,7 +148,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Phần thuần ở `src/lib/ai.ts`: soạn câu hỏi, lọc kết quả (`cleanPlan`, `cleanItems`), lỗi dễ hiểu (`aiErrorText`). Kết quả AI luôn lọc như dữ liệu người lạ.
 - Model mặc định `DEFAULT_AI_MODEL`, đổi bằng `VITE_AI_MODEL`. Gói miễn phí có giới hạn lượt mỗi phút/ngày (lỗi 429 → "hết lượt").
 - Lịch trình (`AiPlan`, ai sửa được lịch trình): xem trước theo ngày, ngày đã có điểm dừng mặc định không chọn; khi thêm thì tìm vị trí
-  từng chỗ bằng Photon (tuần tự, ưu tiên gần điểm trước), không thấy thì để chưa ghim. Checklist (`AiChecklist`): bỏ món trùng với món đã có.
+  từng chỗ bằng Photon (tuần tự, tối đa 6 giây mỗi chỗ, có nút bỏ qua), không thấy thì để chưa ghim nhưng giữ tên chỗ ở
+  `Stop.placeText` (hiện thay vị trí, "Chỉ đường" mở Google Maps tìm theo tên; ghim rồi thì xoá). Checklist (`AiChecklist`): bỏ món trùng với món đã có.
 - AI Logic bắt buộc App Check (thiếu thì 401 "App Check token is invalid"). `ensureAppCheck` trong `src/data/ai.ts` bật App Check
   bằng Google Cloud Fraud Defense (reCAPTCHA Enterprise; reCAPTCHA v3 "Classic" đã bị Firebase bỏ), khoá web dạng score trong cùng dự án,
   `VITE_RECAPTCHA_SITE_KEY` trong `.env.production` (công khai), gọi ngay trước lần hỏi đầu nên reCAPTCHA chỉ tải khi dùng AI.
