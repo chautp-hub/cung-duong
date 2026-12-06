@@ -107,7 +107,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - `/quanh-day` (`src/screens/Nearby.tsx`, `?loai=` chọn sẵn): cây xăng, trạm sạc, sửa xe, bệnh viện, ATM, chỗ ngủ quanh vị trí GPS,
   lấy từ OpenStreetMap qua Overpass API (miễn phí, không key; ODbL nên ghi "© OpenStreetMap"). Phần thuần `src/lib/nearby.ts`
   (có test): thẻ OSM từng loại, câu hỏi Overpass, đọc kết quả (tên `name:vi` → `name` → hãng, giờ mở, SĐT), xếp gần trước.
-- `findNearby` (`src/lib/osm.ts`): 5 km, không có thì 20 km; giữ 10 phút theo ô ~1 km; máy chính lỗi thì hỏi máy dự phòng.
+- `findNearby` (`src/lib/osm.ts`): 5 km, không có thì 20 km; giữ 10 phút theo ô ~1 km. Gửi POST dạng form tới lần lượt các máy
+  trong `OVERPASS` (private.coffee, mail.ru, overpass-api.de), mỗi máy tối đa 15 giây; máy trả lời được thì lần sau hỏi trước.
+  overpass-api.de trả 406 cho GET từ Safari iPhone nên không dùng GET. Hỏng hết thì màn hình hiện lý do từng máy ("Chi tiết: …").
   Khoảng cách theo đường chim bay; "Chỉ đường" mở Google Maps. Đoàn xe (đang đi) có link sang đây.
   Máy chạy thử của Claude không gọi được Overpass: kiểm tra bằng `page.route` giả kết quả.
 

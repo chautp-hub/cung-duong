@@ -9,7 +9,7 @@ import { Screen } from './Home'
 
 type Located = LatLng | null | 'wait'
 /** `key`: loại + vị trí + lần thử; khác key hiện tại thì đang tìm. */
-type Result = { key: string; radius: number; places: NearbyPlace[] } | { key: string; error: true }
+type Result = { key: string; radius: number; places: NearbyPlace[] } | { key: string; error: string }
 
 /** Tìm quanh đây: cây xăng, trạm sạc, sửa xe, bệnh viện, ATM, chỗ ngủ gần mình (OpenStreetMap). `?loai=` chọn sẵn loại. */
 export function Nearby() {
@@ -38,7 +38,7 @@ export function Nearby() {
     const ctl = new AbortController()
     findNearby(kind, at, ctl.signal)
       .then((r) => setResult({ key, ...r }))
-      .catch((e: Error) => e.name !== 'AbortError' && setResult({ key, error: true }))
+      .catch((e: Error) => e.name !== 'AbortError' && setResult({ key, error: e.message }))
     return () => ctl.abort()
     // `key` đã gồm loại, vị trí, lần thử.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,6 +76,7 @@ export function Nearby() {
       {shown && 'error' in shown && (
         <>
           <Empty title="Chưa tìm được">Máy chủ OpenStreetMap đang bận hoặc mất sóng.</Empty>
+          {shown.error && <p className="m-0 text-[12.5px] break-words text-muted">Chi tiết: {shown.error}</p>}
           <button type="button" className="btn-secondary" onClick={retry}>
             Thử lại
           </button>
