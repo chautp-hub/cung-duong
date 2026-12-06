@@ -13,6 +13,7 @@ import { useTrip } from './TripContext'
 import { alongText, ReportDetail, ReportList, useRoadReports } from './RoadReports'
 import { nearRoute } from '../lib/reports'
 import { ShareTemplate } from './ShareTemplate'
+import { AiPlan } from './AiAssist'
 
 export function Itinerary() {
   const { trip, path, canEditPlan } = useTrip()
@@ -151,6 +152,7 @@ export function Itinerary() {
           + Thêm điểm dừng
         </button>
       )}
+      {!stops.loading && <AiPlan stops={stops.data} />}
       <ShareTemplate stops={stops.data} days={saved.data} />
       {editing && (
         <StopForm

@@ -5,8 +5,8 @@ import { formatDistance, formatDuration } from '../lib/geo'
 import { fuelLiters } from '../lib/cars'
 import { placeName, planDay, routeFor } from './dayRoute'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
-import { formatBalance, formatDong } from '../lib/format'
-import { Bar, KmPost } from '../ui'
+import { formatDong } from '../lib/format'
+import { Bar, Card, KmPost } from '../ui'
 import { useTrip } from './TripContext'
 import { useRoadReports } from './RoadReports'
 import { nearRoute } from '../lib/reports'
@@ -76,7 +76,7 @@ export function Overview() {
       </header>
 
       {onRoute.length > 0 && (
-        <Link to="lich-trinh" className="-mx-5 -mt-3.5 flex items-center gap-3 border-b-2 border-amber bg-amber-soft px-5 py-3">
+        <Link to="lich-trinh" className="flex items-center gap-3 rounded-lg border border-amber bg-amber-soft px-4 py-3">
           <span className="display flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-ink text-[17px] font-bold text-white" aria-hidden="true">
             !
           </span>
@@ -91,7 +91,7 @@ export function Overview() {
       )}
 
       {dayIndex > days.length && (
-        <Link to="tom-tat" className="-mx-5 -mt-3.5 flex items-center gap-3 border-b border-edge bg-card px-5 py-3.5">
+        <Link to="tom-tat" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="display text-[20px] leading-tight font-semibold">Xem tóm tắt chuyến đi</span>
             <span className="text-[14px] text-muted">Tổng km, chi phí và ảnh để khoe lên mạng</span>
@@ -100,21 +100,24 @@ export function Overview() {
         </Link>
       )}
 
-      <Link to="tat-toan" className="-mx-5 flex items-center justify-between border-b border-edge bg-card px-5 py-4">
-        <span className="flex flex-col">
-          <span className="text-[15px] text-muted">{myBalance >= 0 ? 'Bạn được nhận lại' : 'Bạn cần trả thêm'}</span>
-          <span className={`display text-[34px] leading-tight font-bold ${myBalance > 0 ? 'text-go' : myBalance < 0 ? 'text-amber-ink' : ''}`}>{formatBalance(myBalance)}</span>
-        </span>
-        <span className="text-[15px] font-semibold text-sign">Tất toán</span>
-      </Link>
+      {/* Khung tiền nằm trong lề trang như các thẻ khác, không tràn viền. Số hiện không dấu: nhãn đã nói nhận hay trả. */}
+      <Card className="overflow-hidden">
+        <Link to="tat-toan" className="flex items-center justify-between gap-3 px-4 py-3.5">
+          <span className="flex min-w-0 flex-col">
+            <span className="text-[15px] text-muted">{myBalance > 0 ? 'Bạn được nhận lại' : myBalance < 0 ? 'Bạn cần trả thêm' : 'Bạn không nợ ai'}</span>
+            <span className={`display text-[34px] leading-tight font-bold ${myBalance > 0 ? 'text-go' : myBalance < 0 ? 'text-amber-ink' : ''}`}>{formatDong(Math.abs(myBalance))}</span>
+          </span>
+          <span className="shrink-0 text-[15px] font-semibold text-sign">Tất toán ›</span>
+        </Link>
+        <dl className="m-0 grid grid-cols-3 border-t border-hairline">
+          <Stat label="Đã chi" value={formatDong(money.totalSpent)} to="chi-phi" />
+          {trip.useFund ? <Stat label="Quỹ còn" value={formatDong(money.fundLeft)} to="quy" /> : <Stat label="Số khoản" value={String(expenses.length)} to="chi-phi" />}
+          {totalKm > 0 && current ? <Stat label="Đã đi" value={formatDistance(doneKm)} to="lich-trinh" /> : <Stat label="Mỗi người" value={formatDong(avg)} to="chi-phi" />}
+        </dl>
+      </Card>
 
-      <dl className="-mx-5 -mt-3.5 m-0 grid grid-cols-3 border-b border-edge bg-card">
-        <Stat label="Đã chi" value={formatDong(money.totalSpent)} to="chi-phi" />
-        {trip.useFund ? <Stat label="Quỹ còn" value={formatDong(money.fundLeft)} to="quy" /> : <Stat label="Số khoản" value={String(expenses.length)} to="chi-phi" />}
-        {totalKm > 0 && current ? <Stat label="Đã đi" value={formatDistance(doneKm)} to="lich-trinh" /> : <Stat label="Mỗi người" value={formatDong(avg)} to="chi-phi" />}
-      </dl>
-
-      <section className="mt-2 flex flex-col gap-3">
+      {/* Ngân sách cũng trong thẻ trắng như khung tiền phía trên. */}
+      <section className="flex flex-col gap-3 rounded-lg border border-edge bg-card px-4 py-3.5" aria-label="Ngân sách">
         <div className="flex items-baseline justify-between">
           <h2 className="display m-0 text-[22px] font-semibold">Ngân sách</h2>
           <Link to="ngan-sach" className="text-[14px] font-semibold text-sign">
@@ -151,9 +154,9 @@ export function Overview() {
 
 function Stat({ label, value, to }: { label: string; value: string; to: string }) {
   return (
-    <Link to={to} className="flex flex-col gap-0.5 border-r border-hairline px-5 py-3 last:border-r-0">
+    <Link to={to} className="flex min-w-0 flex-col gap-0.5 border-r border-hairline px-3 py-3 first:pl-4 last:border-r-0">
       <dt className="text-[13.5px] text-muted">{label}</dt>
-      <dd className="display m-0 text-[19px] leading-tight font-semibold">{value}</dd>
+      <dd className="display m-0 text-[clamp(15px,4.6vw,18px)] leading-tight font-semibold whitespace-nowrap">{value}</dd>
     </Link>
   )
 }
