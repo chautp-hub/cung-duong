@@ -76,6 +76,33 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.by == uid();
     }
 
+    // Lịch trình chia sẻ lên Khám phá (src/lib/templates.ts). Id = id chuyến gốc: chỉ trưởng đoàn chuyến đó đăng được,
+    // đăng lại là ghi đè. Ai đăng nhập cũng đọc. Người khác chỉ được tăng lượt chép thêm 1.
+    // Từng điểm dừng không kiểm được ở đây (luật không lặp qua mảng), app lọc lại khi chép (cleanTemplateStops).
+    match /templates/{tripId} {
+      function validTemplate(d) {
+        return d.keys().hasOnly(['title', 'region', 'summary', 'days', 'km', 'stops', 'by', 'byName', 'at', 'copies'])
+        && d.by == uid()
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 80
+        && d.region is string && d.region.size() <= 60
+        && d.summary is string && d.summary.size() <= 500
+        && d.days is int && d.days >= 1 && d.days <= 60
+        && d.km is number && d.km >= 0 && d.km < 100000
+        && d.stops is list && d.stops.size() >= 1 && d.stops.size() <= 300
+        && d.byName is string && d.byName.size() <= 60
+        && d.at is int && math.abs(d.at - request.time.toMillis()) < 600000
+        && d.copies is int;
+      }
+      allow read: if signedIn();
+      allow create: if isLeader(tripId) && validTemplate(request.resource.data) && request.resource.data.copies == 0;
+      allow update: if signedIn() && resource.data.by == uid()
+        && validTemplate(request.resource.data) && request.resource.data.copies == resource.data.copies;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['copies'])
+        && request.resource.data.copies == resource.data.copies + 1;
+      allow delete: if signedIn() && resource.data.by == uid();
+    }
+
     match /trips/{tripId} {
       allow read: if isMember(tripId);
       allow create: if signedIn()

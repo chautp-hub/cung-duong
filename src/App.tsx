@@ -18,6 +18,7 @@ import { CreateTrip } from './screens/CreateTrip'
 import { Home } from './screens/Home'
 import { Join } from './screens/Join'
 import { Account } from './screens/Account'
+import { Explore, TemplateDetail } from './screens/Explore'
 import { Garage } from './screens/Garage'
 import { CarBook, ServiceForm } from './screens/CarService'
 import { FuelForm } from './screens/FuelLog'
@@ -31,6 +32,8 @@ export default function App() {
           <Route path="/tao-chuyen" element={<CreateTrip />} />
           <Route path="/j/:code" element={<Join />} />
           <Route path="/tai-khoan" element={<Account />} />
+          <Route path="/kham-pha" element={<Explore />} />
+          <Route path="/kham-pha/:templateId" element={<TemplateDetail />} />
           <Route path="/xe" element={<Garage />} />
           <Route path="/xe/:carId" element={<CarBook />} />
           <Route path="/xe/:carId/moi" element={<ServiceForm />} />

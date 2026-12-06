@@ -64,6 +64,19 @@ export function Home() {
         <CarReminders uid={user.uid} />
         <InstallPill inline />
         <TripList uid={user.uid} />
+        <Link to="/kham-pha" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-road text-line" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M15.5 8.5l-2 5-5 2 2-5z" />
+            </svg>
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[16px] font-semibold">Khám phá cung đường</span>
+            <span className="text-[13.5px] text-muted">Chép lịch trình các đoàn đã đi về làm chuyến của mình</span>
+          </span>
+          <span className="text-[20px] text-muted" aria-hidden="true">›</span>
+        </Link>
         <div className="mt-auto flex flex-col gap-3 pt-4">
           <Link to="/tao-chuyen" className="btn-primary">
             Tạo chuyến mới
