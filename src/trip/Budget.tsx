@@ -5,6 +5,7 @@ import { daysBetween, today, tripDays } from '../lib/dates'
 import { formatDong } from '../lib/format'
 import { Bar, Card, TopBar } from '../ui'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 
 export function Budget() {
   const { trip, budget, expenses, members, isLeader, path, money, can } = useTrip()
@@ -35,6 +36,7 @@ export function Budget() {
           )
         }
       />
+      {!can.manage && <LockNote cant="sửa ngân sách" />}
       <Card className="flex flex-col gap-2 bg-road! p-4 text-white">
         <span className="text-[13px] text-[#CFE3D7]">
           Dự kiến · {members.length} người · {days} ngày

@@ -6,6 +6,7 @@ import { formatDong } from '../lib/format'
 import { FUND } from '../lib/money'
 import { Card, Empty, TopBar } from '../ui'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 
 export function Expenses() {
   const { trip, expenses, fund, money, me, memberName, can, treasurerId } = useTrip()
@@ -60,6 +61,7 @@ export function Expenses() {
           </div>
         )}
       </Card>
+      {can.money && !can.editMoney && <LockNote cant="thêm, sửa khoản chi" books />}
       {money.error && <p className="m-0 rounded-xl bg-amber-soft p-3 text-[13px] text-amber-ink">Chưa tính được số dư: {money.error}</p>}
 
       <div className="flex gap-1.5" role="group" aria-label="Lọc theo hạng mục">

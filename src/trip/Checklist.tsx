@@ -5,6 +5,7 @@ import type { ChecklistItem, Stop } from '../data/types'
 import { AiChecklist } from './AiAssist'
 import { Card, inputCls, TopBar } from '../ui'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 
 const TEMPLATE = ['Giấy tờ xe, bằng lái, bảo hiểm', 'CCCD', 'Lốp dự phòng, bơm điện', 'Dây câu bình', 'Áo mưa, áo ấm', 'Thuốc say xe, băng gạc', 'Sạc dự phòng, cáp sạc', 'Tiền mặt (vùng núi ít ATM)', 'Đèn pin', 'Nước uống, đồ ăn vặt']
 
@@ -21,7 +22,7 @@ export function Checklist() {
   return (
     <>
       <TopBar title="Checklist" back=".." right={<span className="text-[13px] text-muted">{list.length ? `${done}/${list.length} xong` : ''}</span>} />
-      {!can.checklist && <p className="m-0 text-[14px] text-muted">Chuyến không còn ở giai đoạn chuẩn bị: checklist chỉ còn xem.</p>}
+      {!can.checklist && <LockNote cant="thêm, đánh dấu đồ mang theo" />}
       {can.checklist && list.length === 0 && !items.loading && (
         <button className="btn-secondary" onClick={() => TEMPLATE.forEach((t, i) => add(t, Date.now() + i))}>
           Dùng mẫu đi đường núi ({TEMPLATE.length} món)

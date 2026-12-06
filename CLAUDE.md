@@ -150,6 +150,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Đã huỷ: chỉ xem, không mời; đã có khoản chi/góp quỹ thì vẫn chia tiền, chốt sổ (mất cọc).
   `can.manage` (kế hoạch, đang đi, chưa chốt sổ): sửa thông tin chuyến, xe, ngân sách, vai trò, xếp xe, thêm hộ, bỏ người.
   Đi xong, huỷ thì các màn trong Thêm chỉ xem; mỗi người vẫn tự sửa tên, số điện thoại, tài khoản nhận tiền (cần để tất toán).
+- Màn nào chỉ còn xem thì báo bằng `LockNote` (`src/trip/LockNote.tsx`, câu soạn ở `lockText`, có test): chữ xám, cùng một kiểu
+  "Chuyến đã đi xong / đã huỷ / đã chốt sổ nên không <việc>. Cần sửa thì trưởng đoàn <mở lại chuyến / khôi phục / mở lại sổ>."
+  Không tự viết câu báo riêng hay khung màu cho trường hợp này (khung vàng để dành cho lỗi, cảnh báo).
 - Luật Firestore chặn chuyến đã huỷ (`active()`): vào bằng mã mời, vị trí, SOS, đường đi, ảnh. Đã đi xong, huỷ hoặc chốt sổ
   (`manageable()`): lịch trình, xe, ngân sách, checklist, thêm hộ, bỏ người, đổi `role`/`vehicleId`, sửa tên/ngày/nơi đi/nơi đến chuyến.
   Phần theo ngày (ẩn SOS trước ngày đi…) chỉ chặn trên giao diện.

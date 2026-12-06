@@ -4,6 +4,7 @@ import { today } from '../lib/dates'
 import { formatDong } from '../lib/format'
 import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 
 export function Fund() {
   const { trip, members, fund, money, isTreasurer, can, path, memberName, treasurerId } = useTrip()
@@ -39,6 +40,7 @@ export function Fund() {
       <p className="m-0 text-[12.5px] text-muted">
         Thủ quỹ: <b>{treasurerId ? memberName(treasurerId) : 'chưa có'}</b>. Đổi thủ quỹ ở mục Thành viên.
       </p>
+      {!can.editMoney && <LockNote cant="ghi, xoá lần góp quỹ" books />}
 
       {canEdit && (
         <Card className="flex flex-col gap-3 p-4">

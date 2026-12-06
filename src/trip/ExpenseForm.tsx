@@ -9,6 +9,7 @@ import { formatDong } from '../lib/format'
 import { computeShares, FUND, type Payer, type Split } from '../lib/money'
 import { Avatar, Card, Chip, Field, inputCls, Segmented, TopBar } from '../ui'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 
 type Mode = Split['kind']
 
@@ -110,7 +111,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           )
         }
       />
-      {readOnly && <p className="m-0 rounded-xl bg-amber-soft p-3 text-[13px] text-amber-ink">Chuyến đã chốt sổ, không sửa được khoản chi.</p>}
+      {readOnly && <LockNote cant="sửa khoản chi" books />}
 
       <fieldset disabled={readOnly} className="m-0 flex flex-col gap-3.5 border-0 p-0">
         <label className="flex items-baseline gap-2 border-b-2 border-road pb-1">
@@ -126,11 +127,19 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           <span className="text-[20px] font-semibold text-muted">đ</span>
         </label>
 
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5">
+        {/* Hạng mục xếp một hàng, giãn đều theo độ dài nhãn, giống hệt hàng lọc ở màn Chi phí. */}
+        <div className="flex gap-1.5" role="group" aria-label="Hạng mục">
           {CATEGORIES.map((c) => (
-            <Chip key={c.id} active={category === c.id} onClick={() => setCategory(c.id)}>
-              {c.label}
-            </Chip>
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setCategory(c.id)}
+              aria-pressed={category === c.id}
+              aria-label={c.label}
+              className={`h-9 min-w-0 flex-auto rounded-md border px-1.5 text-[13.5px] font-semibold whitespace-nowrap ${category === c.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+            >
+              {c.short}
+            </button>
           ))}
         </div>
 

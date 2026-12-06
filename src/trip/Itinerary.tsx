@@ -10,6 +10,7 @@ import { placeName, planDay, routeFor, type DayPlan } from './dayRoute'
 import { LocationField, type LocationValue } from './LocationField'
 import { TripMap, type MapPoint } from './TripMap'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 import { alongText, ReportDetail, ReportList, useRoadReports } from './RoadReports'
 import { nearRoute } from '../lib/reports'
 import { ShareTemplate } from './ShareTemplate'
@@ -19,7 +20,7 @@ import { useTripWeather } from './useWeather'
 import { WeatherLine } from './WeatherLine'
 
 export function Itinerary() {
-  const { trip, path, canEditPlan, isLeader, can, phase } = useTrip()
+  const { trip, path, canEditPlan, isLeader, can } = useTrip()
   const stops = useCollectionData<Stop>(path('stops'))
   const saved = useCollectionData<DayDoc>(path('days'))
   const days = tripDays(trip.startDate, trip.endDate)
@@ -105,7 +106,7 @@ export function Itinerary() {
 
       {can.weather && (list.length > 0 || weather.days.has(day)) && <WeatherLine wx={weather.days.get(day)} availableFrom={weather.availableFrom} />}
       {!can.editPlan && (
-        <p className="m-0 text-[14px] text-muted">{phase === 'cancelled' ? 'Chuyến đã huỷ' : 'Chuyến đã đi xong'}: lịch trình chỉ còn xem.</p>
+        <LockNote cant="thêm, sửa điểm dừng" />
       )}
       {mapPoints.length > 0 && <TripMap points={mapPoints} polyline={route?.polyline} reports={onRouteReports} onReport={setOpenReport} />}
       <ReportList title={`${onRoute.length} cảnh báo trên đường ngày ${day}`} items={onRoute.map((x) => ({ report: x.report, where: alongText(x.along, x.off) }))} onOpen={setOpenReport} />

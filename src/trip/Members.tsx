@@ -7,6 +7,7 @@ import { BANKS, bankName } from '../lib/banks'
 import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { RemoveMemberButton } from './TripDanger'
+import { LockNote } from './LockNote'
 import { prefLabel, prefSummary } from '../lib/profile'
 import { useShareChoice } from '../data/profile'
 import { ShareChoices } from '../screens/ProfileShare'
@@ -15,7 +16,6 @@ const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer
 
 export function Members() {
   const { trip, members, vehicles, isLeader, me, path, vehicleRiders, can, phase } = useTrip()
-  const phaseCanReopen = isLeader && trip.status !== 'settled'
   const [editing, setEditing] = useState<string | null>(null)
   const link = `${location.origin}/j/${trip.inviteCode}`
   const groups = [
@@ -37,10 +37,10 @@ export function Members() {
       <TopBar title="Thành viên" back=".." right={<span className="text-[13px] text-muted">{members.length} người · {vehicles.length} xe</span>} />
 
       {!can.manage && (
-        <p className="m-0 text-[14px] text-muted">
-          {phase === 'cancelled' ? 'Chuyến đã huỷ nên không mời thêm người, không' : 'Chuyến đã đi xong nên không'} đổi xe, vai trò, không bỏ người ra. Mỗi người vẫn sửa được tên, số điện thoại, tài khoản nhận tiền
-          {phaseCanReopen ? '. Cần sửa thì trưởng đoàn mở lại chuyến ở Tổng quan.' : '.'}
-        </p>
+        <LockNote
+          cant={`${phase === 'cancelled' ? 'mời thêm người, ' : ''}đổi xe, vai trò, bỏ người ra`}
+          extra="Mỗi người vẫn sửa được tên, số điện thoại, tài khoản nhận tiền"
+        />
       )}
       {can.invite && (
       <>
