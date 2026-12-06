@@ -116,7 +116,8 @@ export function Overview() {
         </dl>
       </Card>
 
-      <section className="mt-2 flex flex-col gap-3">
+      {/* Ngân sách cũng trong thẻ trắng như khung tiền phía trên. */}
+      <section className="flex flex-col gap-3 rounded-lg border border-edge bg-card px-4 py-3.5" aria-label="Ngân sách">
         <div className="flex items-baseline justify-between">
           <h2 className="display m-0 text-[22px] font-semibold">Ngân sách</h2>
           <Link to="ngan-sach" className="text-[14px] font-semibold text-sign">
