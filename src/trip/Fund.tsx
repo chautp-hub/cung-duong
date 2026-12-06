@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { newId, remove, setAt } from '../data/ops'
 import { today } from '../lib/dates'
 import { formatDong } from '../lib/format'
-import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
+import { Avatar, Card, Field, inputCls, Picker, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { LockNote } from './LockNote'
 
@@ -45,15 +45,19 @@ export function Fund() {
       {canEdit && (
         <Card className="flex flex-col gap-3 p-4">
           <span className="text-[15px] font-bold">Ghi nhận góp quỹ</span>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-col gap-3">
             <Field label="Người góp">
-              <select className={inputCls} value={memberId} onChange={(e) => setMemberId(e.target.value)}>
-                {members.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+              <Picker
+                title="Người góp"
+                value={memberId}
+                onChange={setMemberId}
+                options={members.map((m) => ({
+                  value: m.id,
+                  label: m.name,
+                  sub: byMember.get(m.id) ? `Đã góp ${formatDong(byMember.get(m.id)!)}` : 'Chưa góp',
+                  avatar: { name: m.name, id: m.id, look: m.avatar },
+                }))}
+              />
             </Field>
             <Field label="Số tiền">
               <input

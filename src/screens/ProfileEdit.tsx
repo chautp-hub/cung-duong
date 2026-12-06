@@ -2,9 +2,9 @@ import { useState, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { useProfile } from '../data/profile'
 import { saveProfile } from '../data/ops'
-import { BANKS } from '../lib/banks'
+import { BANK_OPTIONS } from '../lib/banks'
 import { BLOOD_TYPES, LICENSE_CLASSES, PREF_GROUPS, PRIVATE_PREFS, type Contact, type Profile } from '../lib/profile'
-import { Chip, Field, inputCls, TopBar } from '../ui'
+import { Chip, Field, inputCls, Picker, TopBar } from '../ui'
 import { useGoBack } from '../useGoBack'
 import { AvatarPicker } from './AvatarPicker'
 import { Screen } from './Home'
@@ -75,14 +75,7 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
       </Section>
 
       <Section title="Tài khoản nhận tiền" hint="Tự điền vào chuyến để tạo mã QR khi tất toán.">
-        <select className={inputCls} value={bank.bin} onChange={(e) => set('bank', { ...bank, bin: e.target.value })} aria-label="Ngân hàng">
-          <option value="">Chọn ngân hàng</option>
-          {BANKS.map((b) => (
-            <option key={b.bin} value={b.bin}>
-              {b.name}
-            </option>
-          ))}
-        </select>
+        <Picker title="Ngân hàng" placeholder="Chọn ngân hàng" value={bank.bin} onChange={(bin) => set('bank', { ...bank, bin })} options={BANK_OPTIONS} />
         <input className={inputCls} inputMode="numeric" placeholder="Số tài khoản" value={bank.account} maxLength={30} onChange={(e) => set('bank', { ...bank, account: e.target.value })} aria-label="Số tài khoản" />
         <input className={inputCls} placeholder="Tên chủ tài khoản (không dấu)" value={bank.holder} maxLength={60} onChange={(e) => set('bank', { ...bank, holder: e.target.value })} aria-label="Tên chủ tài khoản" />
       </Section>
@@ -101,14 +94,16 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
       </Section>
 
       <Section title="Thông tin y tế" hint="Để người cứu biết mà xử lý. Chỉ gửi đi khi bạn bật ô bên dưới và bấm SOS.">
-        <Field label="Nhóm máu">
-          <select className={inputCls} value={medical.blood} onChange={(e) => setMedical({ blood: e.target.value })}>
-            <option value="">Chưa rõ</option>
-            {BLOOD_TYPES.map((b) => (
-              <option key={b}>{b}</option>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-medium text-muted">Nhóm máu</span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Nhóm máu">
+            {['', ...BLOOD_TYPES].map((b) => (
+              <Chip key={b} active={medical.blood === b} onClick={() => setMedical({ blood: b })}>
+                {b || 'Chưa rõ'}
+              </Chip>
             ))}
-          </select>
-        </Field>
+          </div>
+        </div>
         <Field label="Dị ứng">
           <input className={inputCls} value={medical.allergies} maxLength={200} onChange={(e) => setMedical({ allergies: e.target.value })} placeholder="Thuốc, thức ăn, côn trùng…" />
         </Field>
@@ -130,12 +125,12 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
       <Section title="Bằng lái" hint="App nhắc trước 60 ngày khi bằng sắp hết hạn; trưởng đoàn thấy ai cầm lái được khi xếp xe.">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Hạng">
-            <select className={inputCls} value={p.license?.cls ?? ''} onChange={(e) => set('license', e.target.value ? { cls: e.target.value, expires: p.license?.expires ?? '' } : null)}>
-              <option value="">Không có</option>
-              {LICENSE_CLASSES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
+            <Picker
+              title="Hạng bằng lái"
+              value={p.license?.cls ?? ''}
+              onChange={(cls) => set('license', cls ? { cls, expires: p.license?.expires ?? '' } : null)}
+              options={[{ value: '', label: 'Không có' }, ...LICENSE_CLASSES.map((c) => ({ value: c, label: c }))]}
+            />
           </Field>
           <Field label="Hết hạn">
             <input type="date" className={inputCls} value={p.license?.expires ?? ''} disabled={!p.license} onChange={(e) => p.license && set('license', { ...p.license, expires: e.target.value })} />
