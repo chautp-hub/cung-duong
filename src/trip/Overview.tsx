@@ -13,8 +13,12 @@ import { useRoadReports } from './RoadReports'
 import { nearRoute } from '../lib/reports'
 import { decodePolyline } from '../lib/geo'
 import { update } from '../data/ops'
+import { useTripWeather } from './useWeather'
+import { WeatherLine } from './WeatherLine'
 import { phaseActions, phaseLabel, phasePatch, type PhaseAction, type TripPhase } from '../lib/phase'
 import type { Trip } from '../data/types'
+
+const NO_STOPS: Stop[] = []
 
 export function Overview() {
   const { trip, me, money, budget, expenses, path, members, vehicles, isLeader, phase, can, locked } = useTrip()
@@ -59,6 +63,8 @@ export function Overview() {
   // Bắt đầu sớm hơn ngày đi thì lấy ngày 1.
   const next = phase === 'ongoing' ? dayStops.find((s) => !s.passed) : undefined
   const ready = checklist.data.filter((c) => c.done).length
+  const weather = useTripWeather(can.weather ? stops.data : NO_STOPS, trip.startDate, trip.endDate)
+  const wx = weather.days.get(shown.n)
 
   const act = (a: PhaseAction, reason = '') => {
     if (a.confirm && !confirm(a.confirm)) return
@@ -114,6 +120,14 @@ export function Overview() {
         locked={locked}
         onAct={act}
       />
+
+      {can.weather && (wx || weather.availableFrom) && (
+        // Không bọc trong Link: dòng dự báo có link nguồn Open-Meteo.
+        <section className="flex flex-col gap-1.5 rounded-lg border border-edge bg-card px-4 py-3" aria-label="Thời tiết">
+          <span className="text-[13.5px] text-muted">Thời tiết {current ? 'hôm nay' : `ngày ${shown.n}`}</span>
+          <WeatherLine wx={wx} availableFrom={weather.availableFrom} />
+        </section>
+      )}
 
       {next && (
         <Link to="lich-trinh" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">

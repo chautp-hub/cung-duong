@@ -2,6 +2,7 @@ import type { DayDoc, Stop } from '../data/types'
 import { dateRange, shortDate, tripDays } from '../lib/dates'
 import { formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, googleMapsQueryUrl } from '../lib/geo'
 import { fold } from '../lib/templates'
+import type { DayWeather } from '../lib/weather'
 import { placeName, planDay, routeFor } from './dayRoute'
 
 export interface PlanTextTrip {
@@ -20,6 +21,8 @@ export interface PlanTextOptions {
   notes: boolean
   /** Dòng cuối, ví dụ link app. */
   footer?: string
+  /** Dự báo theo số ngày (chỉ những ngày có dự báo); có thì thêm một dòng thời tiết và cảnh báo dưới tiêu đề ngày. */
+  weather?: Map<number, DayWeather>
 }
 
 /** Link mở một điểm dừng: link người dùng dán, rồi toạ độ đã ghim, rồi tìm theo tên chỗ chưa ghim. */
@@ -51,6 +54,11 @@ export function planText(trip: PlanTextTrip, stops: Stop[], saved: DayDoc[], o: 
     any = true
     const r = routeFor(plan, saved.find((x) => x.id === String(d.n)))
     out.push('', `📍 Ngày ${d.n} (${shortDate(d.date)})${r ? ` · ${formatDistance(r.distanceMeters)}, ${formatDuration(r.durationSec)} lái` : ''}`)
+    const wx = o.weather?.get(d.n)
+    if (wx) {
+      out.push(`${wx.icon} ${wx.label}, ${wx.tmin === wx.tmax ? wx.tmin : `${wx.tmin}–${wx.tmax}`}°C${wx.rainChance !== null && wx.rainChance >= 20 ? `, mưa ${wx.rainChance}%` : ''}`)
+      for (const w of wx.warnings) out.push(`⚠️ ${w.text}`)
+    }
     for (const s of plan.stops) {
       out.push(`${s.time ? `${s.time} ` : '• '}${stopTitle(s)}${s.passed ? ' ✓' : ''}`)
       const note = o.notes ? s.note?.replace(/\s+/g, ' ').trim() : ''
