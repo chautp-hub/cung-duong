@@ -111,10 +111,15 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   (`copyTemplateStops`, ghi sau batch tạo chuyến để máy chủ đã thấy mình là trưởng đoàn). Nút chia sẻ ở cuối Lịch trình.
 - Gợi ý soạn sẵn nằm trong code (`src/lib/curated.ts`, `curated: true`), không có trên máy chủ, không đếm lượt chép.
 
-## Tài khoản
-- `/tai-khoan` (`src/screens/Account.tsx`): cài đặt chung của cả app, không thuộc chuyến nào: liên kết Google cho khách,
-  SĐT người thân cho SOS, giao diện, cài app, Xe của tôi, đăng xuất. Mở từ hình đại diện ở trang chủ hoặc dòng Tài khoản
-  trong mục Thêm (truyền `state.from` để nút quay lại về đúng chỗ). Không đặt đăng xuất trong màn của chuyến.
+## Ba nhóm chức năng
+- Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với ba nhóm, không trộn lẫn:
+  - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
+  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`), Xe của tôi
+    kèm nhắc hạn đăng kiểm/bảo dưỡng (số việc cần làm hiện trên tab).
+  - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, liên kết Google, SĐT người thân cho SOS,
+    giao diện, cài app, đăng xuất.
+- Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
+- Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến) không có thanh tab, quay lại bằng `TopBar back`.
 
 ## Hướng dẫn cài app
 - `src/lib/install.ts` nhận biết môi trường (đã cài, trình duyệt trong Facebook/Zalo/Messenger…, iOS, Android, máy tính)

@@ -5,9 +5,9 @@ import { useDocData } from '../data/hooks'
 import { forgetTrip } from '../data/ops'
 import type { Trip } from '../data/types'
 import { dayMonth } from '../lib/dates'
-import { Avatar, Empty, inputCls } from '../ui'
+import { Empty, inputCls } from '../ui'
 import { firebaseReady } from '../lib/firebase'
-import { CarReminders } from './Garage'
+import { AppTabs } from './AppTabs'
 import { InstallPill } from '../InstallGuide'
 
 export function Home() {
@@ -47,36 +47,14 @@ export function Home() {
               <Logo size={34} />
               <span className="display text-[22px] font-semibold">Cung đường</span>
             </div>
-            <div className="flex items-center gap-4">
-              <Link to="/xe" className="text-[14px] font-semibold text-white">
-                Xe của tôi
-              </Link>
-              <Link to="/tai-khoan" aria-label="Tài khoản" className="rounded-full ring-2 ring-white/70">
-                <Avatar name={user.displayName || 'Khách'} id={user.uid} size={34} />
-              </Link>
-            </div>
           </div>
           <h1 className="display m-0 text-[36px] leading-tight font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
         </div>
         <div className="road-line" />
       </header>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
-        <CarReminders uid={user.uid} />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-5 pb-28">
         <InstallPill inline />
         <TripList uid={user.uid} />
-        <Link to="/kham-pha" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-road text-line" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M15.5 8.5l-2 5-5 2 2-5z" />
-            </svg>
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[16px] font-semibold">Khám phá cung đường</span>
-            <span className="text-[13.5px] text-muted">Chép lịch trình các đoàn đã đi về làm chuyến của mình</span>
-          </span>
-          <span className="text-[20px] text-muted" aria-hidden="true">›</span>
-        </Link>
         <div className="mt-auto flex flex-col gap-3 pt-4">
           <Link to="/tao-chuyen" className="btn-primary">
             Tạo chuyến mới
@@ -84,6 +62,7 @@ export function Home() {
           <JoinByCode />
         </div>
       </main>
+      <AppTabs />
     </div>
   )
 }

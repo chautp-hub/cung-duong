@@ -1,6 +1,6 @@
 import { doc, setDoc } from 'firebase/firestore'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useDocData } from '../data/hooks'
 import { fire } from '../data/ops'
@@ -8,7 +8,7 @@ import { InstallRow } from '../InstallGuide'
 import { db } from '../lib/firebase'
 import { ThemeRow } from '../ThemePicker'
 import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
-import { Screen } from './Home'
+import { TabScreen } from './AppTabs'
 
 /**
  * Tài khoản và cài đặt dùng chung cho cả app (không thuộc chuyến nào): tài khoản, SĐT người thân cho SOS,
@@ -17,14 +17,13 @@ import { Screen } from './Home'
 export function Account() {
   const { user, signInWithGoogle, signOut } = useAuth()
   const navigate = useNavigate()
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
   if (!user) return null
   const guest = user.isAnonymous
   const name = user.displayName || (guest ? 'Khách' : 'Bạn')
 
   return (
-    <Screen>
-      <TopBar title="Tài khoản" back={from} />
+    <TabScreen>
+      <TopBar title="Cá nhân" />
 
       <Card className="flex items-center gap-3.5 px-4 py-4">
         <Avatar name={name} id={user.uid} size={52} />
@@ -49,13 +48,6 @@ export function Account() {
       <Card className="overflow-hidden">
         <ThemeRow />
         <InstallRow />
-        <Link to="/xe" className="flex min-h-[56px] items-center gap-3 px-4 py-2">
-          <span className="flex flex-1 flex-col">
-            <span className="text-[15px] font-semibold">Xe của tôi</span>
-            <span className="text-[12.5px] text-muted">Hạn đăng kiểm, bảo hiểm, sổ bảo dưỡng, đổ xăng</span>
-          </span>
-          <span className="text-muted">›</span>
-        </Link>
       </Card>
 
       <button
@@ -68,7 +60,7 @@ export function Account() {
       >
         Đăng xuất
       </button>
-    </Screen>
+    </TabScreen>
   )
 }
 

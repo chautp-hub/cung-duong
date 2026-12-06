@@ -29,7 +29,7 @@ export function Garage() {
   const list = [...cars.data].sort((a, b) => a.name.localeCompare(b.name, 'vi'))
   return (
     <Screen>
-      <TopBar title="Xe của tôi" back="/" />
+      <TopBar title="Xe của tôi" back="/tien-ich" />
       <p className="-mt-2 m-0 text-[15px] text-muted">
         Lưu hạn đăng kiểm, bảo hiểm để app nhắc trước {REMIND_DAYS} ngày. Khi tạo chuyến, chọn xe ở đây cho nhanh.
       </p>

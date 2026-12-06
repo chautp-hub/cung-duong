@@ -34,7 +34,7 @@ export function Explore() {
   const shown = list.filter((t) => matches(t, q))
   return (
     <Screen>
-      <TopBar title="Khám phá" back="/" />
+      <TopBar title="Khám phá" back="/tien-ich" />
       <p className="m-0 -mt-2 text-[15px] text-muted">Lịch trình các đoàn đã đi và chia sẻ. Chép về làm chuyến của mình rồi sửa tuỳ ý.</p>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm: Hà Giang, Mã Pí Lèng, Mộc Châu…" aria-label="Tìm lịch trình" className={inputCls} />
       {error && <p className="m-0 text-[14px] text-muted">Chưa tải được lịch trình cộng đồng, đang hiện gợi ý có sẵn.</p>}
