@@ -197,7 +197,7 @@ export function Overview() {
         </Link>
         <dl className="m-0 grid grid-cols-3 border-t border-hairline">
           <Stat label="Đã chi" value={formatDong(money.totalSpent)} to="chi-phi" />
-          {trip.useFund ? <Stat label="Quỹ còn" value={formatDong(money.fundLeft)} to="quy" /> : <Stat label="Số khoản" value={String(expenses.length)} to="chi-phi" />}
+          {trip.useFund ? <Stat label="Đã góp quỹ" value={formatDong(money.fundIn)} to="quy" /> : <Stat label="Số khoản" value={String(expenses.length)} to="chi-phi" />}
           {totalKm > 0 && current ? <Stat label="Đã đi" value={formatDistance(doneKm)} to="lich-trinh" /> : <Stat label="Mỗi người" value={formatDong(avg)} to="chi-phi" />}
         </dl>
       </Card>
@@ -244,7 +244,7 @@ export function Overview() {
 function Stat({ label, value, to }: { label: string; value: string; to: string }) {
   return (
     <Link to={to} {...FROM_LINK} className="flex min-w-0 flex-col gap-0.5 border-r border-hairline px-3 py-3 first:pl-4 last:border-r-0">
-      <dt className="text-[13.5px] text-muted">{label}</dt>
+      <dt className="text-[13.5px] whitespace-nowrap text-muted">{label}</dt>
       <dd className="display m-0 text-[clamp(15px,4.6vw,18px)] leading-tight font-semibold whitespace-nowrap">{value}</dd>
     </Link>
   )
