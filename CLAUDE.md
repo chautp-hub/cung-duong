@@ -171,6 +171,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - `src/trip/useWeather.ts`: một lần hỏi cho cả chuyến (nhiều toạ độ một URL, làm tròn 0,01°), giữ 1 giờ trong bộ nhớ và
   localStorage `cd.wx`; lỗi mạng thì không hiện gì. Không lưu lên Firestore. Lịch trình hiện biểu tượng trên nút ngày (⚠️ nếu có cảnh báo)
   và dòng dự báo (`WeatherLine`) trên bản đồ. Máy chạy thử của Claude không gọi được Open-Meteo: kiểm tra bằng `page.route` giả kết quả.
+- Tổng quan hiện thời tiết hôm nay (đang đi) hoặc ngày 1 (sắp đi); tin gửi Zalo (`planText`, tuỳ chọn "Kèm thời tiết")
+  thêm dòng dự báo và cảnh báo dưới mỗi ngày có dự báo. Chỉ khi `can.weather` (kế hoạch, đang đi).
 
 ## Trợ lý AI
 - Gemini qua Firebase AI Logic, nhà cung cấp Gemini Developer API (gói miễn phí, chạy trên Spark, không gắn thẻ).

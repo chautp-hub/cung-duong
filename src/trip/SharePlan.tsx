@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { DayDoc, Stop } from '../data/types'
+import type { DayWeather } from '../lib/weather'
 import { BottomSheet, Chip } from '../ui'
 import { planText } from './planText'
 import { useTrip } from './TripContext'
 
 /** Nút "Gửi" ở Lịch trình: soạn lịch trình dạng chữ để gửi vào nhóm Zalo, Messenger, cho cả người không dùng app. */
-export function SharePlan({ stops, saved, day }: { stops: Stop[]; saved: DayDoc[]; day: number }) {
+export function SharePlan({ stops, saved, day, weather }: { stops: Stop[]; saved: DayDoc[]; day: number; weather?: Map<number, DayWeather> }) {
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -20,18 +21,20 @@ export function SharePlan({ stops, saved, day }: { stops: Stop[]; saved: DayDoc[
         </svg>
         Gửi
       </button>
-      {open && <ShareSheet stops={stops} saved={saved} day={day} onClose={() => setOpen(false)} />}
+      {open && <ShareSheet stops={stops} saved={saved} day={day} weather={weather} onClose={() => setOpen(false)} />}
     </>
   )
 }
 
-function ShareSheet({ stops, saved, day, onClose }: { stops: Stop[]; saved: DayDoc[]; day: number; onClose: () => void }) {
+function ShareSheet({ stops, saved, day, weather, onClose }: { stops: Stop[]; saved: DayDoc[]; day: number; weather?: Map<number, DayWeather>; onClose: () => void }) {
   const { trip } = useTrip()
   const [one, setOne] = useState(false)
   const [links, setLinks] = useState(true)
   const [notes, setNotes] = useState(true)
+  const [withWx, setWithWx] = useState(true)
+  const hasWx = Boolean(weather?.size)
   const [done, setDone] = useState('')
-  const text = planText(trip, stops, saved, { day: one ? day : undefined, links, notes, footer: `Lập bằng Cung đường · ${location.host}` })
+  const text = planText(trip, stops, saved, { day: one ? day : undefined, links, notes, weather: hasWx && withWx ? weather : undefined, footer: `Lập bằng Cung đường · ${location.host}` })
 
   async function copy() {
     try {
@@ -74,6 +77,7 @@ function ShareSheet({ stops, saved, day, onClose }: { stops: Stop[]; saved: DayD
       <div className="flex flex-col">
         {toggle('Kèm link Google Maps', links, setLinks)}
         {toggle('Kèm ghi chú', notes, setNotes)}
+        {hasWx && toggle('Kèm thời tiết (Open-Meteo)', withWx, setWithWx)}
       </div>
       <pre
         tabIndex={0}

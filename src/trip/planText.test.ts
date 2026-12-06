@@ -30,6 +30,13 @@ describe('planText', () => {
     expect(t.endsWith('\n\nCung đường')).toBe(true)
   })
 
+  it('kèm thời tiết, cảnh báo dưới tiêu đề ngày có dự báo', () => {
+    const weather = new Map([[1, { icon: '🌧️', label: 'Mưa to', tmin: 15, tmax: 24, rainChance: 80, warnings: [{ kind: 'rain' as const, text: 'Mưa to ở Hà Giang: đường đèo dễ sạt lở, ngập.' }] }]])
+    const t = planText(trip, stops, saved, { links: false, notes: false, weather })
+    expect(t).toContain('lái\n🌧️ Mưa to, 15–24°C, mưa 80%\n⚠️ Mưa to ở Hà Giang: đường đèo dễ sạt lở, ngập.\n06:00')
+    expect(t.match(/°C/g)).toHaveLength(1)
+  })
+
   it('không kèm link, ghi chú; một ngày chưa có điểm dừng thì báo', () => {
     const t = planText(trip, stops, saved, { links: false, notes: false })
     expect(t).not.toContain('http')
