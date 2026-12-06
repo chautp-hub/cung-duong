@@ -112,6 +112,13 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   (`copyTemplateStops`, ghi sau batch tạo chuyến để máy chủ đã thấy mình là trưởng đoàn). Nút chia sẻ ở cuối Lịch trình.
 - Gợi ý soạn sẵn nằm trong code (`src/lib/curated.ts`, `curated: true`), không có trên máy chủ, không đếm lượt chép.
 
+## Chép chuyến cũ
+- Mục Thêm → "Chép thành chuyến mới" (mọi thành viên) mở `/tao-chuyen?tu=<tripId>`: điền sẵn tên, xuất phát, nơi đến, số ngày,
+  quỹ chung, quyền sửa lịch trình và tên mình trong chuyến cũ; chọn ngày đi mới.
+- Chọn chép lịch trình (điểm dừng, bỏ dấu đã qua, kèm `days` đã tính để khỏi gọi lại OSRM), checklist (bỏ hết dấu), ngân sách.
+  Không chép thành viên, chi phí, quỹ, ảnh, đường đã đi. Phần thuần `copyWrites` (`src/lib/copyTrip.ts`, có test);
+  ghi bằng `copyTripPlan` ngay sau `createTrip` (batch tối đa 450 lần ghi).
+
 ## Ba nhóm chức năng
 - Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với ba nhóm, không trộn lẫn:
   - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
