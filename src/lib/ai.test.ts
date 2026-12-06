@@ -62,6 +62,7 @@ describe('aiErrorText', () => {
     expect(aiErrorText({ code: 'AI/api-not-enabled', message: '' })).toContain('chưa được bật')
     expect(aiErrorText({ code: 'AI/fetch-error', message: '', customErrorData: { status: 429 } })).toContain('hết lượt')
     expect(aiErrorText({ code: 'AI/fetch-error', message: '[401 Unauthorized] Firebase App Check token is invalid.' })).toContain('App Check')
+    expect(aiErrorText({ code: 'appcheck', message: 'App Check: AppCheck: 403 error. (appCheck/fetch-status-error).' })).toContain('403 error')
     expect(aiErrorText(new Error('boom'))).toContain('Thử lại sau')
   })
 })
