@@ -32,6 +32,12 @@ export function Tools() {
     <TabScreen>
       <TopBar title="Tiện ích" />
       <Tool
+        to="/quanh-day"
+        title="Tìm quanh đây"
+        sub="Cây xăng, trạm sạc, sửa xe, bệnh viện, ATM, chỗ ngủ gần bạn"
+        icon={<><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>}
+      />
+      <Tool
         to="/kham-pha"
         title="Khám phá cung đường"
         sub="Lịch trình các đoàn đã đi, chép về làm chuyến của mình"

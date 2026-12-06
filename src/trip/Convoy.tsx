@@ -94,6 +94,11 @@ export function Convoy() {
           <LockNote cant="chia sẻ vị trí, gửi SOS" />
         )
       )}
+      {can.live && (
+        <Link to="/quanh-day" className="-mb-1 self-start text-[14px] font-semibold text-sign">
+          Tìm cây xăng, sửa xe, bệnh viện quanh đây ›
+        </Link>
+      )}
       {can.live && me && (
         <Card className="flex flex-col gap-2.5 p-4">
           {sharing ? (
