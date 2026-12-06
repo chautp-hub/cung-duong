@@ -9,6 +9,7 @@ import { Fund } from './trip/Fund'
 import { Itinerary } from './trip/Itinerary'
 import { Journal } from './trip/Journal'
 import { Members } from './trip/Members'
+import { Recap } from './trip/Recap'
 import { More } from './trip/More'
 import { Overview } from './trip/Overview'
 import { Settle } from './trip/Settle'
@@ -50,6 +51,7 @@ export default function App() {
             <Route path="ngan-sach" element={<Budget />} />
             <Route path="checklist" element={<Checklist />} />
             <Route path="them" element={<More />} />
+            <Route path="tom-tat" element={<Recap />} />
           </Route>
           <Route path="*" element={<Home />} />
         </Routes>
