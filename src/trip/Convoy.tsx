@@ -10,6 +10,7 @@ import { ConvoyMap, type Car } from './ConvoyMap'
 import { startSharing, stopSharing, useNow, useShare } from './liveShare'
 import { SosButton, useActiveAlerts } from './Sos'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 import { ReportDetail, ReportList, ReportSheet, useRoadReports } from './RoadReports'
 import { nearPoints } from '../lib/reports'
 
@@ -87,9 +88,11 @@ export function Convoy() {
       {opened && <ReportDetail report={opened} onClose={() => setOpenReport(null)} />}
 
       {!can.live && me && (
-        <p className="m-0 text-[14px] text-muted">
-          {phase === 'planned' ? 'Chia sẻ vị trí và nút SOS bật khi chuyến bắt đầu.' : phase === 'cancelled' ? 'Chuyến đã huỷ.' : 'Chuyến đã đi xong: đã tắt chia sẻ vị trí và SOS.'}
-        </p>
+        phase === 'planned' ? (
+          <p className="m-0 text-[14px] text-muted">Chia sẻ vị trí và nút SOS bật khi chuyến bắt đầu.</p>
+        ) : (
+          <LockNote cant="chia sẻ vị trí, gửi SOS" />
+        )
       )}
       {can.live && me && (
         <Card className="flex flex-col gap-2.5 p-4">

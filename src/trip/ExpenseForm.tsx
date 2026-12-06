@@ -9,6 +9,7 @@ import { formatDong } from '../lib/format'
 import { computeShares, FUND, type Payer, type Split } from '../lib/money'
 import { Avatar, Card, Chip, Field, inputCls, Segmented, TopBar } from '../ui'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 
 type Mode = Split['kind']
 
@@ -110,7 +111,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           )
         }
       />
-      {readOnly && <p className="m-0 rounded-xl bg-amber-soft p-3 text-[13px] text-amber-ink">Chuyến đã chốt sổ, không sửa được khoản chi.</p>}
+      {readOnly && <LockNote cant="sửa khoản chi" books />}
 
       <fieldset disabled={readOnly} className="m-0 flex flex-col gap-3.5 border-0 p-0">
         <label className="flex items-baseline gap-2 border-b-2 border-road pb-1">

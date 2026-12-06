@@ -131,3 +131,16 @@ export function tripAbilities(phase: TripPhase, o: { locked: boolean; hasMoney: 
     manage: open && (planning || going),
   }
 }
+
+/**
+ * Câu báo vì sao màn hình chỉ còn xem, cùng một kiểu ở mọi màn: "<Lý do> nên không <việc>. <Thêm>. Cần sửa thì trưởng đoàn <cách mở>."
+ * `books`: chỉ bị khoá vì chốt sổ (tiền, ảnh), mở sổ là sửa được; còn lại (lịch trình, xe, thông tin chuyến) phải mở lại chuyến.
+ */
+export function lockText(phase: TripPhase, o: { locked: boolean; cant: string; extra?: string; books?: boolean }): string {
+  const cancelled = phase === 'cancelled'
+  const reason = o.books ? (o.locked ? 'Chuyến đã chốt sổ' : cancelled ? 'Chuyến đã huỷ' : 'Chuyến đã đi xong')
+    : cancelled ? 'Chuyến đã huỷ' : o.locked ? 'Chuyến đã chốt sổ' : 'Chuyến đã đi xong'
+  const reopen = cancelled ? 'khôi phục chuyến ở Tổng quan' : 'mở lại chuyến ở Tổng quan'
+  const fix = o.books ? (o.locked ? 'mở lại sổ ở Tất toán' : reopen) : o.locked ? `mở lại sổ ở Tất toán, rồi ${reopen}` : reopen
+  return [`${reason} nên không ${o.cant}.`, o.extra && `${o.extra}.`, `Cần sửa thì trưởng đoàn ${fix}.`].filter(Boolean).join(' ')
+}

@@ -6,6 +6,7 @@ import { daysBetween } from '../lib/dates'
 import { Empty, Field, inputCls, TopBar } from '../ui'
 import { useGoBack } from '../useGoBack'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 
 /**
  * Sửa thông tin chuyến (chỉ trưởng đoàn): tên, ngày đi/về, xuất phát, nơi đến, quỹ chung, quyền sửa lịch trình.
@@ -13,7 +14,7 @@ import { useTrip } from './TripContext'
  * rút ngắn chuyến thì điểm dừng ở các ngày bị cắt được giữ lại nhưng ẩn, kéo dài lại là hiện.
  */
 export function TripEdit() {
-  const { trip, isLeader, fund, path, can, phase } = useTrip()
+  const { trip, isLeader, fund, path, can } = useTrip()
   const stops = useCollectionData<Stop>(path('stops'))
   const goBack = useGoBack()
   const [name, setName] = useState(trip.name)
@@ -65,10 +66,7 @@ export function TripEdit() {
         }}
       >
         {!can.manage && (
-          <p className="m-0 text-[14px] text-muted">
-            {phase === 'cancelled' ? 'Chuyến đã huỷ' : 'Chuyến đã đi xong'} nên không đổi tên, ngày, nơi đi, nơi đến.
-            {trip.status === 'settled' ? '' : ` Cần sửa thì trưởng đoàn ${phase === 'cancelled' ? 'khôi phục' : 'mở lại'} chuyến ở Tổng quan.`}
-          </p>
+          <LockNote cant="đổi tên, ngày, nơi đi, nơi đến" />
         )}
         <fieldset disabled={!can.manage} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
         <Field label="Tên chuyến">

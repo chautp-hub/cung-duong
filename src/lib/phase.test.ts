@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dateRange } from './dates'
-import { groupTrips, phaseActions, phasePatch, tripAbilities, tripPhase } from './phase'
+import { groupTrips, lockText, phaseActions, phasePatch, tripAbilities, tripPhase } from './phase'
 
 describe('tripPhase', () => {
   const t = { startDate: '2026-12-12', endDate: '2026-12-15' }
@@ -86,5 +86,16 @@ describe('dateRange', () => {
     expect(dateRange('2026-12-12', '2026-12-15')).toBe('12/12 – 15/12/2026')
     expect(dateRange('2026-12-30', '2027-01-02')).toBe('30/12/2026 – 02/01/2027')
     expect(dateRange('2026-12-12', '2026-12-12')).toBe('12/12/2026')
+  })
+})
+
+describe('lockText', () => {
+  it('cùng một kiểu câu: lý do, việc không làm được, cách mở', () => {
+    expect(lockText('done', { locked: false, cant: 'sửa ngân sách' })).toBe('Chuyến đã đi xong nên không sửa ngân sách. Cần sửa thì trưởng đoàn mở lại chuyến ở Tổng quan.')
+    expect(lockText('cancelled', { locked: false, cant: 'sửa ngân sách' })).toBe('Chuyến đã huỷ nên không sửa ngân sách. Cần sửa thì trưởng đoàn khôi phục chuyến ở Tổng quan.')
+    expect(lockText('done', { locked: true, cant: 'đổi xe', extra: 'Mỗi người vẫn sửa được tên' })).toBe(
+      'Chuyến đã chốt sổ nên không đổi xe. Mỗi người vẫn sửa được tên. Cần sửa thì trưởng đoàn mở lại sổ ở Tất toán, rồi mở lại chuyến ở Tổng quan.',
+    )
+    expect(lockText('done', { locked: true, cant: 'sửa khoản chi', books: true })).toBe('Chuyến đã chốt sổ nên không sửa khoản chi. Cần sửa thì trưởng đoàn mở lại sổ ở Tất toán.')
   })
 })
