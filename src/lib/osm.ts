@@ -81,7 +81,12 @@ async function overpassPost(base: string, query: string, signal?: AbortSignal): 
       signal: ctl.signal,
     })
     if (!res.ok) throw new Error(`${new URL(base).host} lỗi ${res.status}`)
-    return (await res.json()) as { elements?: OverpassElement[] }
+    // Máy hỏng cơ sở dữ liệu có thể trả 200 kèm trang lỗi HTML, hoặc JSON rỗng kèm `remark` "runtime error":
+    // coi là lỗi để hỏi máy sau, không phải "không có chỗ nào".
+    const json = (await res.json().catch(() => null)) as { elements?: OverpassElement[]; remark?: string } | null
+    if (!json || !Array.isArray(json.elements)) throw new Error(`${new URL(base).host} trả dữ liệu lạ`)
+    if (json.remark && /error/i.test(json.remark)) throw new Error(`${new URL(base).host}: ${json.remark.slice(0, 80)}`)
+    return json
   } catch (e) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
     if ((e as Error).name === 'AbortError') throw new Error(`${new URL(base).host} quá ${OVERPASS_TIMEOUT_MS / 1000} giây`)
