@@ -8,6 +8,8 @@ export interface Car {
   plate?: string
   /** Mức tiêu hao, lít/100 km. */
   fuel?: number | null
+  /** Mức tiêu hao thực tế tính từ nhật ký đổ xăng (lít/100 km). */
+  fuelReal?: number | null
   /** Ngày hết hạn đăng kiểm (YYYY-MM-DD). */
   inspection?: string | null
   /** Bảo hiểm trách nhiệm dân sự bắt buộc. */

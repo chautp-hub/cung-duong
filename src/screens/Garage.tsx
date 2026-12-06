@@ -60,7 +60,11 @@ function CarCard({ car, onEdit }: { car: Car; onEdit: () => void }) {
       <div className="flex items-center gap-3 px-4 pt-3 pb-2">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="display truncate text-[22px] leading-tight font-semibold">{car.name}</span>
-          {car.fuel ? <span className="text-[13.5px] text-muted">{car.fuel.toLocaleString('vi-VN')} lít/100 km</span> : null}
+          {car.fuelReal || car.fuel ? (
+            <span className="text-[13.5px] text-muted">
+              {car.fuelReal ? `Thực tế ${car.fuelReal.toLocaleString('vi-VN')}` : car.fuel!.toLocaleString('vi-VN')} lít/100 km
+            </span>
+          ) : null}
         </span>
         {car.plate && <Plate plate={car.plate} />}
       </div>
@@ -82,8 +86,8 @@ function CarCard({ car, onEdit }: { car: Car; onEdit: () => void }) {
       </dl>
       <Link to={`/xe/${car.id}`} className="flex min-h-[52px] items-center gap-3 border-t border-hairline px-4 py-2">
         <span className="flex flex-1 flex-col">
-          <span className="text-[15px] font-semibold">Sổ bảo dưỡng</span>
-          <span className="text-[13.5px] text-muted">{car.odo ? `Đồng hồ ${formatKm(car.odo)}` : 'Ghi lại các lần bảo dưỡng, sửa chữa'}</span>
+          <span className="text-[15px] font-semibold">Sổ bảo dưỡng, đổ xăng</span>
+          <span className="text-[13.5px] text-muted">{car.odo ? `Đồng hồ ${formatKm(car.odo)}` : 'Ghi lại các lần bảo dưỡng, sửa chữa, đổ xăng'}</span>
         </span>
         <span className="text-muted">›</span>
       </Link>

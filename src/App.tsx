@@ -18,6 +18,7 @@ import { Home } from './screens/Home'
 import { Join } from './screens/Join'
 import { Garage } from './screens/Garage'
 import { CarBook, ServiceForm } from './screens/CarService'
+import { FuelForm } from './screens/FuelLog'
 
 export default function App() {
   return (
@@ -31,6 +32,8 @@ export default function App() {
           <Route path="/xe/:carId" element={<CarBook />} />
           <Route path="/xe/:carId/moi" element={<ServiceForm />} />
           <Route path="/xe/:carId/sua/:logId" element={<ServiceForm />} />
+          <Route path="/xe/:carId/do-xang/moi" element={<FuelForm />} />
+          <Route path="/xe/:carId/do-xang/sua/:fuelId" element={<FuelForm />} />
           <Route path="/t/:tripId" element={<TripLayout />}>
             <Route index element={<Overview />} />
             <Route path="lich-trinh" element={<Itinerary />} />

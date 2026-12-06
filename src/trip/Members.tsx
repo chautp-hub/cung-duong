@@ -233,7 +233,7 @@ function VehicleEditor() {
               key={c.id}
               type="button"
               onClick={() =>
-                setAt(path(`vehicles/${newId(path('vehicles'))}`), { name: c.name, plate: c.plate ?? '', fuel: c.fuel ?? null, carId: c.id })
+                setAt(path(`vehicles/${newId(path('vehicles'))}`), { name: c.name, plate: c.plate ?? '', fuel: c.fuelReal ?? c.fuel ?? null, carId: c.id })
               }
               className="h-10 rounded-full border border-edge-strong bg-card px-3.5 text-[14px] font-semibold text-sign"
             >

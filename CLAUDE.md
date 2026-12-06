@@ -62,6 +62,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Mỗi lần ghi có ngày, số km, loại việc, chi phí, gara, hẹn lần sau (km và/hoặc ngày, gợi ý sẵn theo loại).
   Sau mỗi lần sửa sổ, `upcoming` và `odo` được tính lại và lưu lên xe, để trang chủ nhắc mà không đọc cả sổ
   (nhắc khi còn 30 ngày hoặc 1.000 km).
+- Nhật ký đổ xăng (tab Đổ xăng trong `/xe/:carId`, `users/{uid}/cars/{carId}/fuel`, `src/lib/fuel.ts`): số km, số tiền, số lít,
+  đầy bình hay không. Mức tiêu hao thực tế tính kiểu đổ đầy bình: giữa hai lần đầy, tổng lít (cộng cả lần đổ dở) / số km.
+  Trung bình 5 quãng gần nhất lưu lên xe ở `fuelReal`; thêm xe vào chuyến thì dùng `fuelReal`, chưa có mới dùng số khai `fuel`.
 
 ## Đoàn xe và SOS
 - `trips/{id}/live/{uid}`: vị trí đang chia sẻ (`src/trip/liveShare.ts`, chạy cấp module nên vẫn gửi khi đổi tab, giữ màn hình sáng
