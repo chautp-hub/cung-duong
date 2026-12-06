@@ -22,6 +22,8 @@ export interface Trip {
   cancelReason?: string
   useFund: boolean
   membersCanEditPlan: boolean
+  /** Cách tất toán: chuyển thẳng cho nhau (mặc định) hay qua thủ quỹ. */
+  settleVia?: 'pairs' | 'treasurer'
 }
 
 export interface BankInfo {

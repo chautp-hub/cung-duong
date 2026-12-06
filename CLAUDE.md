@@ -44,6 +44,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Làm tròn từng phần đến 1.000 đ, phần lẻ dồn cho người trả (người trả không có trong danh sách → người đầu tiên).
 - Quỹ chung là thành viên ảo `FUND`; khi tất toán số dư quỹ cộng vào thủ quỹ.
 - Tất toán tham lam, hoà thì theo thứ tự thành viên, nên mọi máy ra cùng kết quả.
+- Trưởng đoàn chọn cách tất toán (`trip.settleVia`): `treasurer` (mặc định, `settleViaTreasurer`: ai âm chuyển cho thủ quỹ, ai dương được thủ quỹ chuyển lại) hoặc `pairs` (`settle`). Chưa chọn mà đã có khoản xác nhận (chuyến cũ) thì coi là `pairs`. Đã có khoản xác nhận thì không đổi cách nữa.
 
 ## Dữ liệu Firestore
 `users/{uid}` (`tripIds`), `invites/{code}` → `{ tripId, tripName }`, `trips/{tripId}` với các collection con:

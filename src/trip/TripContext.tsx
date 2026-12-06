@@ -4,7 +4,7 @@ import { useCollectionData, useDocData } from '../data/hooks'
 import type { BudgetDoc, ExpenseDoc, FundDoc, Member, SettlementDoc, Trip, Vehicle } from '../data/types'
 import { today } from '../lib/dates'
 import { tripAbilities, tripPhase, type TripAbilities, type TripPhase } from '../lib/phase'
-import { computeBalances, FUND, settle, type Dong, type Transfer } from '../lib/money'
+import { computeBalances, FUND, settle, settleViaTreasurer, type Dong, type Transfer } from '../lib/money'
 
 export interface TripState {
   trip: Trip
@@ -28,6 +28,8 @@ export interface TripState {
   ready: boolean
   /** Người giữ quỹ: thủ quỹ, chưa có thì trưởng đoàn. */
   treasurerId: string | undefined
+  /** Cách tất toán đang dùng. Chưa chọn thì qua thủ quỹ; chuyến cũ đã có khoản xác nhận thì giữ chuyển thẳng như lúc đó. */
+  settleVia: 'pairs' | 'treasurer'
   memberName: (id: string) => string
   path: (sub?: string) => string
   money: {
@@ -92,6 +94,8 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
     }
     const fundIn = fds.reduce((s, f) => s + f.amount, 0)
 
+    const sts = settlements.data as SettlementDoc[]
+    const settleVia = t.settleVia ?? (sts.some((x) => x.paid) ? 'pairs' : 'treasurer')
     let balances: Record<string, Dong> | null = null
     let transfers: Transfer[] = []
     let error: string | null = null
@@ -102,7 +106,8 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
         contributions: fds,
         treasurer: treasurerId,
       })
-      transfers = settle(balances, ms.map((m) => m.id))
+      const order = ms.map((m) => m.id)
+      transfers = settleVia === 'treasurer' && treasurerId ? settleViaTreasurer(balances, order, treasurerId) : settle(balances, order)
     } catch (e) {
       error = e instanceof Error ? e.message : String(e)
     }
@@ -117,7 +122,7 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
       expenses: exps,
       fund: fds,
       budget: budget.data as BudgetDoc[],
-      settlements: settlements.data as SettlementDoc[],
+      settlements: sts,
       me,
       isLeader,
       isTreasurer: me?.role === 'treasurer' || isLeader,
@@ -127,6 +132,7 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
       locked: t.status === 'settled',
       ready: !members.loading && !vehicles.loading && !expenses.loading && !fund.loading,
       treasurerId,
+      settleVia,
       memberName: (id) => (id === FUND ? 'Quỹ chung' : (names.get(id) ?? 'Người đã rời')),
       path: (sub) => `${base}${sub ? `/${sub}` : ''}`,
       money: { totalSpent, fundIn, fundLeft: fundIn - fundSpent, spentBy, owedBy, balances, transfers, error },

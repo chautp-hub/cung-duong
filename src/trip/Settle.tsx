@@ -11,7 +11,7 @@ import { useTrip } from './TripContext'
 const keyOf = (t: Transfer) => `${t.from}_${t.to}`
 
 export function Settle() {
-  const { trip, members, money, settlements, isLeader, locked, path, memberName, can } = useTrip()
+  const { trip, members, money, settlements, isLeader, locked, path, memberName, can, treasurerId, settleVia } = useTrip()
   const [selected, setSelected] = useState<Transfer | null>(null)
   const paid = (t: Transfer) => settlements.some((s) => s.id === keyOf(t) && s.paid && s.amount === t.amount)
   const doneCount = money.transfers.filter(paid).length
@@ -35,6 +35,19 @@ export function Settle() {
               {money.transfers.length ? `${doneCount}/${money.transfers.length} đã xong` : 'Không ai nợ ai'}
             </span>
           </Card>
+
+          {treasurerId && members.length > 2 && (
+            <SettleVia
+              via={settleVia}
+              treasurer={memberName(treasurerId)}
+              canChange={isLeader && doneCount === 0}
+              started={doneCount > 0}
+              onChange={(v) => {
+                setSelected(null)
+                update(path(), { settleVia: v })
+              }}
+            />
+          )}
 
           {selected && <TransferCard t={selected} done={paid(selected)} onClose={() => setSelected(null)} />}
 
@@ -105,6 +118,40 @@ export function Settle() {
         </button>
       )}
     </>
+  )
+}
+
+const VIA = [
+  { id: 'treasurer', label: 'Qua thủ quỹ' },
+  { id: 'pairs', label: 'Chuyển thẳng' },
+] as const
+
+/** Chọn cách tất toán: mọi người chỉ chuyển với thủ quỹ (mặc định) hay ít lần chuyển nhất (người nợ trả thẳng người được nhận). */
+function SettleVia({ via, treasurer, canChange, started, onChange }: { via: 'pairs' | 'treasurer'; treasurer: string; canChange: boolean; started: boolean; onChange: (v: 'pairs' | 'treasurer') => void }) {
+  return (
+    <section className="flex flex-col gap-1.5">
+      <span className="px-0.5 display text-[20px] font-semibold text-ink">Cách chuyển tiền</span>
+      <div className="flex gap-1.5" role="group" aria-label="Cách chuyển tiền">
+        {VIA.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            disabled={!canChange && via !== v.id}
+            aria-pressed={via === v.id}
+            onClick={() => canChange && via !== v.id && onChange(v.id)}
+            className={`h-10 min-w-0 flex-1 rounded-md border px-1.5 text-[14px] font-semibold whitespace-nowrap disabled:opacity-50 ${via === v.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+      <p className="m-0 text-[13px] text-muted">
+        {via === 'pairs'
+          ? 'Người thiếu chuyển thẳng cho người được nhận, ít lần chuyển khoản nhất.'
+          : `Người thiếu chuyển cho thủ quỹ ${treasurer}; người được nhận do ${treasurer} chuyển lại. Mỗi người chỉ giao dịch với thủ quỹ.`}
+        {started ? ' Đã có khoản được xác nhận nên không đổi cách được nữa.' : !canChange ? ' Trưởng đoàn chọn cách.' : ''}
+      </p>
+    </section>
   )
 }
 
