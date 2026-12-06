@@ -36,7 +36,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Hạn chế khung thẻ bo góc lặp lại: ưu tiên danh sách có đường kẻ, phân cấp bằng cỡ chữ.
 - Giao diện thứ hai "Núi rừng" (`[data-theme='forest']` trong `index.css`, `src/lib/theme.ts`, bảng chọn `src/ThemePicker.tsx`):
   cùng tên biến màu, chỉ đổi giá trị (rừng thông, sông Nho Quế, lúa chín), thêm dải núi trên `.road-line` và nền đầu trang chuyển màu.
-  Chọn trong trang Tài khoản; lựa chọn lưu ở localStorage `cd.theme`; `index.html` đặt `data-theme` trước khi vẽ. Màu mới luôn dùng biến, không viết mã màu cứng.
+  Chọn trong trang Cá nhân; lựa chọn lưu ở localStorage `cd.theme`; `index.html` đặt `data-theme` trước khi vẽ. Màu mới luôn dùng biến, không viết mã màu cứng.
 
 ## Quy tắc tiền (mục 5 tài liệu đặc tả)
 - Tiền là số nguyên đồng (`Dong`), không bao giờ dùng số thực.
@@ -60,12 +60,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 
 ## Xe của tôi
 - `users/{uid}/cars/{id}` (`src/lib/cars.ts`, màn `/xe`): biển số, lít/100 km, hạn đăng kiểm, bảo hiểm TNDS, thân vỏ.
-  Trang chủ nhắc hạn trong 30 ngày hoặc đã quá. Không có máy chủ gửi thông báo (gói Spark), nên nhắc thật bằng tệp
+  Trang Cá nhân nhắc hạn trong 30 ngày hoặc đã quá (số việc hiện trên tab Cá nhân). Không có máy chủ gửi thông báo (gói Spark), nên nhắc thật bằng tệp
   `.ics` thêm vào Lịch của máy (báo trước 30 và 7 ngày).
 - Trưởng đoàn thêm xe vào chuyến từ "Xe của tôi" (`Vehicle.carId`, `Vehicle.fuel`); Tổng quan ước tính số lít xăng theo km.
 - Sổ bảo dưỡng (`/xe/:carId`, `users/{uid}/cars/{carId}/logs`, `src/lib/service.ts`): độc lập với chi phí chuyến đi.
   Mỗi lần ghi có ngày, số km, loại việc, chi phí, gara, hẹn lần sau (km và/hoặc ngày, gợi ý sẵn theo loại).
-  Sau mỗi lần sửa sổ, `upcoming` và `odo` được tính lại và lưu lên xe, để trang chủ nhắc mà không đọc cả sổ
+  Sau mỗi lần sửa sổ, `upcoming` và `odo` được tính lại và lưu lên xe, để trang Cá nhân nhắc mà không đọc cả sổ
   (nhắc khi còn 30 ngày hoặc 1.000 km).
 - Nhật ký đổ xăng (tab Đổ xăng trong `/xe/:carId`, `users/{uid}/cars/{carId}/fuel`, `src/lib/fuel.ts`): số km, số tiền, số lít,
   đầy bình hay không. Mức tiêu hao thực tế tính kiểu đổ đầy bình: giữa hai lần đầy, tổng lít (cộng cả lần đổ dở) / số km.
@@ -114,10 +114,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 ## Ba nhóm chức năng
 - Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với ba nhóm, không trộn lẫn:
   - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
-  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`), Xe của tôi
-    kèm nhắc hạn đăng kiểm/bảo dưỡng (số việc cần làm hiện trên tab).
-  - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, liên kết Google, SĐT người thân cho SOS,
-    giao diện, cài app, đăng xuất.
+  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
+  - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, liên kết Google, Xe của tôi kèm nhắc hạn
+    đăng kiểm/bảo dưỡng (số việc cần làm hiện trên tab), SĐT người thân cho SOS, giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
 - Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến) không có thanh tab, quay lại bằng `TopBar back`.
 

@@ -5,8 +5,8 @@ import { today } from '../lib/dates'
 import { useMyCars } from './Garage'
 
 /**
- * Ba nhóm chức năng ngoài chuyến: Chuyến đi (danh sách chuyến), Tiện ích (Khám phá, cảnh báo đường, xe),
- * Cá nhân (tài khoản, cài đặt). Trong một chuyến thì dùng thanh điều hướng riêng của chuyến.
+ * Ba nhóm chức năng ngoài chuyến: Chuyến đi (danh sách chuyến), Tiện ích (Khám phá, cảnh báo đường),
+ * Cá nhân (tài khoản, xe của tôi, cài đặt). Trong một chuyến thì dùng thanh điều hướng riêng của chuyến.
  */
 const TABS = [
   { to: '/', label: 'Chuyến đi', icon: <><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" /></> },
@@ -33,7 +33,7 @@ export function AppTabs() {
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {t.icon}
               </svg>
-              {t.to === '/tien-ich' && due > 0 && (
+              {t.to === '/ca-nhan' && due > 0 && (
                 <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10.5px] font-bold text-white" aria-label={`${due} việc cần làm cho xe`}>
                   {due}
                 </span>

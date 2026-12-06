@@ -4,7 +4,6 @@ import { useAuth } from '../auth/AuthProvider'
 import { useRoadReports } from '../trip/RoadReports'
 import { TopBar } from '../ui'
 import { TabScreen } from './AppTabs'
-import { CarReminders, useMyCars } from './Garage'
 
 function Tool({ to, title, sub, icon, badge }: { to: string; title: string; sub: string; icon: ReactNode; badge?: string }) {
   return (
@@ -27,13 +26,11 @@ function Tool({ to, title, sub, icon, badge }: { to: string; title: string; sub:
 /** Nhóm tiện ích: dùng được cả khi không ở trong chuyến nào. */
 export function Tools() {
   const { user } = useAuth()
-  const cars = useMyCars(user?.uid)
   const reports = useRoadReports()
   if (!user) return null
   return (
     <TabScreen>
       <TopBar title="Tiện ích" />
-      <CarReminders uid={user.uid} />
       <Tool
         to="/kham-pha"
         title="Khám phá cung đường"
@@ -46,12 +43,6 @@ export function Tools() {
         sub="Sạt lở, ngập, tắc đường do người đi đường báo"
         badge={reports.length ? `${reports.length} đang có` : undefined}
         icon={<><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4M12 17.5v.01" /></>}
-      />
-      <Tool
-        to="/xe"
-        title="Xe của tôi"
-        sub={cars.data.length ? `${cars.data.length} xe · đăng kiểm, bảo hiểm, bảo dưỡng, đổ xăng` : 'Nhắc hạn đăng kiểm, bảo hiểm, sổ bảo dưỡng, đổ xăng'}
-        icon={<><path d="M5 17h14v-5l-2-5H7l-2 5z" /><path d="M5 12h14" /><circle cx="8" cy="17" r="2" /><circle cx="16" cy="17" r="2" /></>}
       />
     </TabScreen>
   )

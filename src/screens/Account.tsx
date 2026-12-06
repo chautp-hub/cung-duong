@@ -9,6 +9,8 @@ import { db } from '../lib/firebase'
 import { ThemeRow } from '../ThemePicker'
 import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
 import { TabScreen } from './AppTabs'
+import { CarReminders, useMyCars } from './Garage'
+import { Link } from 'react-router'
 
 /**
  * Tài khoản và cài đặt dùng chung cho cả app (không thuộc chuyến nào): tài khoản, SĐT người thân cho SOS,
@@ -42,6 +44,9 @@ export function Account() {
           </button>
         </div>
       )}
+
+      <CarReminders uid={user.uid} />
+      <MyCarsRow uid={user.uid} />
 
       <EmergencyPhone uid={user.uid} />
 
@@ -89,5 +94,28 @@ function EmergencyPhone({ uid }: { uid: string }) {
         </div>
       </Field>
     </form>
+  )
+}
+
+/** Xe của tôi: hạn đăng kiểm, bảo hiểm, sổ bảo dưỡng, đổ xăng. */
+function MyCarsRow({ uid }: { uid: string }) {
+  const cars = useMyCars(uid)
+  const n = cars.data.length
+  return (
+    <Link to="/xe" className="flex items-center gap-3.5 rounded-lg border border-edge bg-card px-4 py-3.5">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-road text-line" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 17h14v-5l-2-5H7l-2 5z" />
+          <path d="M5 12h14" />
+          <circle cx="8" cy="17" r="2" />
+          <circle cx="16" cy="17" r="2" />
+        </svg>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[17px] font-semibold">Xe của tôi</span>
+        <span className="text-[13.5px] text-muted">{n ? `${n} xe · đăng kiểm, bảo hiểm, bảo dưỡng, đổ xăng` : 'Nhắc hạn đăng kiểm, bảo hiểm, sổ bảo dưỡng, đổ xăng'}</span>
+      </span>
+      <span className="text-[20px] text-muted" aria-hidden="true">›</span>
+    </Link>
   )
 }
