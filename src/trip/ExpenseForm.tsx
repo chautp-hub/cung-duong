@@ -127,8 +127,8 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           <span className="text-[20px] font-semibold text-muted">đ</span>
         </label>
 
-        {/* Năm hạng mục chia đều một hàng, vừa màn điện thoại, không phải kéo ngang; nhãn ngắn giống hàng lọc ở màn Chi phí. */}
-        <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Hạng mục">
+        {/* Hạng mục xếp một hàng, giãn đều theo độ dài nhãn, giống hệt hàng lọc ở màn Chi phí. */}
+        <div className="flex gap-1.5" role="group" aria-label="Hạng mục">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -136,7 +136,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
               onClick={() => setCategory(c.id)}
               aria-pressed={category === c.id}
               aria-label={c.label}
-              className={`h-10 min-w-0 rounded-md border px-0.5 text-[13px] font-semibold whitespace-nowrap min-[375px]:text-[14px] ${category === c.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+              className={`h-9 min-w-0 flex-auto rounded-md border px-1.5 text-[13.5px] font-semibold whitespace-nowrap ${category === c.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
             >
               {c.short}
             </button>
