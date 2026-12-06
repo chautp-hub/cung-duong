@@ -211,3 +211,10 @@ describe('nhật ký', () => {
     await assertSucceeds(deleteDoc(doc(db('tuan'), 'trips/hg/photoFull/p1')))
   })
 })
+
+describe('nhật ký đổ xăng', () => {
+  it('chỉ chủ xe đọc, ghi', async () => {
+    await assertSucceeds(setDoc(doc(db('minh'), 'users/minh/cars/c1/fuel/f1'), { date: '2026-12-01', odo: 45_000, liters: 48.5, amount: 1_000_000, full: true }))
+    await assertFails(getDoc(doc(db('lan'), 'users/minh/cars/c1/fuel/f1')))
+  })
+})

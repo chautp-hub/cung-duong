@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useCollectionData, useDocData } from '../data/hooks'
 import { newId, remove, setAt, update } from '../data/ops'
@@ -21,20 +21,24 @@ import {
   type ServiceKind,
   type ServiceLog,
 } from '../lib/service'
-import { Card, Chip, Empty, Field, inputCls, TopBar } from '../ui'
+import { Card, Chip, Empty, Field, inputCls, Segmented, TopBar } from '../ui'
+import type { FuelEntry } from '../lib/fuel'
+import { FuelPanel } from './FuelLog'
 import { Plate } from './Garage'
 import { Screen } from './Home'
 
 const dmy = (date: string) => date.split('-').reverse().join('/')
 const kmText = (n: number | null | undefined) => (n ? n.toLocaleString('vi-VN') : '')
 
-function useBook() {
+// eslint-disable-next-line react-refresh/only-export-components
+export function useBook() {
   const { carId = '' } = useParams()
   const { user } = useAuth()
   const base = user ? `users/${user.uid}/cars/${carId}` : null
   const car = useDocData<Omit<Car, 'id'>>(base)
   const logs = useCollectionData<Omit<ServiceLog, 'id'>>(base ? `${base}/logs` : null)
-  return { base, car, logs: [...logs.data].sort(byNewest), loading: car.loading || logs.loading }
+  const fuel = useCollectionData<Omit<FuelEntry, 'id'>>(base ? `${base}/fuel` : null)
+  return { base, car, logs: [...logs.data].sort(byNewest), fuel: fuel.data, loading: car.loading || logs.loading || fuel.loading }
 }
 
 /** Tính lại số km hiện tại và mốc sắp tới trên xe sau khi sổ thay đổi, để trang chủ nhắc đúng. */
@@ -44,7 +48,9 @@ function syncCar(base: string, car: Car, logs: ServiceLog[]) {
 
 /** Sổ bảo dưỡng của một xe: mốc sắp tới, chi phí theo năm, các lần đã làm. Tách riêng khỏi chi phí chuyến đi. */
 export function CarBook() {
-  const { base, car, logs, loading } = useBook()
+  const { base, car, logs, fuel, loading } = useBook()
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('xem') === 'xang' ? 'xang' : 'bao-duong'
   const [editOdo, setEditOdo] = useState(false)
   const [odoText, setOdoText] = useState('')
   if (!base || loading) return null
@@ -57,7 +63,7 @@ export function CarBook() {
     )
   }
   const c = car.data
-  const odo = currentOdo(c.odo, logs)
+  const odo = currentOdo(c.odo, [...logs, ...fuel])
   const next = upcoming(logs)
   const years = byYear(logs)
   const perKm = costPerKm(logs, odo)
@@ -104,6 +110,19 @@ export function CarBook() {
         )}
       </div>
 
+      <Segmented
+        value={tab}
+        options={[
+          { value: 'bao-duong', label: 'Bảo dưỡng' },
+          { value: 'xang', label: 'Đổ xăng' },
+        ]}
+        onChange={(v) => setParams(v === 'xang' ? { xem: 'xang' } : {}, { replace: true })}
+      />
+
+      {tab === 'xang' ? (
+        <FuelPanel car={c} entries={fuel} />
+      ) : (
+        <>
       {next.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="display m-0 text-[22px] font-semibold">Lần tới</h2>
@@ -175,6 +194,8 @@ export function CarBook() {
               </Card>
             </section>
           ))}
+        </>
+      )}
         </>
       )}
     </Screen>
