@@ -11,7 +11,7 @@ import { useTrip } from './TripContext'
 const keyOf = (t: Transfer) => `${t.from}_${t.to}`
 
 export function Settle() {
-  const { trip, members, money, settlements, isLeader, locked, path, memberName, can, treasurerId } = useTrip()
+  const { trip, members, money, settlements, isLeader, locked, path, memberName, can, treasurerId, settleVia } = useTrip()
   const [selected, setSelected] = useState<Transfer | null>(null)
   const paid = (t: Transfer) => settlements.some((s) => s.id === keyOf(t) && s.paid && s.amount === t.amount)
   const doneCount = money.transfers.filter(paid).length
@@ -38,7 +38,7 @@ export function Settle() {
 
           {treasurerId && members.length > 2 && (
             <SettleVia
-              via={trip.settleVia === 'treasurer' ? 'treasurer' : 'pairs'}
+              via={settleVia}
               treasurer={memberName(treasurerId)}
               canChange={isLeader && doneCount === 0}
               started={doneCount > 0}
@@ -122,11 +122,11 @@ export function Settle() {
 }
 
 const VIA = [
-  { id: 'pairs', label: 'Chuyển thẳng' },
   { id: 'treasurer', label: 'Qua thủ quỹ' },
+  { id: 'pairs', label: 'Chuyển thẳng' },
 ] as const
 
-/** Chọn cách tất toán: ít lần chuyển nhất (người nợ trả thẳng người được nhận) hay mọi người chỉ chuyển với thủ quỹ. */
+/** Chọn cách tất toán: mọi người chỉ chuyển với thủ quỹ (mặc định) hay ít lần chuyển nhất (người nợ trả thẳng người được nhận). */
 function SettleVia({ via, treasurer, canChange, started, onChange }: { via: 'pairs' | 'treasurer'; treasurer: string; canChange: boolean; started: boolean; onChange: (v: 'pairs' | 'treasurer') => void }) {
   return (
     <section className="flex flex-col gap-1.5">
