@@ -52,6 +52,18 @@ body {
   min-height: 100dvh;
 }
 
+/* iPhone: ô ngày/giờ có bề rộng tối thiểu riêng, tràn sang ô bên cạnh trong lưới hai cột. */
+input[type='date'],
+input[type='time'] {
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type='date']::-webkit-date-and-time-value,
+input[type='time']::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 @layer components {
   .btn-primary {
     @apply flex h-[52px] w-full items-center justify-center rounded-lg border-0 bg-road text-[17px] font-semibold text-white disabled:opacity-45;

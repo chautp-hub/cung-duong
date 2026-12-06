@@ -42,7 +42,7 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-1.5">
+    <label className="flex min-w-0 flex-col gap-1.5">
       <span className="text-[14px] font-medium text-muted">{label}</span>
       {children}
       {hint && <span className="text-[13px] text-muted">{hint}</span>}

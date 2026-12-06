@@ -73,7 +73,7 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] font-semibold text-muted">Vị trí</span>
+      <span className="text-[14px] font-medium text-muted">Ở đâu</span>
 
       {place && !editing && (
         <div className="flex items-start gap-3 rounded-xl border border-edge-strong bg-card px-3.5 py-2.5">
@@ -100,8 +100,8 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
             onChange={setMode}
             options={[
               { value: 'search', label: 'Tìm tên' },
-              { value: 'link', label: 'Link Google Maps' },
-              { value: 'map', label: 'Chạm bản đồ' },
+              { value: 'link', label: 'Dán link' },
+              { value: 'map', label: 'Ghim bản đồ' },
             ]}
           />
           {mode === 'search' && (
