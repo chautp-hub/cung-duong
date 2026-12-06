@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
+import { useGoBack } from './useGoBack'
 
 import { initialOf, tintOf } from './lib/people'
 
@@ -15,14 +16,15 @@ export function Avatar({ name, id, size = 32 }: { name: string; id: string; size
   )
 }
 
+/** `back`: trang đi tới khi không có màn trước để quay về (mở thẳng bằng link); `true` = trang chủ. */
 export function TopBar({ title, back, right }: { title: ReactNode; back?: string | true; right?: ReactNode }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   return (
     <div className="flex min-h-11 items-center gap-2">
       {back && (
         <button
           aria-label="Quay lại"
-          onClick={() => (back === true ? navigate(-1) : navigate(back, { relative: 'path' }))}
+          onClick={() => goBack(back === true ? '/' : back)}
           className="-ml-3 flex size-11 shrink-0 items-center justify-center"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

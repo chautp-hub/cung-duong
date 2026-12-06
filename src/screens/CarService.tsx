@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { useGoBack } from '../useGoBack'
 import { useAuth } from '../auth/AuthProvider'
 import { useCollectionData, useDocData } from '../data/hooks'
 import { newId, remove, setAt, update } from '../data/ops'
@@ -213,7 +214,7 @@ export function ServiceForm() {
 }
 
 function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Car; logs: ServiceLog[]; existing?: ServiceLog }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const book = `/xe/${car.id}`
   const odoNow = currentOdo(car.odo, logs)
   const [kind, setKind] = useState<ServiceKind>(existing?.kind ?? 'service')
@@ -257,7 +258,7 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
     }
     setAt(`${base}/logs/${id}`, log)
     syncCar(base, car, [...logs.filter((l) => l.id !== id), { id, ...log }])
-    navigate(book, { replace: true })
+    goBack(book)
   }
 
   return (
@@ -368,7 +369,7 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
                 if (!confirm('Xoá lần ghi này?')) return
                 remove(`${base}/logs/${existing.id}`)
                 syncCar(base, car, logs.filter((l) => l.id !== existing.id))
-                navigate(book, { replace: true })
+                goBack(book)
               }}
             >
               Xoá

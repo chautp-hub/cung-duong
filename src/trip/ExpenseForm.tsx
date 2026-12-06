@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { useGoBack } from '../useGoBack'
 import { useAuth } from '../auth/AuthProvider'
 import { newId, remove, setAt } from '../data/ops'
 import { CATEGORIES, type CategoryId } from '../data/types'
@@ -26,7 +27,7 @@ export function ExpenseForm() {
 }
 
 function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const { user } = useAuth()
   const { trip, members, vehicles, vehicleRiders, expenses, me, path, isTreasurer, locked } = useTrip()
   const existing = expenses.find((e) => e.id === expenseId)
@@ -86,7 +87,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
       shares: result.shares,
       createdBy: existing?.createdBy ?? user.uid,
     })
-    navigate('..', { relative: 'path', replace: true })
+    goBack(existing ? '../..' : '..')
   }
 
   return (
@@ -101,7 +102,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
               onClick={() => {
                 if (!confirm('Xoá khoản chi này?')) return
                 remove(path(`expenses/${existing.id}`))
-                navigate('../..', { relative: 'path', replace: true })
+                goBack('../..')
               }}
             >
               Xoá
