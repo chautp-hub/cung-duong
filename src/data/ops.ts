@@ -166,6 +166,23 @@ export function copyTemplateStops(tripId: string, stops: TemplateStop[], from: {
   if (from.countCopy) fire(updateDoc(doc(d, 'templates', from.id), { copies: increment(1) }))
 }
 
+/** Chép kế hoạch của chuyến cũ vào chuyến vừa tạo (gọi sau `createTrip`, để máy chủ đã thấy mình là trưởng đoàn). */
+export function copyTripPlan(tripId: string, w: import('../lib/copyTrip').CopyWrites) {
+  const d = fs()
+  const sets: [ReturnType<typeof doc>, DocumentData][] = [
+    ...w.stops.map((s, i) => [doc(collection(d, 'trips', tripId, 'stops')), { ...s, order: s.order ?? i }] as [ReturnType<typeof doc>, DocumentData]),
+    ...w.days.map(({ n, ...r }) => [doc(d, 'trips', tripId, 'days', String(n)), r] as [ReturnType<typeof doc>, DocumentData]),
+    ...w.checklist.map((c) => [doc(collection(d, 'trips', tripId, 'checklist')), c] as [ReturnType<typeof doc>, DocumentData]),
+    ...w.budget.map((b) => [doc(d, 'trips', tripId, 'budget', b.id), { amount: b.amount, updatedAt: serverTimestamp() }] as [ReturnType<typeof doc>, DocumentData]),
+  ]
+  // Một batch tối đa 500 lần ghi.
+  for (let i = 0; i < sets.length; i += 450) {
+    const b = writeBatch(d)
+    for (const [ref, data] of sets.slice(i, i + 450)) b.set(ref, data)
+    fire(b.commit())
+  }
+}
+
 /** Thêm điểm dừng trợ lý AI gợi ý vào chuyến (một batch). */
 export function addPlanStops(tripId: string, stops: (TemplateStop & { placeText: string })[]) {
   const d = fs()
