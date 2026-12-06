@@ -43,6 +43,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Mỗi khoản chi lưu sẵn `shares` (memberId → đồng), tổng đúng bằng `amount`. Chia lại chỉ khi sửa khoản chi.
 - Làm tròn từng phần đến 1.000 đ, phần lẻ dồn cho người trả (người trả không có trong danh sách → người đầu tiên).
 - Quỹ chung là thành viên ảo `FUND`; khi tất toán số dư quỹ cộng vào thủ quỹ.
+- "Quỹ còn" hiển thị (Chi phí, Quỹ chung, Thêm) là `money.fundAfter` = tổng góp − tổng chi (mọi khoản, ai trả cũng tính); âm thì ghi "Quỹ thiếu". `money.fundLeft` (tổng góp − khoản trả bằng quỹ) là tiền quỹ thủ quỹ đang cầm, chỉ dùng trong số dư.
 - Tất toán tham lam, hoà thì theo thứ tự thành viên, nên mọi máy ra cùng kết quả.
 - Trưởng đoàn chọn cách tất toán (`trip.settleVia`): `treasurer` (mặc định, `settleViaTreasurer`: ai âm chuyển cho thủ quỹ, ai dương được thủ quỹ chuyển lại) hoặc `pairs` (`settle`). Chưa chọn mà đã có khoản xác nhận (chuyến cũ) thì coi là `pairs`. Đã có khoản xác nhận thì không đổi cách nữa.
 

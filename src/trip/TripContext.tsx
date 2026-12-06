@@ -36,6 +36,8 @@ export interface TripState {
     totalSpent: Dong
     fundIn: Dong
     fundLeft: Dong
+    /** Quỹ còn theo nghĩa cả đoàn hiểu: tổng góp − tổng chi (mọi khoản, ai trả cũng tính). Âm là quỹ thiếu. */
+    fundAfter: Dong
     spentBy: Record<string, Dong>
     owedBy: Record<string, Dong>
     balances: Record<string, Dong> | null
@@ -135,7 +137,7 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
       settleVia,
       memberName: (id) => (id === FUND ? 'Quỹ chung' : (names.get(id) ?? 'Người đã rời')),
       path: (sub) => `${base}${sub ? `/${sub}` : ''}`,
-      money: { totalSpent, fundIn, fundLeft: fundIn - fundSpent, spentBy, owedBy, balances, transfers, error },
+      money: { totalSpent, fundIn, fundLeft: fundIn - fundSpent, fundAfter: fundIn - totalSpent, spentBy, owedBy, balances, transfers, error },
       vehicleRiders,
     }
   }, [trip.data, members, vehicles, expenses, fund, budget.data, settlements.data, user?.uid, base])

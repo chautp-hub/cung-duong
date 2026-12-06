@@ -15,7 +15,7 @@ export function More() {
         {phase === 'done' && <RowLink to="../tom-tat" title="Tóm tắt chuyến đi" sub="Tổng km, chi phí, ảnh để khoe lên mạng" />}
         {can.journal && <RowLink to="../nhat-ky" title="Nhật ký" sub={can.addPhotos ? 'Đường đã đi và ảnh trên bản đồ' : 'Đường đã đi và ảnh (chỉ xem)'} />}
         {can.money && <RowLink to="../tat-toan" title="Tất toán" sub={locked ? 'Đã chốt sổ' : `${money.transfers.length} lần chuyển khoản`} />}
-        {can.money && trip.useFund && <RowLink to="../quy" title="Quỹ chung" sub={`Còn ${formatDong(money.fundLeft)}`} />}
+        {can.money && trip.useFund && <RowLink to="../quy" title="Quỹ chung" sub={money.fundAfter < 0 ? `Thiếu ${formatDong(-money.fundAfter)}` : `Còn ${formatDong(money.fundAfter)}`} />}
         {phase !== 'cancelled' && <RowLink to="../ngan-sach" title="Ngân sách" sub={can.manage ? undefined : 'Chỉ xem: dự kiến so với đã chi'} />}
         {phase === 'ongoing' && <RowLink to="../checklist" title="Checklist đồ mang theo" />}
         <RowLink to={`/tao-chuyen?tu=${trip.id}`} title="Chép thành chuyến mới" sub="Đi lại cung này: giữ lịch trình, checklist, ngân sách" />

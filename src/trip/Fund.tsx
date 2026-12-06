@@ -33,8 +33,8 @@ export function Fund() {
           <span className="text-[16.5px] font-bold">{formatDong(money.fundIn)}</span>
         </Card>
         <Card className="flex flex-col gap-1 px-3.5 py-3">
-          <span className="text-[12px] text-muted">Còn lại</span>
-          <span className={`text-[16.5px] font-bold ${money.fundLeft < 0 ? 'text-danger' : ''}`}>{formatDong(money.fundLeft)}</span>
+          <span className="text-[12px] text-muted">{money.fundAfter < 0 ? 'Thiếu (đã chi nhiều hơn góp)' : 'Còn lại sau khi trừ chi'}</span>
+          <span className={`text-[16.5px] font-bold ${money.fundAfter < 0 ? 'text-danger' : ''}`}>{formatDong(Math.abs(money.fundAfter))}</span>
         </Card>
       </div>
       <p className="m-0 text-[12.5px] text-muted">
