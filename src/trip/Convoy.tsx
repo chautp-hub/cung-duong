@@ -10,6 +10,8 @@ import { ConvoyMap, type Car } from './ConvoyMap'
 import { startSharing, stopSharing, useNow, useShare } from './liveShare'
 import { SosButton, useActiveAlerts } from './Sos'
 import { useTrip } from './TripContext'
+import { ReportDetail, ReportList, ReportSheet, useRoadReports } from './RoadReports'
+import { nearPoints } from '../lib/reports'
 
 export function Convoy() {
   const { members, vehicles, me, path, locked } = useTrip()
@@ -44,6 +46,14 @@ export function Convoy() {
     cars.push({ id: a.by, loc: { lat: a.lat, lng: a.lng }, name: a.name, initial: initialOf(a.name), color: tintOf(a.by), sos: true, me: a.by === me?.id })
   }
 
+  // Cảnh báo đường trong vòng 30 km quanh các xe đang chia sẻ vị trí.
+  const reports = useRoadReports()
+  const [reporting, setReporting] = useState(false)
+  const [openReport, setOpenReport] = useState<string | null>(null)
+  const freshLocs = Object.values(positions).filter((p) => isFresh(p, now))
+  const nearby = nearPoints(reports, freshLocs, 30_000)
+  const opened = reports.find((r) => r.id === openReport)
+
   const onRoad = Object.values(positions).filter((p) => isFresh(p, now)).length
   const rows = [...members].sort((a, b) => {
     const pa = positions[a.id]
@@ -57,7 +67,7 @@ export function Convoy() {
 
       {cars.length > 0 ? (
         <div className="relative">
-          <ConvoyMap cars={cars} fitKey={fitKey} />
+          <ConvoyMap cars={cars} fitKey={fitKey} reports={reports} onReport={setOpenReport} />
           <button type="button" onClick={() => setFitKey((k) => k + 1)} className="absolute bottom-3 left-3 h-10 rounded-md bg-card px-3.5 text-[14px] font-semibold text-sign shadow-md">
             Xem cả đoàn
           </button>
@@ -68,6 +78,13 @@ export function Convoy() {
           <span className="text-[15px] text-muted">Khi lên đường, mỗi người bật chia sẻ vị trí để cả đoàn thấy nhau trên bản đồ và biết xe nào tụt lại.</span>
         </Card>
       )}
+
+      <ReportList title={`${nearby.length} cảnh báo đường quanh đoàn`} items={nearby.map((x) => ({ report: x.report, where: `Cách ${formatDistance(x.meters)}` }))} onOpen={setOpenReport} />
+      <button type="button" onClick={() => setReporting(true)} className="btn-secondary">
+        Báo tình trạng đường
+      </button>
+      {reporting && <ReportSheet onClose={() => setReporting(false)} />}
+      {opened && <ReportDetail report={opened} onClose={() => setOpenReport(null)} />}
 
       {!locked && me && (
         <Card className="flex flex-col gap-2.5 p-4">
