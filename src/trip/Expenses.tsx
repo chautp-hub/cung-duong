@@ -23,7 +23,7 @@ export function Expenses() {
   const mine = [
     `Đã trả ${formatDong(me ? (money.spentBy[me.id] ?? 0) : 0)}`,
     myFund ? `góp quỹ ${formatDong(myFund)}` : '',
-    holding ? `đang giữ quỹ ${formatDong(holding)}` : '',
+    holding ? `đang giữ ${formatDong(holding)} tiền quỹ chưa tiêu` : '',
   ].filter(Boolean)
 
   return (
@@ -39,8 +39,8 @@ export function Expenses() {
           <div className={`grid border-t border-hairline ${trip.useFund && me ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {trip.useFund && (
               <Link to="../quy" relative="path" className="flex min-w-0 flex-col px-4 py-2.5">
-                <span className="text-[13px] text-muted">Quỹ còn ›</span>
-                <span className="display truncate text-[21px] leading-tight font-semibold text-sign">{formatDong(money.fundLeft)}</span>
+                <span className="text-[13px] text-muted">{money.fundAfter < 0 ? 'Quỹ thiếu' : 'Quỹ còn'} ›</span>
+                <span className={`display truncate text-[21px] leading-tight font-semibold ${money.fundAfter < 0 ? 'text-danger' : 'text-sign'}`}>{formatDong(Math.abs(money.fundAfter))}</span>
               </Link>
             )}
             {me && (

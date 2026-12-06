@@ -96,8 +96,8 @@ export function Settle() {
                 )
               })}
             </Card>
-            {trip.useFund && money.fundLeft !== 0 && (
-              <p className="m-0 text-[12px] text-muted">Quỹ còn {formatDong(money.fundLeft)} đang ở thủ quỹ, đã tính vào số dư của thủ quỹ.</p>
+            {trip.useFund && money.fundLeft > 0 && (
+              <p className="m-0 text-[12px] text-muted">Thủ quỹ đang giữ {formatDong(money.fundLeft)} tiền quỹ chưa tiêu, đã tính vào số dư của thủ quỹ.</p>
             )}
           </section>
         </>
