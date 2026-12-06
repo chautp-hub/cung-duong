@@ -78,13 +78,14 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   )
 }
 
-export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+/** `block`: giãn kín ô lưới, chữ dài thì xuống dòng (dùng trong lưới đều cột). */
+export function Chip({ active, onClick, children, block }: { active: boolean; onClick: () => void; children: ReactNode; block?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`h-9 shrink-0 rounded-md border px-3.5 text-[14px] font-semibold ${active ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+      className={`${block ? 'flex min-h-10 w-full min-w-0 items-center justify-center px-2 py-1.5 text-center leading-tight' : 'h-9 shrink-0 px-3.5'} rounded-md border text-[14px] font-semibold ${active ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
     >
       {children}
     </button>
