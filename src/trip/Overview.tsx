@@ -70,6 +70,16 @@ export function Overview() {
         <div className="road-line" />
       </header>
 
+      {dayIndex > days.length && (
+        <Link to="tom-tat" className="-mx-5 -mt-3.5 flex items-center gap-3 border-b border-edge bg-card px-5 py-3.5">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="display text-[20px] leading-tight font-semibold">Xem tóm tắt chuyến đi</span>
+            <span className="text-[14px] text-muted">Tổng km, chi phí và ảnh để khoe lên mạng</span>
+          </span>
+          <span className="text-[15px] font-semibold text-sign">Xem ›</span>
+        </Link>
+      )}
+
       <Link to="tat-toan" className="-mx-5 flex items-center justify-between border-b border-edge bg-card px-5 py-4">
         <span className="flex flex-col">
           <span className="text-[15px] text-muted">{myBalance >= 0 ? 'Bạn được nhận lại' : 'Bạn cần trả thêm'}</span>

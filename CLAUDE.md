@@ -86,6 +86,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Vị trí ảnh: GPS trong ảnh (`exifr`, tải khi cần) → điểm trên đường đã đi gần giờ chụp nhất (lệch ≤ 10 phút) → vị trí hiện tại
   nếu ảnh vừa chụp. iPhone có thể bỏ GPS khi chọn ảnh từ web; khi đó khớp theo giờ chụp.
 
+## Tóm tắt chuyến đi
+- `/t/:id/tom-tat` (`src/trip/Recap.tsx`, số liệu thuần ở `src/lib/recap.ts`): km mỗi ngày lấy GPS (đường dài nhất trong đoàn),
+  ngày không ghi thì theo lịch trình; chi phí mỗi người, mỗi km, hạng mục tốn nhất. Hiện ở mục Thêm và trên Tổng quan khi chuyến đã xong.
+- Ảnh chia sẻ 1080×1350 vẽ bằng canvas (`src/trip/recapPoster.ts`), màu lấy từ biến CSS của giao diện đang dùng; hình cung đường
+  chiếu thẳng toạ độ (`project`), không tải bản đồ nên không vướng CORS. Ảnh nhỏ trong nhật ký là data URL nên vẽ lên canvas được.
+
 ## Tài khoản
 - `/tai-khoan` (`src/screens/Account.tsx`): cài đặt chung của cả app, không thuộc chuyến nào: liên kết Google cho khách,
   SĐT người thân cho SOS, giao diện, cài app, Xe của tôi, đăng xuất. Mở từ hình đại diện ở trang chủ hoặc dòng Tài khoản
