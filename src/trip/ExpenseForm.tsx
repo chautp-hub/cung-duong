@@ -41,6 +41,9 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
   const [category, setCategory] = useState<CategoryId>(existing?.category ?? 'food')
   const [paidBy, setPaidBy] = useState<Payer>(existing?.paidBy ?? treasurerId ?? me?.id ?? allIds[0])
   const [date, setDate] = useState(existing?.date ?? defaultDate)
+  // Ngày chia đều thành hàng kín bề ngang: 4 ngày thì 2×2, nhiều hơn thì 3 cột; ngày ngoài chuyến (khoản cũ) thêm một ô.
+  const dateOptions: { n: number; date: string }[] = [...days.map((d) => ({ n: d.n, date: d.date })), ...(days.some((d) => d.date === date) ? [] : [{ n: 0, date }])]
+  const dateCols = dateOptions.length <= 3 ? dateOptions.length : dateOptions.length === 4 ? 2 : 3
   const [mode, setMode] = useState<Mode>(existing?.split.kind ?? 'equal')
   const [equalSet, setEqualSet] = useState<string[]>(existing?.split.kind === 'equal' ? existing.split.members : allIds)
   const [vehicleId, setVehicleId] = useState(existing?.split.kind === 'vehicle' ? existing.split.vehicleId : (vehicles[0]?.id ?? ''))
@@ -165,17 +168,19 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
         </Field>
         <div className="flex flex-col gap-1.5">
           <span className="text-[14px] font-medium text-muted">Ngày</span>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Ngày">
-            {days.map((d) => (
-              <Chip key={d.n} active={date === d.date} onClick={() => setDate(d.date)}>
-                N{d.n} · {shortDate(d.date)}
-              </Chip>
+          <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${dateCols}, minmax(0, 1fr))` }} role="group" aria-label="Ngày">
+            {dateOptions.map((d) => (
+              <button
+                key={d.date}
+                type="button"
+                aria-pressed={date === d.date}
+                onClick={() => setDate(d.date)}
+                className={`flex h-12 min-w-0 flex-col items-center justify-center rounded-md border leading-tight ${date === d.date ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+              >
+                <span className="text-[14px] font-bold">{d.n ? `Ngày ${d.n}` : 'Ngày khác'}</span>
+                <span className={`text-[12px] ${date === d.date ? 'text-white/80' : 'text-muted'}`}>{shortDate(d.date)}</span>
+              </button>
             ))}
-            {!days.some((d) => d.date === date) && (
-              <Chip active onClick={() => {}}>
-                {shortDate(date)}
-              </Chip>
-            )}
           </div>
         </div>
 
