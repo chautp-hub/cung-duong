@@ -96,12 +96,17 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
       <Section title="Thông tin y tế" hint="Để người cứu biết mà xử lý. Chỉ gửi đi khi bạn bật ô bên dưới và bấm SOS.">
         <div className="flex flex-col gap-1.5">
           <span className="text-[14px] font-medium text-muted">Nhóm máu</span>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Nhóm máu">
-            {['', ...BLOOD_TYPES].map((b) => (
-              <Chip key={b} active={medical.blood === b} onClick={() => setMedical({ blood: b })}>
-                {b || 'Chưa rõ'}
+          <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Nhóm máu">
+            {BLOOD_TYPES.map((b) => (
+              <Chip key={b} block active={medical.blood === b} onClick={() => setMedical({ blood: b })}>
+                {b}
               </Chip>
             ))}
+            <div className="col-span-4">
+              <Chip block active={medical.blood === ''} onClick={() => setMedical({ blood: '' })}>
+                Chưa rõ
+              </Chip>
+            </div>
           </div>
         </div>
         <Field label="Dị ứng">
@@ -142,9 +147,9 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
         {PREF_GROUPS.map((g) => (
           <div key={g.id} className="flex flex-col gap-2">
             <span className="text-[14px] font-semibold">{g.label}</span>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2">
               {g.items.map((i) => (
-                <Chip key={i.id} active={p.prefs.includes(i.id)} onClick={() => togglePref(i.id)}>
+                <Chip key={i.id} block active={p.prefs.includes(i.id)} onClick={() => togglePref(i.id)}>
                   {i.label}
                   {PRIVATE_PREFS.includes(i.id) ? ' 🔒' : ''}
                 </Chip>
