@@ -10,15 +10,15 @@ import { DEFAULT_AI_MODEL } from '../lib/ai'
 let appCheckReady: Promise<void> | null = null
 
 /**
- * Firebase AI Logic từ chối yêu cầu không có mã App Check (401). Bật App Check bằng reCAPTCHA v3 ngay trước lần hỏi
+ * Firebase AI Logic từ chối yêu cầu không có mã App Check (401). Bật App Check bằng Google Cloud Fraud Defense (reCAPTCHA Enterprise, gói miễn phí 10.000 lượt/tháng, không cần bật thanh toán) ngay trước lần hỏi
  * đầu tiên, để reCAPTCHA chỉ tải khi dùng AI. Không có khoá (chạy thử, emulator) thì bỏ qua.
  */
 function ensureAppCheck(): Promise<void> {
   const key = import.meta.env.VITE_RECAPTCHA_SITE_KEY
   if (!app || !key || import.meta.env.VITE_USE_EMULATORS === 'true') return Promise.resolve()
   const a = app
-  appCheckReady ??= import('firebase/app-check').then(({ initializeAppCheck, ReCaptchaV3Provider }) => {
-    initializeAppCheck(a, { provider: new ReCaptchaV3Provider(key), isTokenAutoRefreshEnabled: true })
+  appCheckReady ??= import('firebase/app-check').then(({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => {
+    initializeAppCheck(a, { provider: new ReCaptchaEnterpriseProvider(key), isTokenAutoRefreshEnabled: true })
   })
   return appCheckReady
 }

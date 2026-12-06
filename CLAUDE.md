@@ -140,8 +140,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Lịch trình (`AiPlan`, ai sửa được lịch trình): xem trước theo ngày, ngày đã có điểm dừng mặc định không chọn; khi thêm thì tìm vị trí
   từng chỗ bằng Photon (tuần tự, ưu tiên gần điểm trước), không thấy thì để chưa ghim. Checklist (`AiChecklist`): bỏ món trùng với món đã có.
 - AI Logic bắt buộc App Check (thiếu thì 401 "App Check token is invalid"). `ensureAppCheck` trong `src/data/ai.ts` bật App Check
-  bằng reCAPTCHA v3 (`VITE_RECAPTCHA_SITE_KEY` trong `.env.production`, khoá công khai) ngay trước lần hỏi đầu, nên reCAPTCHA chỉ tải khi dùng AI.
-  Khoá bí mật nằm ở Firebase Console → App Check, không ở repo.
+  bằng Google Cloud Fraud Defense (reCAPTCHA Enterprise; reCAPTCHA v3 "Classic" đã bị Firebase bỏ), khoá web dạng score trong cùng dự án,
+  `VITE_RECAPTCHA_SITE_KEY` trong `.env.production` (công khai), gọi ngay trước lần hỏi đầu nên reCAPTCHA chỉ tải khi dùng AI.
+  Miễn phí 10.000 lượt đánh giá/tháng, không cần bật thanh toán; mã App Check sống 1 ngày nên mỗi người khoảng 1 lượt/ngày.
 
 ## Hướng dẫn cài app
 - `src/lib/install.ts` nhận biết môi trường (đã cài, trình duyệt trong Facebook/Zalo/Messenger…, iOS, Android, máy tính)

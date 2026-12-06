@@ -8,7 +8,7 @@ interface ImportMetaEnv {
   readonly VITE_USE_EMULATORS?: string
   /** Model Gemini cho trợ lý AI; bỏ trống thì dùng DEFAULT_AI_MODEL. */
   readonly VITE_AI_MODEL?: string
-  /** Khoá trang (site key, công khai) reCAPTCHA v3 cho App Check của trợ lý AI. */
+  /** Khoá trang (site key, công khai) Fraud Defense (reCAPTCHA Enterprise) cho App Check của trợ lý AI. */
   readonly VITE_RECAPTCHA_SITE_KEY?: string
 }
 
