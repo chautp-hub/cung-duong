@@ -59,10 +59,11 @@ export async function reversePlace(loc: LatLng, signal?: AbortSignal): Promise<P
 /**
  * Máy Overpass có CORS, thử lần lượt. overpass-api.de trả 406 cho yêu cầu GET từ Safari trên iPhone (nginx chặn),
  * nên gửi POST dạng form (yêu cầu "đơn giản", không cần hỏi CORS trước) và để máy khác lên trước.
+ * 12/2026: mail.ru trả lời tốt; private.coffee hỏng cơ sở dữ liệu (runtime error open64).
  */
 const OVERPASS = [
-  'https://overpass.private.coffee/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
   'https://overpass-api.de/api/interpreter',
 ]
 const OVERPASS_TIMEOUT_MS = 15_000
