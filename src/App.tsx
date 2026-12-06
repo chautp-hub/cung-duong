@@ -23,6 +23,7 @@ import { Tools } from './screens/Tools'
 import { ProfileEdit } from './screens/ProfileEdit'
 import { RoadBook } from './screens/RoadBook'
 import { RoadAlerts } from './screens/RoadAlerts'
+import { Nearby } from './screens/Nearby'
 import { Explore, TemplateDetail } from './screens/Explore'
 import { Garage } from './screens/Garage'
 import { CarBook, ServiceForm } from './screens/CarService'
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/ca-nhan/so-cung-duong" element={<RoadBook />} />
           <Route path="/tai-khoan" element={<Navigate to="/ca-nhan" replace />} />
           <Route path="/canh-bao" element={<RoadAlerts />} />
+          <Route path="/quanh-day" element={<Nearby />} />
           <Route path="/kham-pha" element={<Explore />} />
           <Route path="/kham-pha/:templateId" element={<TemplateDetail />} />
           <Route path="/xe" element={<Garage />} />

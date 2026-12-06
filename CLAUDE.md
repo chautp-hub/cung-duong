@@ -103,6 +103,14 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Lịch trình lọc cảnh báo cách polyline của ngày ≤ 1,5 km (`nearRoute`, kèm km tính từ đầu ngày); Đoàn xe lọc trong 30 km quanh xe
   đang chia sẻ vị trí; Tổng quan hiện dải vàng khi hôm nay có cảnh báo trên đường.
 
+## Tìm quanh đây
+- `/quanh-day` (`src/screens/Nearby.tsx`, `?loai=` chọn sẵn): cây xăng, trạm sạc, sửa xe, bệnh viện, ATM, chỗ ngủ quanh vị trí GPS,
+  lấy từ OpenStreetMap qua Overpass API (miễn phí, không key; ODbL nên ghi "© OpenStreetMap"). Phần thuần `src/lib/nearby.ts`
+  (có test): thẻ OSM từng loại, câu hỏi Overpass, đọc kết quả (tên `name:vi` → `name` → hãng, giờ mở, SĐT), xếp gần trước.
+- `findNearby` (`src/lib/osm.ts`): 5 km, không có thì 20 km; giữ 10 phút theo ô ~1 km; máy chính lỗi thì hỏi máy dự phòng.
+  Khoảng cách theo đường chim bay; "Chỉ đường" mở Google Maps. Đoàn xe (đang đi) có link sang đây.
+  Máy chạy thử của Claude không gọi được Overpass: kiểm tra bằng `page.route` giả kết quả.
+
 ## Khám phá (chia sẻ, chép lịch trình)
 - Collection gốc `templates/{tripId}` (`src/lib/templates.ts`, `src/data/templates.ts`): id = id chuyến gốc, nên mỗi chuyến
   một bản, chỉ trưởng đoàn chuyến đó đăng được, đăng lại là ghi đè (giữ `copies`). Ai đăng nhập cũng đọc; người khác chỉ tăng `copies` thêm 1.
@@ -122,7 +130,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 ## Ba nhóm chức năng
 - Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với ba nhóm, không trộn lẫn:
   - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
-  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
+  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Tìm quanh đây (`/quanh-day`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
   - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
     và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), liên kết Google, giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.

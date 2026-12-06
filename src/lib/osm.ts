@@ -1,3 +1,4 @@
+import { NEARBY_RADII, overpassQuery, parseOverpass, type NearbyKind, type NearbyPlace, type OverpassElement } from './nearby'
 import { osrmUrl, parseOsrm, parsePhoton, type DayRoute, type LatLng, type OsrmResponse, type PhotonResponse, type PlaceSuggestion } from './geo'
 
 /**
@@ -5,6 +6,7 @@ import { osrmUrl, parseOsrm, parsePhoton, type DayRoute, type LatLng, type OsrmR
  * - Nền bản đồ: OpenFreeMap (vẽ bằng MapLibre GL, xem `TripMap`).
  * - Tìm địa điểm: Photon (photon.komoot.io), giới hạn trong khung Việt Nam.
  * - Quãng đường, giờ lái: OSRM của FOSSGIS (routing.openstreetmap.de).
+ * - Tìm quanh đây: Overpass API (overpass-api.de, máy dự phòng kumi.systems).
  * Các máy chủ này dùng chung, nên chỉ gọi khi cần (gõ có độ trễ, đường đi lưu lại trên Firestore).
  */
 export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
@@ -52,4 +54,39 @@ export async function computeRoute(points: LatLng[]): Promise<DayRoute | null> {
 export async function reversePlace(loc: LatLng, signal?: AbortSignal): Promise<PlaceSuggestion | null> {
   const params = new URLSearchParams({ lat: String(loc.lat), lon: String(loc.lng), limit: '1' })
   return parsePhoton(await getJson<PhotonResponse>(`https://photon.komoot.io/reverse?${params}`, 'Tìm tên địa điểm', signal))[0] ?? null
+}
+
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+const nearbyCache = new Map<string, { at: number; radius: number; places: NearbyPlace[] }>()
+
+/**
+ * Chỗ quanh vị trí: tìm 5 km, không có thì 20 km. Kết quả giữ 10 phút theo ô ~1 km, để đổi qua lại giữa các loại
+ * không phải hỏi lại máy chủ. Máy chủ chính lỗi thì hỏi máy dự phòng.
+ */
+export async function findNearby(kind: NearbyKind, at: LatLng, signal?: AbortSignal): Promise<{ radius: number; places: NearbyPlace[] }> {
+  const key = `${kind}|${at.lat.toFixed(2)}|${at.lng.toFixed(2)}`
+  const hit = nearbyCache.get(key)
+  if (hit && Date.now() - hit.at < 10 * 60_000) return hit
+  let radius = NEARBY_RADII[0]
+  let places: NearbyPlace[] = []
+  for (radius of NEARBY_RADII) {
+    const q = encodeURIComponent(overpassQuery(kind, at, radius))
+    let res: { elements?: OverpassElement[] } | null = null
+    let lastErr: unknown = null
+    for (const base of OVERPASS) {
+      try {
+        res = await getJson<{ elements?: OverpassElement[] }>(`${base}?data=${q}`, 'Overpass', signal)
+        break
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') throw e
+        lastErr = e
+      }
+    }
+    if (!res) throw lastErr
+    places = parseOverpass(kind, at, res.elements ?? [])
+    if (places.length) break
+  }
+  const out = { at: Date.now(), radius, places }
+  nearbyCache.set(key, out)
+  return out
 }
