@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
+import { useGoBack } from '../useGoBack'
 import { newId, remove, setAt, update } from '../data/ops'
 import type { Car } from '../lib/cars'
 import { today } from '../lib/dates'
@@ -100,7 +101,7 @@ export function FuelForm() {
 }
 
 function FuelFormInner({ base, car, entries, odoNow, existing }: { base: string; car: Car; entries: FuelEntry[]; odoNow: number | null; existing?: FuelEntry }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const back = `/xe/${car.id}?xem=xang`
   const [date, setDate] = useState(existing?.date ?? today())
   const [odo, setOdo] = useState(existing ? vi(existing.odo) : '')
@@ -125,7 +126,7 @@ function FuelFormInner({ base, car, entries, odoNow, existing }: { base: string;
     const entry: Omit<FuelEntry, 'id'> = { date, odo: odoNum!, liters: litersNum!, amount: amountNum!, full, station: station.trim() }
     setAt(`${base}/fuel/${id}`, entry)
     syncCar(base, car, [...entries.filter((e) => e.id !== id), { id, ...entry }])
-    navigate(back, { replace: true })
+    goBack(back)
   }
 
   return (
@@ -179,7 +180,7 @@ function FuelFormInner({ base, car, entries, odoNow, existing }: { base: string;
                 if (!confirm('Xoá lần đổ xăng này?')) return
                 remove(`${base}/fuel/${existing.id}`)
                 syncCar(base, car, entries.filter((e) => e.id !== existing.id))
-                navigate(back, { replace: true })
+                goBack(back)
               }}
             >
               Xoá
