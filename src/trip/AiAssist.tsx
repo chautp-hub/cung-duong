@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { askJson } from '../data/ai'
 import { addPlanStops, newId, setAt } from '../data/ops'
 import type { ChecklistItem, Stop, StopPlace } from '../data/types'
@@ -42,17 +42,25 @@ function Status({ children, tone = 'muted' }: { children: ReactNode; tone?: 'mut
 }
 
 /** Tìm vị trí cho tên chỗ AI đưa: thử cả chuỗi, không thấy thì thử đoạn đầu, ưu tiên gần điểm trước. */
+/**
+ * Mỗi chỗ tối đa 6 giây (cả hai lần thử): máy chủ Photon dùng chung có lúc không trả lời, không được để màn hình treo.
+ * Quá giờ hay lỗi thì để chưa ghim.
+ */
 async function locate(q: string, near: LatLng | null): Promise<StopPlace | null> {
   const tries = [q, q.split(',')[0]].map((x) => x.trim()).filter((x, i, a) => x.length > 1 && a.indexOf(x) === i)
-  for (const t of tries) {
-    try {
-      const hit = (await searchPlaces(t, near))[0]
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), 6000)
+  try {
+    for (const t of tries) {
+      const hit = (await searchPlaces(t, near, ctl.signal))[0]
       if (hit) return { id: hit.id, lat: hit.lat, lng: hit.lng, name: hit.name, address: hit.address }
-    } catch {
-      return null
     }
+    return null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
   }
-  return null
 }
 
 /** Trợ lý lên lịch trình: hỏi Gemini, xem trước theo ngày, chọn ngày rồi thêm (tự ghim vị trí qua Photon). */
@@ -82,6 +90,7 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
   const [plan, setPlan] = useState<AiStop[]>([])
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [progress, setProgress] = useState('')
+  const skip = useRef(false)
 
   async function ask() {
     setState('loading')
@@ -102,13 +111,21 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
 
   async function add() {
     setState('adding')
+    skip.current = false
     const chosen = plan.filter((s) => picked.has(s.day))
     let near: LatLng | null = stops.find((s) => s.place)?.place ?? null
+    // AI hay lặp tên chỗ (ăn tối, nghỉ đêm cùng một thị trấn): tìm một lần.
+    const cache = new Map<string, StopPlace | null>()
     const out = []
     for (let i = 0; i < chosen.length; i++) {
       const s = chosen[i]
       setProgress(`Đang ghim vị trí ${i + 1}/${chosen.length}…`)
-      const place = s.place && navigator.onLine ? await locate(s.place, near) : null
+      const key = s.place.toLowerCase()
+      let place: StopPlace | null = null
+      if (s.place && !skip.current && navigator.onLine) {
+        if (!cache.has(key)) cache.set(key, await locate(s.place, near))
+        place = cache.get(key) ?? null
+      }
       if (place) near = place
       out.push({ day: s.day, time: s.time, name: s.name, kind: s.kind, note: s.note, place })
     }
@@ -180,7 +197,14 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
           ))}
           <p className="m-0 text-[12.5px] text-muted">{DISCLAIMER}</p>
           <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-col gap-2 border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
-            {state === 'adding' && <Status>{progress}</Status>}
+            {state === 'adding' && (
+              <div className="flex items-center justify-between gap-3">
+                <Status>{progress}</Status>
+                <button type="button" className="shrink-0 text-[14.5px] font-semibold text-sign" onClick={() => (skip.current = true)}>
+                  Bỏ qua, thêm ngay
+                </button>
+              </div>
+            )}
             <button type="button" className="btn-primary" disabled={!count || state === 'adding'} onClick={add}>
               {count ? `Thêm ${count} điểm dừng` : 'Chọn ít nhất một ngày'}
             </button>
