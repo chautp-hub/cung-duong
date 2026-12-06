@@ -82,7 +82,7 @@ export function Overview() {
             </svg>
           </Link>
           <span className="flex gap-2">
-            {isLeader && (
+            {isLeader && can.manage && (
               <Link to="thong-tin" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
                 Sửa
               </Link>

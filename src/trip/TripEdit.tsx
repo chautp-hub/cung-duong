@@ -13,7 +13,7 @@ import { useTrip } from './TripContext'
  * rút ngắn chuyến thì điểm dừng ở các ngày bị cắt được giữ lại nhưng ẩn, kéo dài lại là hiện.
  */
 export function TripEdit() {
-  const { trip, isLeader, fund, path, can } = useTrip()
+  const { trip, isLeader, fund, path, can, phase } = useTrip()
   const stops = useCollectionData<Stop>(path('stops'))
   const goBack = useGoBack()
   const [name, setName] = useState(trip.name)
@@ -39,7 +39,7 @@ export function TripEdit() {
   const valid = name.trim() && days >= 1 && days <= 60
 
   function save() {
-    if (!valid) return
+    if (!valid || !can.manage) return
     update(path(), {
       name: name.trim(),
       startDate,
@@ -64,6 +64,13 @@ export function TripEdit() {
           save()
         }}
       >
+        {!can.manage && (
+          <p className="m-0 rounded-lg bg-amber-soft px-4 py-3 text-[14px] text-amber-ink">
+            {phase === 'cancelled' ? 'Chuyến đã huỷ' : 'Chuyến đã đi xong'} nên thông tin chuyến chỉ còn xem.
+            {trip.status === 'settled' ? ' Sổ đã chốt.' : ` Cần sửa thì ${phase === 'cancelled' ? 'khôi phục' : 'mở lại'} chuyến ở Tổng quan.`}
+          </p>
+        )}
+        <fieldset disabled={!can.manage} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
         <Field label="Tên chuyến">
           <input className={inputCls} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
         </Field>
@@ -75,7 +82,7 @@ export function TripEdit() {
             <input type="date" className={inputCls} value={endDate} min={startDate} disabled={can.editDates === 'none'} onChange={(e) => setEnd(e.target.value)} />
           </Field>
         </div>
-        {can.editDates !== 'both' && (
+        {can.manage && can.editDates !== 'both' && (
           <p className="m-0 -mt-2 text-[13px] text-muted">
             {can.editDates === 'end' ? 'Chuyến đang đi: không đổi ngày đi (lịch trình sẽ lệch), chỉ kéo dài hoặc rút ngày về.' : 'Chuyến đã đi xong hoặc đã huỷ: không đổi ngày.'}
           </p>
@@ -112,9 +119,12 @@ export function TripEdit() {
           </span>
           <input type="checkbox" checked={membersCanEditPlan} onChange={(e) => setMembersEdit(e.target.checked)} className="size-5.5 shrink-0 accent-road" />
         </label>
-        <button className="btn-primary" disabled={!valid}>
-          Lưu thay đổi
-        </button>
+        </fieldset>
+        {can.manage && (
+          <button className="btn-primary" disabled={!valid}>
+            Lưu thay đổi
+          </button>
+        )}
       </form>
     </>
   )

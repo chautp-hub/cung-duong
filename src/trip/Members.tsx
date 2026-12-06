@@ -14,7 +14,8 @@ import { ShareChoices } from '../screens/ProfileShare'
 const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer: 'Thủ quỹ', member: '' }
 
 export function Members() {
-  const { trip, members, vehicles, isLeader, me, path, vehicleRiders, can } = useTrip()
+  const { trip, members, vehicles, isLeader, me, path, vehicleRiders, can, phase } = useTrip()
+  const phaseCanReopen = isLeader && trip.status !== 'settled'
   const [editing, setEditing] = useState<string | null>(null)
   const link = `${location.origin}/j/${trip.inviteCode}`
   const groups = [
@@ -35,7 +36,12 @@ export function Members() {
     <>
       <TopBar title="Thành viên" back=".." right={<span className="text-[13px] text-muted">{members.length} người · {vehicles.length} xe</span>} />
 
-      {!can.invite && <p className="m-0 text-[14px] text-muted">Chuyến đã huỷ nên không mời thêm người.</p>}
+      {!can.manage && (
+        <p className="m-0 text-[14px] text-muted">
+          {phase === 'cancelled' ? 'Chuyến đã huỷ nên không mời thêm người, không' : 'Chuyến đã đi xong nên không'} đổi xe, vai trò, không bỏ người ra. Mỗi người vẫn sửa được tên, số điện thoại, tài khoản nhận tiền
+          {phaseCanReopen ? '. Cần sửa thì trưởng đoàn mở lại chuyến ở Tổng quan.' : '.'}
+        </p>
+      )}
       {can.invite && (
       <>
       <Card className="flex items-center gap-2.5 py-2.5 pr-3 pl-4">
@@ -103,7 +109,7 @@ export function Members() {
         </div>
       ))}
 
-      {isLeader && <AddPlaceholder />}
+      {isLeader && can.manage && <AddPlaceholder />}
       <VehicleEditor />
 
       <Card className="flex flex-col">
@@ -114,7 +120,7 @@ export function Members() {
           </span>
           <input
             type="checkbox"
-            disabled={!isLeader}
+            disabled={!isLeader || !can.manage}
             checked={trip.membersCanEditPlan}
             onChange={(e) => update(path(), { membersCanEditPlan: e.target.checked })}
             className="size-5.5 accent-road"
@@ -126,7 +132,7 @@ export function Members() {
 }
 
 function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
-  const { me, isLeader, vehicles, path, members } = useTrip()
+  const { me, isLeader, vehicles, path, members, can } = useTrip()
   const self = m.id === me?.id
   const canEdit = self || isLeader
   const [name, setName] = useState(m.name)
@@ -156,7 +162,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
       </Field>
       {vehicles.length > 0 && (
         <Field label="Đi xe">
-          <select className={inputCls} value={m.vehicleId ?? ''} onChange={(e) => update(path(`members/${m.id}`), { vehicleId: e.target.value || null })}>
+          <select className={inputCls} disabled={!can.manage} value={m.vehicleId ?? ''} onChange={(e) => update(path(`members/${m.id}`), { vehicleId: e.target.value || null })}>
             <option value="">Chưa xếp</option>
             {vehicles.map((v) => (
               <option key={v.id} value={v.id}>
@@ -178,7 +184,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
       </Field>
       <input className={inputCls} inputMode="numeric" placeholder="Số tài khoản" value={account} onChange={(e) => setAccount(e.target.value)} aria-label="Số tài khoản" />
       <input className={inputCls} placeholder="Tên chủ tài khoản (không dấu)" value={holder} onChange={(e) => setHolder(e.target.value)} aria-label="Tên chủ tài khoản" />
-      {isLeader && m.role !== 'leader' && (
+      {isLeader && can.manage && m.role !== 'leader' && (
         <Field label="Vai trò">
           <select
             className={inputCls}
@@ -198,7 +204,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
       <button onClick={save} className="btn-primary h-11!">
         Lưu
       </button>
-      {isLeader && !self && m.role !== 'leader' && <RemoveMemberButton m={m} onDone={onDone} />}
+      {isLeader && can.manage && !self && m.role !== 'leader' && <RemoveMemberButton m={m} onDone={onDone} />}
     </div>
   )
 }
@@ -226,12 +232,12 @@ function AddPlaceholder() {
 }
 
 function VehicleEditor() {
-  const { vehicles, isLeader, path } = useTrip()
+  const { vehicles, isLeader, path, can } = useTrip()
   const { user } = useAuth()
-  const myCars = useMyCars(isLeader ? user?.uid : undefined)
+  const myCars = useMyCars(isLeader && can.manage ? user?.uid : undefined)
   const [name, setName] = useState('')
   const [plate, setPlate] = useState('')
-  if (!isLeader) return null
+  if (!isLeader || !can.manage) return null
   const unused = myCars.data.filter((c) => !vehicles.some((v) => v.carId === c.id))
   return (
     <Card className="flex flex-col gap-2.5 p-4">

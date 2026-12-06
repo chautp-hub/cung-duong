@@ -67,12 +67,13 @@ export function phaseActions(phase: TripPhase, o: { locked: boolean; startsToday
 }
 
 /**
- * Dữ liệu ghi lên chuyến khi chuyển trạng thái. Chuyển về đúng trạng thái theo ngày thì xoá chọn tay,
- * để app tự chuyển khi tới ngày; huỷ thì lưu ngày giờ và lý do, khôi phục thì xoá.
+ * Dữ liệu ghi lên chuyến khi chuyển trạng thái. Kế hoạch, đang đi mà đúng theo ngày thì xoá chọn tay,
+ * để app tự chuyển khi tới ngày; đã đi xong, huỷ thì luôn lưu (luật Firestore dựa vào đó để khoá sửa).
+ * Huỷ thì lưu ngày giờ và lý do, khôi phục thì xoá.
  */
 export function phasePatch(to: TripPhase, t: { startDate: string; endDate: string }, today: string, now: number, reason = ''): Record<string, unknown> {
   if (to === 'cancelled') return { phase: 'cancelled', cancelledAt: now, cancelReason: reason.trim().slice(0, 200) }
-  return { phase: to === phaseByDate(t.startDate, t.endDate, today) ? null : to, cancelledAt: null, cancelReason: '' }
+  return { phase: to !== 'done' && to === phaseByDate(t.startDate, t.endDate, today) ? null : to, cancelledAt: null, cancelReason: '' }
 }
 
 export interface TripAbilities {
@@ -98,6 +99,8 @@ export interface TripAbilities {
   /** Ngày đi, ngày về sửa được: cả hai, chỉ ngày về (đang đi thì kéo dài), hay không. */
   editDates: 'both' | 'end' | 'none'
   invite: boolean
+  /** Quản lý chuyến: sửa thông tin chuyến, xe, ngân sách; đổi vai trò, xếp xe, thêm hộ, bỏ người. Đi xong, huỷ thì chỉ xem. */
+  manage: boolean
 }
 
 /**
@@ -125,5 +128,6 @@ export function tripAbilities(phase: TripPhase, o: { locked: boolean; hasMoney: 
     checklist: planning || going,
     editDates: !open ? 'none' : planning ? 'both' : going ? 'end' : 'none',
     invite: !cancelled,
+    manage: open && (planning || going),
   }
 }
