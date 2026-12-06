@@ -15,6 +15,8 @@ import { nearRoute } from '../lib/reports'
 import { ShareTemplate } from './ShareTemplate'
 import { AiPlan } from './AiAssist'
 import { SharePlan } from './SharePlan'
+import { useTripWeather } from './useWeather'
+import { WeatherLine } from './WeatherLine'
 
 export function Itinerary() {
   const { trip, path, canEditPlan, isLeader } = useTrip()
@@ -26,6 +28,7 @@ export function Itinerary() {
   const [editing, setEditing] = useState<Stop | 'new' | null>(null)
 
   const plan = useMemo(() => planDay(stops.data, day), [stops.data, day])
+  const weather = useTripWeather(stops.data, trip.startDate, trip.endDate)
   const route = routeFor(plan, saved.data.find((d) => d.id === String(day)))
   const list = plan.stops
   useAutoRoute(day, plan, route, canEditPlan && !stops.loading && !saved.loading)
@@ -88,11 +91,19 @@ export function Itinerary() {
             className={`flex flex-col items-center rounded-md border px-2 py-1.5 ${days.length <= 4 ? 'min-w-0 flex-1' : 'w-[calc((100%-1.5rem)/3.6)] shrink-0'} ${d.n === day ? 'border-road bg-road text-white' : 'border-edge-strong bg-card'}`}
           >
             <span className="display text-[18px] leading-tight font-semibold">Ngày {d.n}</span>
-            <span className={`whitespace-nowrap text-[13px] ${d.n === day ? 'text-white/70' : 'text-muted'}`}>{shortDate(d.date)}</span>
+            <span className={`whitespace-nowrap text-[13px] ${d.n === day ? 'text-white/70' : 'text-muted'}`}>
+              {shortDate(d.date)}
+              {weather.days.get(d.n) && (
+                <span className="ml-1" role="img" aria-label={weather.days.get(d.n)!.label}>
+                  {weather.days.get(d.n)!.warnings.length ? '⚠️' : weather.days.get(d.n)!.icon}
+                </span>
+              )}
+            </span>
           </button>
         ))}
       </div>
 
+      {(list.length > 0 || weather.days.has(day)) && <WeatherLine wx={weather.days.get(day)} availableFrom={weather.availableFrom} />}
       {mapPoints.length > 0 && <TripMap points={mapPoints} polyline={route?.polyline} reports={onRouteReports} onReport={setOpenReport} />}
       <ReportList title={`${onRoute.length} cảnh báo trên đường ngày ${day}`} items={onRoute.map((x) => ({ report: x.report, where: alongText(x.along, x.off) }))} onOpen={setOpenReport} />
       {opened && <ReportDetail report={opened} onClose={() => setOpenReport(null)} />}
