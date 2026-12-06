@@ -181,5 +181,7 @@ export function aiErrorText(e: unknown): string {
   if (status === 429 || /429|quota|RESOURCE_EXHAUSTED/i.test(msg)) return 'Trợ lý AI đang hết lượt miễn phí. Thử lại sau ít phút.'
   if (status === 404 || /not found|is not supported/i.test(msg)) return 'Model AI không còn dùng được. Cần cập nhật app.'
   if (/no-api-key|no-app-id|no-project-id/i.test(msg)) return 'App chưa cấu hình Firebase đầy đủ cho trợ lý AI.'
-  return 'Trợ lý AI chưa trả lời được. Thử lại sau.'
+  // Kèm lỗi gốc (rút gọn) để người dùng chụp màn hình gửi khi cần sửa.
+  const detail = msg.replace(/^\s*AI\/[\w-]+\s*/, '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 160)
+  return `Trợ lý AI chưa trả lời được. Thử lại sau.${detail ? ` (${detail})` : ''}`
 }
