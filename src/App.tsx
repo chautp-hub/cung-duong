@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { Budget } from './trip/Budget'
 import { Checklist } from './trip/Checklist'
@@ -18,6 +18,8 @@ import { CreateTrip } from './screens/CreateTrip'
 import { Home } from './screens/Home'
 import { Join } from './screens/Join'
 import { Account } from './screens/Account'
+import { Tools } from './screens/Tools'
+import { RoadAlerts } from './screens/RoadAlerts'
 import { Explore, TemplateDetail } from './screens/Explore'
 import { Garage } from './screens/Garage'
 import { CarBook, ServiceForm } from './screens/CarService'
@@ -31,7 +33,10 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/tao-chuyen" element={<CreateTrip />} />
           <Route path="/j/:code" element={<Join />} />
-          <Route path="/tai-khoan" element={<Account />} />
+          <Route path="/tien-ich" element={<Tools />} />
+          <Route path="/ca-nhan" element={<Account />} />
+          <Route path="/tai-khoan" element={<Navigate to="/ca-nhan" replace />} />
+          <Route path="/canh-bao" element={<RoadAlerts />} />
           <Route path="/kham-pha" element={<Explore />} />
           <Route path="/kham-pha/:templateId" element={<TemplateDetail />} />
           <Route path="/xe" element={<Garage />} />

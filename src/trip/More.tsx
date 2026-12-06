@@ -1,15 +1,10 @@
-import { Link, useLocation } from 'react-router'
-import { useAuth } from '../auth/AuthProvider'
 import { formatDong } from '../lib/format'
-import { Avatar, Card, RowLink, TopBar } from '../ui'
-import { InstallRow } from '../InstallGuide'
+import { Card, RowLink, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { TripDanger } from './TripDanger'
 
 export function More() {
   const { trip, members, money, locked } = useTrip()
-  const { user } = useAuth()
-  const { pathname } = useLocation()
   return (
     <>
       <TopBar title="Thêm" />
@@ -23,18 +18,7 @@ export function More() {
         <RowLink to="../checklist" title="Checklist đồ mang theo" />
       </Card>
       <Card className="overflow-hidden">
-        <InstallRow />
         <RowLink to="/" title="Chuyến khác" sub="Về danh sách chuyến" />
-        <Link to="/tai-khoan" state={{ from: pathname }} className="flex min-h-[60px] items-center gap-3 px-4 py-2">
-          {user && <Avatar name={user.displayName || 'Khách'} id={user.uid} size={34} />}
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[16px] font-semibold">Tài khoản</span>
-            <span className={`truncate text-[13.5px] ${user?.isAnonymous ? 'font-medium text-amber-ink' : 'text-muted'}`}>
-              {user?.isAnonymous ? 'Đang là khách · lưu bằng Google' : 'Giao diện, SĐT người thân, đăng xuất'}
-            </span>
-          </span>
-          <span className="text-muted">›</span>
-        </Link>
       </Card>
       <TripDanger />
     </>
