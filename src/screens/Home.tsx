@@ -47,7 +47,10 @@ export function Home() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Logo size={34} />
-              <span className="display text-[22px] font-semibold">Cung đường</span>
+              <span className="flex flex-col">
+                <span className="display text-[22px] leading-tight font-semibold">Cung đường</span>
+                <span className="text-[13px] leading-tight text-line">Cuộc đời là những chuyến đi</span>
+              </span>
             </div>
           </div>
           <h1 className="display m-0 text-[36px] leading-tight font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
