@@ -71,20 +71,22 @@ export function Itinerary() {
   return (
     <>
       <TopBar title="Lịch trình" />
+      {/* Tối đa 4 ngày thì chia đều cả hàng; dài hơn thì mỗi nút rộng bằng nhau và vuốt ngang, nút thứ năm ló ra một nửa để biết còn. */}
       <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist">
         {days.map((d) => (
           <button
             key={d.n}
+            ref={d.n === day ? (el) => el?.scrollIntoView({ inline: 'nearest', block: 'nearest' }) : undefined}
             role="tab"
             aria-selected={d.n === day}
             onClick={() => {
               setDay(d.n)
               setEditing(null)
             }}
-            className={`flex shrink-0 flex-col items-start rounded-md border px-3.5 py-1.5 ${d.n === day ? 'border-road bg-road text-white' : 'border-edge-strong bg-card'}`}
+            className={`flex flex-col items-center rounded-md border px-2 py-1.5 ${days.length <= 4 ? 'min-w-0 flex-1' : 'w-[calc((100%-1.5rem)/3.6)] shrink-0'} ${d.n === day ? 'border-road bg-road text-white' : 'border-edge-strong bg-card'}`}
           >
             <span className="display text-[18px] leading-tight font-semibold">Ngày {d.n}</span>
-            <span className={`text-[13px] ${d.n === day ? 'text-white/70' : 'text-muted'}`}>{shortDate(d.date)}</span>
+            <span className={`whitespace-nowrap text-[13px] ${d.n === day ? 'text-white/70' : 'text-muted'}`}>{shortDate(d.date)}</span>
           </button>
         ))}
       </div>
