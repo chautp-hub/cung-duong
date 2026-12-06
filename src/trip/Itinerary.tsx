@@ -5,7 +5,7 @@ import { STOP_PRESETS, type DayDoc, type Stop } from '../data/types'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
 import { formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, type DayRoute, type LatLng } from '../lib/geo'
 import { computeRoute } from '../lib/osm'
-import { Card, Chip, Empty, Field, inputCls, KmPost, TopBar } from '../ui'
+import { Chip, Empty, Field, inputCls, KmPost, TopBar } from '../ui'
 import { placeName, planDay, routeFor, type DayPlan } from './dayRoute'
 import { LocationField, type LocationValue } from './LocationField'
 import { TripMap, type MapPoint } from './TripMap'
@@ -117,12 +117,8 @@ export function Itinerary() {
                   )}
                 </div>
                 <div className={`min-w-0 ${last ? 'pb-2' : 'pb-5'}`}>
-                  {editing !== 'new' && editing?.id === s.id ? (
-                    <StopForm day={day} stop={s} near={near} onDone={() => setEditing(null)} />
-                  ) : (
-                    <StopRow stop={s} canEdit={canEditPlan} onEdit={() => setEditing(s)} />
-                  )}
-                                    {nextLeg(i) && (
+                  <StopRow stop={s} canEdit={canEditPlan} onEdit={() => setEditing(s)} />
+                  {nextLeg(i) && (
                     <p className="m-0 mt-3 text-[14px] text-muted">
                       {formatDistance(nextLeg(i)!.distanceMeters)} tới điểm sau, khoảng {formatDuration(nextLeg(i)!.durationSec)}
                     </p>
@@ -134,14 +130,21 @@ export function Itinerary() {
         </ol>
       )}
 
-      {canEditPlan &&
-        (editing === 'new' ? (
-          <StopForm day={day} near={near} onDone={() => setEditing(null)} />
-        ) : (
-          <button onClick={() => setEditing('new')} className="btn-secondary">
-            Thêm điểm dừng
-          </button>
-        ))}
+      {canEditPlan && (
+        <button onClick={() => setEditing('new')} className="btn-secondary">
+          + Thêm điểm dừng
+        </button>
+      )}
+      {editing && (
+        <StopForm
+          key={editing === 'new' ? 'new' : editing.id}
+          day={day}
+          dayLabel={`Ngày ${day} · ${shortDate(days.find((d) => d.n === day)?.date ?? '')}`}
+          stop={editing === 'new' ? undefined : editing}
+          near={near}
+          onDone={() => setEditing(null)}
+        />
+      )}
     </>
   )
 }
@@ -184,7 +187,13 @@ function StopRow({ stop: s, canEdit, onEdit }: { stop: Stop; canEdit: boolean; o
   )
 }
 
-function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?: LatLng | null; onDone: () => void }) {
+let pendingBack: number | undefined
+
+/**
+ * Thêm hoặc sửa điểm dừng: trang phủ kín màn hình, nút Lưu luôn ở đáy (trên iPhone bàn phím không che).
+ * Mở bằng state trong Lịch trình nên không đổi URL; nút quay lại của trình duyệt được bắt để đóng trang.
+ */
+function StopForm({ day, dayLabel, stop, near, onDone }: { day: number; dayLabel: string; stop?: Stop; near?: LatLng | null; onDone: () => void }) {
   const { path } = useTrip()
   // Điểm dừng cũ: tên là tên chỗ, chưa có nội dung riêng.
   const legacy = Boolean(stop?.place && !stop.place.name)
@@ -197,48 +206,94 @@ function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?
   })
   const preset = STOP_PRESETS.find((p) => p.label === name.trim())
   const title = name.trim() || loc.place?.name || ''
+  const done = useRef(onDone)
+  useEffect(() => {
+    done.current = onDone
+  })
+
+  // Khoá cuộn trang phía sau; nút quay lại (vuốt lề trên iPhone) đóng trang thay vì rời Lịch trình.
+  useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    // Đóng rồi mở lại ngay (StrictMode, đổi điểm dừng) thì dùng lại mục lịch sử cũ, không đẩy thêm.
+    clearTimeout(pendingBack)
+    if (!history.state?.sheet) history.pushState({ ...history.state, sheet: true }, '')
+    const onPop = () => done.current()
+    window.addEventListener('popstate', onPop)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('popstate', onPop)
+      pendingBack = window.setTimeout(() => history.state?.sheet && history.back())
+    }
+  }, [])
+
+  function save() {
+    if (!title) return
+    const id = stop?.id ?? newId(path('stops'))
+    setAt(path(`stops/${id}`), {
+      day,
+      name: title,
+      time,
+      kind: preset?.kind ?? stop?.kind ?? 'Khác',
+      note: note.trim(),
+      order: stop?.order ?? Date.now(),
+      place: loc.place ? { id: loc.place.id, lat: loc.place.lat, lng: loc.place.lng, address: loc.place.address, name: loc.place.name ?? '' } : null,
+      link: loc.link,
+    })
+    onDone()
+  }
 
   return (
-    <Card className="flex flex-col gap-3 p-4">
+    <div role="dialog" aria-modal="true" aria-label={stop ? 'Sửa điểm dừng' : 'Thêm điểm dừng'} className="fixed inset-0 z-50 flex flex-col bg-paper text-ink">
+      <header className="flex items-center gap-2 border-b border-edge bg-card px-2 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
+        <button type="button" onClick={onDone} aria-label="Đóng" className="flex size-11 shrink-0 items-center justify-center text-muted">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="display truncate text-[22px] leading-tight font-bold">{stop ? 'Sửa điểm dừng' : 'Thêm điểm dừng'}</span>
+          <span className="text-[13.5px] text-muted">{dayLabel}</span>
+        </span>
+      </header>
+
       <form
-        className="flex flex-col gap-3"
+        id="stop-form"
+        className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pt-5 pb-8"
         onSubmit={(e) => {
           e.preventDefault()
-          if (!title) return
-          const id = stop?.id ?? newId(path('stops'))
-          setAt(path(`stops/${id}`), {
-            day,
-            name: title,
-            time,
-            kind: preset?.kind ?? stop?.kind ?? 'Khác',
-            note: note.trim(),
-            order: stop?.order ?? Date.now(),
-            place: loc.place ? { id: loc.place.id, lat: loc.place.lat, lng: loc.place.lng, address: loc.place.address, name: loc.place.name ?? '' } : null,
-            link: loc.link,
-          })
-          onDone()
+          save()
         }}
       >
-        <Field label="Nội dung">
-          <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nghỉ ăn trưa" autoFocus={!stop} />
-        </Field>
-        <div className="-mx-4 -mt-1 flex gap-1.5 overflow-x-auto px-4 pb-1" aria-label="Gợi ý nội dung">
-          {STOP_PRESETS.map((p) => (
-            <Chip key={p.label} active={name.trim() === p.label} onClick={() => setName(p.label)}>
-              {p.label}
-            </Chip>
-          ))}
-        </div>
-        <LocationField value={loc} onChange={setLoc} near={near} />
-        <div className="grid grid-cols-2 gap-2">
-          <Field label="Giờ">
+        <section className="flex flex-col gap-2.5">
+          <Field label="Làm gì">
+            <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nghỉ ăn trưa, ngắm cảnh…" autoFocus={!stop} enterKeyHint="next" />
+          </Field>
+          <div className="flex flex-wrap gap-1.5" aria-label="Gợi ý">
+            {STOP_PRESETS.map((p) => (
+              <Chip key={p.label} active={name.trim() === p.label} onClick={() => setName(p.label)}>
+                {p.label}
+              </Chip>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <LocationField value={loc} onChange={setLoc} near={near} />
+        </section>
+
+        <section className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">
+          <Field label="Giờ đến">
             <input type="time" className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} />
           </Field>
           <Field label="Ghi chú">
-            <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="SĐT, đặt trước…" />
+            <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="SĐT, đặt bàn…" />
           </Field>
-        </div>
-        <div className="flex gap-2">
+        </section>
+      </form>
+
+      <footer className="border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        <div className="mx-auto flex max-w-xl gap-2">
           {stop && (
             <button
               type="button"
@@ -248,19 +303,16 @@ function StopForm({ day, stop, near, onDone }: { day: number; stop?: Stop; near?
                   onDone()
                 }
               }}
-              className="h-11 rounded-[14px] px-4 text-[15px] font-semibold text-danger"
+              className="btn-secondary w-24! shrink-0 text-danger!"
             >
               Xoá
             </button>
           )}
-          <button type="button" onClick={onDone} className="btn-secondary h-11! flex-1">
-            Huỷ
-          </button>
-          <button className="btn-primary h-11! flex-1" disabled={!title}>
-            Lưu
+          <button form="stop-form" className="btn-primary flex-1" disabled={!title}>
+            {title ? `Lưu ${title.length > 22 ? 'điểm dừng' : title}` : 'Nhập nội dung hoặc vị trí'}
           </button>
         </div>
-      </form>
-    </Card>
+      </footer>
+    </div>
   )
 }
