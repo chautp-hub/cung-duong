@@ -284,3 +284,44 @@ describe('cảnh báo đường', () => {
     await assertSucceeds(deleteDoc(doc(db('minh'), 'reports/r1')))
   })
 })
+
+describe('lịch trình chia sẻ', () => {
+  const tpl = (by: string, over: Record<string, unknown> = {}) => ({
+    title: 'Vòng cung Hà Giang',
+    region: 'Hà Giang',
+    summary: '',
+    days: 3,
+    km: 320,
+    stops: [{ day: 1, time: '', name: 'Xuất phát', kind: 'Khác', note: '', place: null }],
+    by,
+    byName: 'Minh',
+    at: Date.now(),
+    copies: 0,
+    ...over,
+  })
+
+  it('chỉ trưởng đoàn đăng lịch trình của chuyến mình, ai đăng nhập cũng xem', async () => {
+    await seed()
+    await assertFails(setDoc(doc(db('tuan'), 'templates/hg'), tpl('tuan')))
+    await assertFails(setDoc(doc(db('minh'), 'templates/khac'), tpl('minh')))
+    await assertFails(setDoc(doc(db('minh'), 'templates/hg'), tpl('minh', { copies: 99 })))
+    await assertFails(setDoc(doc(db('minh'), 'templates/hg'), tpl('minh', { stops: [] })))
+    await assertFails(setDoc(doc(db('minh'), 'templates/hg'), tpl('minh', { tripId: 'hg' })))
+    await assertSucceeds(setDoc(doc(db('minh'), 'templates/hg'), tpl('minh')))
+    await assertSucceeds(getDoc(doc(db('nguoila'), 'templates/hg')))
+    await assertFails(getDoc(doc(db(), 'templates/hg')))
+  })
+
+  it('người khác chỉ tăng lượt chép thêm 1; chủ sửa được nhưng giữ lượt chép; chỉ chủ gỡ', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'templates/hg'), tpl('minh', { copies: 4 }))
+    })
+    await assertSucceeds(updateDoc(doc(db('lan'), 'templates/hg'), { copies: 5 }))
+    await assertFails(updateDoc(doc(db('lan'), 'templates/hg'), { copies: 50 }))
+    await assertFails(updateDoc(doc(db('lan'), 'templates/hg'), { title: 'Của Lan' }))
+    await assertFails(setDoc(doc(db('minh'), 'templates/hg'), tpl('minh', { copies: 0 })))
+    await assertSucceeds(setDoc(doc(db('minh'), 'templates/hg'), tpl('minh', { copies: 5, title: 'Hà Giang 3 ngày' })))
+    await assertFails(deleteDoc(doc(db('lan'), 'templates/hg')))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'templates/hg')))
+  })
+})

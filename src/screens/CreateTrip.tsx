@@ -1,17 +1,28 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
-import { createTrip } from '../data/ops'
+import { copyTemplateStops, createTrip } from '../data/ops'
+import { useTemplate } from '../data/templates'
 import { addDays, daysBetween, today } from '../lib/dates'
-import { Field, inputCls, TopBar } from '../ui'
+import { templateDays, type TemplateDoc } from '../lib/templates'
+import { Card, Field, inputCls, TopBar } from '../ui'
 import { Screen } from './Home'
 
 export function CreateTrip() {
+  const [params] = useSearchParams()
+  const mau = params.get('mau')
+  const template = useTemplate(mau)
+  if (mau && template.loading) return null
+  return <CreateTripForm key={template.data?.id ?? 'blank'} template={template.data} />
+}
+
+function CreateTripForm({ template }: { template: TemplateDoc | null }) {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [name, setName] = useState('')
+  const span = template ? Math.max(template.days, templateDays(template.stops)) : 4
+  const [name, setName] = useState(template?.title ?? '')
   const [startDate, setStart] = useState(addDays(today(), 7))
-  const [endDate, setEnd] = useState(addDays(today(), 10))
+  const [endDate, setEnd] = useState(addDays(today(), 7 + span - 1))
   const [origin, setOrigin] = useState('')
   const [useFund, setUseFund] = useState(true)
   const [myName, setMyName] = useState(user?.displayName ?? '')
@@ -22,7 +33,17 @@ export function CreateTrip() {
   if (!user) return null
   return (
     <Screen>
-      <TopBar title="Tạo chuyến mới" back="/" />
+      <TopBar title="Tạo chuyến mới" back={template ? true : '/'} />
+      {template && (
+        <Card className="flex flex-col gap-0.5 border-sign/40 p-4">
+          <span className="text-[13px] font-semibold tracking-wide text-sign uppercase">Theo lịch trình</span>
+          <span className="display text-[20px] font-semibold">{template.title}</span>
+          <span className="text-[14px] text-muted">
+            {template.stops.length} điểm dừng trong {span} ngày được chép vào chuyến. Bạn sửa, thêm, bớt thoải mái sau khi tạo.
+          </span>
+          {days < span && days >= 1 && <span className="text-[14px] font-semibold text-amber-ink">Chuyến ngắn hơn lịch trình: điểm dừng sau ngày {days} sẽ không được chép.</span>}
+        </Card>
+      )}
       <form
         className="flex flex-1 flex-col gap-4"
         onSubmit={(e) => {
@@ -36,7 +57,10 @@ export function CreateTrip() {
             useFund,
             membersCanEditPlan: true,
           })
-          navigate(`/t/${id}/thanh-vien`, { replace: true })
+          if (template) {
+            copyTemplateStops(id, template.stops.filter((st) => st.day <= days), { id: template.id, countCopy: !template.curated && template.by !== user.uid })
+            navigate(`/t/${id}/lich-trinh`, { replace: true })
+          } else navigate(`/t/${id}/thanh-vien`, { replace: true })
         }}
       >
         <Field label="Tên chuyến">

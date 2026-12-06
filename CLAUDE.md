@@ -100,6 +100,15 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Lịch trình lọc cảnh báo cách polyline của ngày ≤ 1,5 km (`nearRoute`, kèm km tính từ đầu ngày); Đoàn xe lọc trong 30 km quanh xe
   đang chia sẻ vị trí; Tổng quan hiện dải vàng khi hôm nay có cảnh báo trên đường.
 
+## Khám phá (chia sẻ, chép lịch trình)
+- Collection gốc `templates/{tripId}` (`src/lib/templates.ts`, `src/data/templates.ts`): id = id chuyến gốc, nên mỗi chuyến
+  một bản, chỉ trưởng đoàn chuyến đó đăng được, đăng lại là ghi đè (giữ `copies`). Ai đăng nhập cũng đọc; người khác chỉ tăng `copies` thêm 1.
+- Chỉ chia sẻ điểm dừng (giờ, tên, vị trí, ghi chú), không có tiền, người, ảnh, link riêng. Rules không kiểm được từng phần tử
+  của mảng `stops`, nên mọi chỗ đọc mẫu đều qua `normalize`/`cleanTemplateStops` trước khi hiện hoặc ghi vào chuyến.
+- `/kham-pha` (danh sách, tìm không dấu), `/kham-pha/:id` (chi tiết), `/tao-chuyen?mau=id` tạo chuyến rồi chép điểm dừng
+  (`copyTemplateStops`, ghi sau batch tạo chuyến để máy chủ đã thấy mình là trưởng đoàn). Nút chia sẻ ở cuối Lịch trình.
+- Gợi ý soạn sẵn nằm trong code (`src/lib/curated.ts`, `curated: true`), không có trên máy chủ, không đếm lượt chép.
+
 ## Tài khoản
 - `/tai-khoan` (`src/screens/Account.tsx`): cài đặt chung của cả app, không thuộc chuyến nào: liên kết Google cho khách,
   SĐT người thân cho SOS, giao diện, cài app, Xe của tôi, đăng xuất. Mở từ hình đại diện ở trang chủ hoặc dòng Tài khoản

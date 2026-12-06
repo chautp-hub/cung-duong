@@ -12,6 +12,7 @@ import { TripMap, type MapPoint } from './TripMap'
 import { useTrip } from './TripContext'
 import { alongText, ReportDetail, ReportList, useRoadReports } from './RoadReports'
 import { nearRoute } from '../lib/reports'
+import { ShareTemplate } from './ShareTemplate'
 
 export function Itinerary() {
   const { trip, path, canEditPlan } = useTrip()
@@ -148,6 +149,7 @@ export function Itinerary() {
           + Thêm điểm dừng
         </button>
       )}
+      <ShareTemplate stops={stops.data} days={saved.data} />
       {editing && (
         <StopForm
           key={editing === 'new' ? 'new' : editing.id}

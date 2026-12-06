@@ -7,7 +7,7 @@ import { ago } from '../lib/convoy'
 import { db } from '../lib/firebase'
 import { formatDistance, googleMapsPlaceUrl } from '../lib/geo'
 import { isActive, kindOf, newReport, REPORT_KINDS, vote, type ReportKind, type RoadReport } from '../lib/reports'
-import { inputCls } from '../ui'
+import { BottomSheet, inputCls } from '../ui'
 import { locateOnce, useNow } from './liveShare'
 
 // ---- Dữ liệu ----
@@ -67,22 +67,6 @@ export function syncReportMarkers(ml: typeof import('maplibre-gl'), map: MlMap, 
 
 // ---- Giao diện ----
 
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-xl bg-card px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-ink"
-      >
-        {children}
-      </div>
-    </div>
-  )
-}
-
 /** Báo tình trạng đường tại vị trí hiện tại. */
 export function ReportSheet({ onClose }: { onClose: () => void }) {
   const { user } = useAuth()
@@ -100,7 +84,7 @@ export function ReportSheet({ onClose }: { onClose: () => void }) {
   const ready = Boolean(kind && loc && loc !== 'wait' && user)
 
   return (
-    <Sheet title="Báo tình trạng đường" onClose={onClose}>
+    <BottomSheet title="Báo tình trạng đường" onClose={onClose}>
       <div className="flex flex-col gap-1">
         <h2 className="display m-0 text-[26px] leading-tight font-bold">Báo tình trạng đường</h2>
         <p className={`m-0 text-[14px] ${loc === null ? 'font-medium text-danger' : 'text-muted'}`}>
@@ -149,7 +133,7 @@ export function ReportSheet({ onClose }: { onClose: () => void }) {
           Gửi cảnh báo
         </button>
       </div>
-    </Sheet>
+    </BottomSheet>
   )
 }
 
@@ -162,7 +146,7 @@ export function ReportDetail({ report: r, onClose }: { report: RoadReport; onClo
   const myVote = user ? (r.still.includes(user.uid) ? 'still' : r.gone.includes(user.uid) ? 'gone' : null) : null
   const left = Math.max(0, Math.round((r.expiresAt - now) / 3_600_000))
   return (
-    <Sheet title={k.label} onClose={onClose}>
+    <BottomSheet title={k.label} onClose={onClose}>
       <div className="flex items-start gap-3">
         <svg width="44" height="40" viewBox="0 0 34 31" aria-hidden="true" className="shrink-0">
           <path d="M17 2 L32 28 H2 Z" fill={k.color} stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
@@ -207,7 +191,7 @@ export function ReportDetail({ report: r, onClose }: { report: RoadReport; onClo
       <a href={googleMapsPlaceUrl(r)} target="_blank" rel="noreferrer" className="text-center text-[15px] font-semibold text-sign">
         Xem chỗ này trên Google Maps ↗
       </a>
-    </Sheet>
+    </BottomSheet>
   )
 }
 

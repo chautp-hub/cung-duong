@@ -6,6 +6,7 @@ import {
   doc,
   getDoc,
   getDocsFromServer,
+  increment,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -14,6 +15,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import type { Trip } from './types'
+import { stopsFromTemplate, type TemplateDoc, type TemplateStop } from '../lib/templates'
 
 function fs() {
   if (!db) throw new Error('Chưa kết nối Firebase')
@@ -138,4 +140,25 @@ export async function leaveTrip(tripId: string, uid: string) {
 /** Bỏ khỏi trang chủ một chuyến mình không còn xem được (đã bị xoá khỏi chuyến hoặc chuyến đã bị xoá). */
 export function forgetTrip(uid: string, tripId: string) {
   fire(setDoc(doc(fs(), 'users', uid), { tripIds: arrayRemove(tripId) }, { merge: true }))
+}
+
+/** Đăng (hoặc đăng lại) lịch trình của chuyến lên Khám phá. Đăng lại giữ nguyên lượt chép. */
+export function publishTemplate(tripId: string, t: Omit<TemplateDoc, 'id' | 'copies' | 'curated'>, copies: number) {
+  fire(setDoc(doc(fs(), 'templates', tripId), { ...t, copies }))
+}
+
+export function unpublishTemplate(tripId: string) {
+  remove(`templates/${tripId}`)
+}
+
+/**
+ * Chép điểm dừng của mẫu vào chuyến vừa tạo. Ghi sau lần tạo chuyến: máy chủ xử lý theo thứ tự,
+ * nên lúc này mình đã là trưởng đoàn. Mẫu của người khác thì tăng lượt chép.
+ */
+export function copyTemplateStops(tripId: string, stops: TemplateStop[], from: { id: string; countCopy: boolean }) {
+  const d = fs()
+  const b = writeBatch(d)
+  for (const s of stopsFromTemplate(stops)) b.set(doc(collection(d, 'trips', tripId, 'stops')), s)
+  fire(b.commit())
+  if (from.countCopy) fire(updateDoc(doc(d, 'templates', from.id), { copies: increment(1) }))
 }

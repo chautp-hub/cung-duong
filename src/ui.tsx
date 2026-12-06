@@ -139,3 +139,20 @@ export function KmPost({ value, cap = 'Km', size = 64, className = '' }: { value
     </span>
   )
 }
+
+/** Khung trượt từ đáy màn hình; chạm nền tối để đóng. */
+export function BottomSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[92dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-xl bg-card px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-ink"
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
