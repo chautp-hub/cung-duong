@@ -14,6 +14,7 @@ import { alongText, ReportDetail, ReportList, useRoadReports } from './RoadRepor
 import { nearRoute } from '../lib/reports'
 import { ShareTemplate } from './ShareTemplate'
 import { AiPlan } from './AiAssist'
+import { SharePlan } from './SharePlan'
 
 export function Itinerary() {
   const { trip, path, canEditPlan, isLeader } = useTrip()
@@ -71,7 +72,7 @@ export function Itinerary() {
 
   return (
     <>
-      <TopBar title="Lịch trình" />
+      <TopBar title="Lịch trình" right={stops.data.length > 0 && <SharePlan stops={stops.data} saved={saved.data} day={day} />} />
       {/* Tối đa 4 ngày thì chia đều cả hàng; dài hơn thì mỗi nút rộng bằng nhau và vuốt ngang, nút thứ năm ló ra một nửa để biết còn. */}
       <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist">
         {days.map((d) => (
