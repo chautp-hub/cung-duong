@@ -87,3 +87,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - `src/lib/install.ts` nhận biết môi trường (đã cài, trình duyệt trong Facebook/Zalo/Messenger…, iOS, Android, máy tính)
   và giữ sự kiện `beforeinstallprompt`; `src/InstallGuide.tsx` có nút nổi, dòng trong mục Thêm và bảng hướng dẫn từng bước.
 - Đã chạy dạng app thì không hiện gì. Bấm "Để sau" thì ẩn nút nổi 7 ngày (`cd.installDismissedAt`), mục Thêm vẫn còn.
+
+## Xoá chuyến, xoá thành viên
+- Trưởng đoàn xoá chuyến ở cuối mục Thêm (`src/trip/TripDanger.tsx`, `deleteTrip` trong `ops.ts`). Không có Cloud Functions,
+  nên máy trưởng đoàn tự xoá từng document và cần có mạng: đánh dấu `status: 'deleting'` trước (luật cho trưởng đoàn xoá mọi
+  dữ liệu con, kể cả đường đi của người khác và chi tiêu đã chốt sổ), rồi xoá các collection con, `photoFull` theo id của `photos`,
+  cuối cùng là thành viên, mã mời, chuyến. Hỏng giữa chừng thì bấm xoá lại.
+- Trưởng đoàn bỏ một người ra (`removeMember`); thành viên tự rời (`leaveTrip`); trưởng đoàn không tự rời được.
+  Người còn có tên trong khoản chi, góp quỹ hay tất toán thì chưa xoá được (`src/lib/members.ts`), để sổ tiền không lệch.
+- Không sửa được `users/{uid}.tripIds` của người khác: trang chủ của họ gặp lỗi quyền khi đọc chuyến thì tự bỏ chuyến (`forgetTrip`).

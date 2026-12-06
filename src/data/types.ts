@@ -8,7 +8,8 @@ export interface Trip {
   name: string
   ownerId: string
   inviteCode: string
-  status: 'planning' | 'settled'
+  /** `deleting`: trưởng đoàn đang xoá chuyến; luật cho phép xoá mọi dữ liệu con. */
+  status: 'planning' | 'settled' | 'deleting'
   startDate: string // YYYY-MM-DD
   endDate: string
   origin?: string

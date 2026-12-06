@@ -4,6 +4,7 @@ import { formatDong } from '../lib/format'
 import { Card, RowLink, TopBar } from '../ui'
 import { InstallRow } from '../InstallGuide'
 import { useTrip } from './TripContext'
+import { TripDanger } from './TripDanger'
 
 export function More() {
   const { trip, members, money, locked } = useTrip()
@@ -39,6 +40,7 @@ export function More() {
           Đăng xuất
         </button>
       </Card>
+      <TripDanger />
     </>
   )
 }

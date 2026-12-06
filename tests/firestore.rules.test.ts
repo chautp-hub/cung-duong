@@ -218,3 +218,36 @@ describe('nhật ký đổ xăng', () => {
     await assertFails(getDoc(doc(db('lan'), 'users/minh/cars/c1/fuel/f1')))
   })
 })
+
+describe('xoá chuyến, xoá thành viên', () => {
+  it('trưởng đoàn bỏ người khác ra; thành viên không bỏ được ai; ai cũng tự rời, trừ trưởng đoàn', async () => {
+    await seed()
+    await assertFails(deleteDoc(doc(db('tuan'), 'trips/hg/members/lan')))
+    await assertFails(deleteDoc(doc(db('minh'), 'trips/hg/members/minh')))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'trips/hg/members/lan')))
+    await assertSucceeds(deleteDoc(doc(db('tuan'), 'trips/hg/members/tuan')))
+    await assertFails(getDoc(doc(db('tuan'), 'trips/hg')))
+  })
+
+  it('chỉ khi đánh dấu đang xoá, trưởng đoàn mới xoá được dữ liệu của người khác, rồi xoá cả chuyến', async () => {
+    await seed('settled')
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'trips/hg/tracks/tuan_2026-12-13'), { points: 'abc' })
+    })
+    const d = db('minh')
+    await assertFails(deleteDoc(doc(d, 'trips/hg/tracks/tuan_2026-12-13')))
+    await assertFails(deleteDoc(doc(d, 'trips/hg/expenses/e1')))
+    await assertFails(updateDoc(doc(db('lan'), 'trips/hg'), { status: 'deleting' }))
+    await assertSucceeds(updateDoc(doc(d, 'trips/hg'), { status: 'deleting' }))
+    await assertFails(deleteDoc(doc(db('lan'), 'trips/hg/tracks/tuan_2026-12-13')))
+    await assertSucceeds(deleteDoc(doc(d, 'trips/hg/tracks/tuan_2026-12-13')))
+    await assertSucceeds(deleteDoc(doc(d, 'trips/hg/expenses/e1')))
+    const b = writeBatch(d)
+    b.delete(doc(d, 'trips/hg/members/lan'))
+    b.delete(doc(d, 'trips/hg/members/tuan'))
+    b.delete(doc(d, 'invites/HG27QX'))
+    b.delete(doc(d, 'trips/hg'))
+    b.delete(doc(d, 'trips/hg/members/minh'))
+    await assertSucceeds(b.commit())
+  })
+})

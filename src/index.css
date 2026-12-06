@@ -52,6 +52,11 @@ body {
   min-height: 100dvh;
 }
 
+/* fieldset mặc định rộng theo nội dung (min-inline-size: min-content), làm cả trang tràn ngang. */
+fieldset {
+  min-width: 0;
+}
+
 /* iPhone: ô ngày/giờ có bề rộng tối thiểu riêng, tràn sang ô bên cạnh trong lưới hai cột. */
 input[type='date'],
 input[type='time'] {
