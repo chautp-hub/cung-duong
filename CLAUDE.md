@@ -141,6 +141,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Điểm dừng gắn số ngày, nên dời ngày đi thì cả lịch trình dời; rút ngắn chuyến thì điểm dừng ngày bị cắt bị ẩn, không xoá.
   Đổi tên thì đổi cả `invites/{code}.tripName` (`renameInvite`; luật chỉ cho trưởng đoàn sửa đúng trường này).
 
+## Gửi lịch trình (Zalo, Messenger)
+- Nút "Gửi" ở đầu Lịch trình (mọi thành viên): `src/trip/SharePlan.tsx`, nội dung soạn ở `planText` (`src/trip/planText.ts`, có test).
+  Chữ thường, không markdown (Zalo không hiểu), cả chuyến hoặc một ngày, tuỳ chọn kèm link Google Maps từng điểm và ghi chú.
+- `navigator.share` chỉ gửi `text`, không gửi `url` riêng: Zalo, Messenger lấy url làm nội dung và bỏ phần chữ.
+  Không kèm link mời (link mời cho vào chuyến, xem cả chi phí).
+
 ## Trợ lý AI
 - Gemini qua Firebase AI Logic, nhà cung cấp Gemini Developer API (gói miễn phí, chạy trên Spark, không gắn thẻ).
   Phải bật AI Logic trong Firebase Console thì mới gọi được; chưa bật thì app báo "chưa được bật", mọi chức năng khác vẫn chạy.
