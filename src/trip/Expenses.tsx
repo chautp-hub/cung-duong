@@ -4,7 +4,7 @@ import { CATEGORIES, categoryOf } from '../data/types'
 import { shortDate } from '../lib/dates'
 import { formatDong } from '../lib/format'
 import { FUND } from '../lib/money'
-import { Card, Chip, Empty, TopBar } from '../ui'
+import { Card, Empty, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 
 export function Expenses() {
@@ -62,14 +62,18 @@ export function Expenses() {
       </Card>
       {money.error && <p className="m-0 rounded-xl bg-amber-soft p-3 text-[13px] text-amber-ink">Chưa tính được số dư: {money.error}</p>}
 
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5">
-        <Chip active={filter === 'all'} onClick={() => setFilter('all')}>
-          Tất cả
-        </Chip>
-        {CATEGORIES.map((c) => (
-          <Chip key={c.id} active={filter === c.id} onClick={() => setFilter(c.id)}>
-            {c.label}
-          </Chip>
+      <div className="flex gap-1.5" role="group" aria-label="Lọc theo hạng mục">
+        {[{ id: 'all', short: 'Tất cả', label: 'Tất cả' }, ...CATEGORIES].map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setFilter(c.id)}
+            aria-pressed={filter === c.id}
+            aria-label={c.label}
+            className={`h-9 min-w-0 flex-auto rounded-md border px-1.5 text-[13.5px] font-semibold whitespace-nowrap ${filter === c.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+          >
+            {c.short}
+          </button>
         ))}
       </div>
 

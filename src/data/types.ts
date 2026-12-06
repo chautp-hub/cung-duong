@@ -138,11 +138,12 @@ export interface Stop {
 export type DayDoc = import('../lib/geo').DayRoute & { id: string }
 
 export const CATEGORIES = [
-  { id: 'fuel', label: 'Xăng dầu', abbr: 'X' },
-  { id: 'toll', label: 'Phí BOT', abbr: 'B' },
-  { id: 'lodging', label: 'Lưu trú', abbr: 'L' },
-  { id: 'food', label: 'Ăn uống', abbr: 'Ă' },
-  { id: 'tickets', label: 'Vé & khác', abbr: 'V' },
+  // `short`: nhãn ngắn cho hàng lọc ở màn Chi phí, để cả hàng vừa một màn điện thoại.
+  { id: 'fuel', label: 'Xăng dầu', short: 'Xăng', abbr: 'X' },
+  { id: 'toll', label: 'Phí BOT', short: 'BOT', abbr: 'B' },
+  { id: 'lodging', label: 'Lưu trú', short: 'Lưu trú', abbr: 'L' },
+  { id: 'food', label: 'Ăn uống', short: 'Ăn uống', abbr: 'Ă' },
+  { id: 'tickets', label: 'Vé & khác', short: 'Khác', abbr: 'V' },
 ] as const
 export type CategoryId = (typeof CATEGORIES)[number]['id']
 export const categoryOf = (id: string) => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[4]
