@@ -2,55 +2,78 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { CATEGORIES, categoryOf } from '../data/types'
 import { shortDate } from '../lib/dates'
-import { formatBalance, formatDong } from '../lib/format'
+import { formatDong } from '../lib/format'
 import { FUND } from '../lib/money'
-import { Card, Chip, Empty, TopBar } from '../ui'
+import { Card, Empty, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 
 export function Expenses() {
-  const { trip, expenses, money, me, memberName, locked } = useTrip()
+  const { trip, expenses, fund, money, me, memberName, locked, treasurerId } = useTrip()
   const [filter, setFilter] = useState<string>('all')
   const shown = filter === 'all' ? expenses : expenses.filter((e) => e.category === filter)
   const groups = new Map<string, typeof shown>()
   for (const e of shown) groups.set(e.date, [...(groups.get(e.date) ?? []), e])
-  const myBalance = me && money.balances ? money.balances[me.id] : 0
+  const myBalance = me && money.balances ? (money.balances[me.id] ?? 0) : 0
+  // Cách ra số dư: đã trả + góp quỹ − phần của mình − quỹ đang giữ (thủ quỹ giữ phần quỹ còn lại).
+  const myFund = me ? fund.filter((f) => f.memberId === me.id).reduce((s, f) => s + f.amount, 0) : 0
+  const holding = me && trip.useFund && treasurerId === me.id ? money.fundLeft : 0
+  const mine = [
+    `Đã trả ${formatDong(me ? (money.spentBy[me.id] ?? 0) : 0)}`,
+    myFund ? `góp quỹ ${formatDong(myFund)}` : '',
+    holding ? `đang giữ quỹ ${formatDong(holding)}` : '',
+  ].filter(Boolean)
 
   return (
     <>
       <TopBar title="Chi phí" right={<Link to="../tat-toan" relative="path" className="text-[15px] font-semibold text-sign">Tất toán</Link>} />
 
-      <section className="-mx-5 flex flex-col gap-3 border-y border-edge bg-card px-5 py-4">
-        <div className="flex items-end justify-between gap-3">
-          <span className="flex flex-col">
-            <span className="text-[15px] text-muted">Cả đoàn đã chi</span>
-            <span className="display text-[40px] leading-none font-bold">{formatDong(money.totalSpent)}</span>
-          </span>
-          {trip.useFund && (
-            <Link to="../quy" relative="path" className="flex flex-col items-end text-right">
-              <span className="text-[14px] text-muted">Quỹ còn</span>
-              <span className="display text-[20px] leading-tight font-semibold text-sign">{formatDong(money.fundLeft)}</span>
-            </Link>
-          )}
+      <Card className="overflow-hidden">
+        <div className="flex flex-col px-4 pt-3.5 pb-3">
+          <span className="text-[14px] text-muted">Cả đoàn đã chi</span>
+          <span className="display text-[38px] leading-tight font-bold">{formatDong(money.totalSpent)}</span>
         </div>
-        {me && (
-          <div className="flex items-center justify-between gap-3 border-t border-hairline pt-3">
-            <span className="text-[14px] text-muted">
-              Phần của bạn {formatDong(money.owedBy[me.id] ?? 0)}, bạn đã trả {formatDong(money.spentBy[me.id] ?? 0)}
-            </span>
-            <span className={`display shrink-0 text-[20px] font-semibold whitespace-nowrap ${myBalance > 0 ? 'text-go' : myBalance < 0 ? 'text-amber-ink' : ''}`}>{formatBalance(myBalance)}</span>
+        {(trip.useFund || me) && (
+          <div className={`grid border-t border-hairline ${trip.useFund && me ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {trip.useFund && (
+              <Link to="../quy" relative="path" className="flex min-w-0 flex-col px-4 py-2.5">
+                <span className="text-[13px] text-muted">Quỹ còn ›</span>
+                <span className="display truncate text-[21px] leading-tight font-semibold text-sign">{formatDong(money.fundLeft)}</span>
+              </Link>
+            )}
+            {me && (
+              <div className={`flex min-w-0 flex-col px-4 py-2.5 ${trip.useFund ? 'border-l border-hairline' : ''}`}>
+                <span className="text-[13px] text-muted">Phần của bạn</span>
+                <span className="display truncate text-[21px] leading-tight font-semibold">{formatDong(money.owedBy[me.id] ?? 0)}</span>
+              </div>
+            )}
           </div>
         )}
-      </section>
+        {me && money.balances && (
+          <div className={`flex flex-col gap-0.5 border-t px-4 py-2.5 ${myBalance > 0 ? 'border-go/20 bg-go/8' : myBalance < 0 ? 'border-amber/40 bg-amber-soft' : 'border-hairline'}`}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[15px] font-semibold">{myBalance > 0 ? 'Bạn được nhận lại' : myBalance < 0 ? 'Bạn cần trả thêm' : 'Bạn đã đủ phần'}</span>
+              {myBalance !== 0 && (
+                <span className={`display shrink-0 text-[22px] leading-tight font-bold whitespace-nowrap ${myBalance > 0 ? 'text-go' : 'text-amber-ink'}`}>{formatDong(Math.abs(myBalance))}</span>
+              )}
+            </div>
+            <span className="text-[13px] text-muted">{mine.join(' · ')}</span>
+          </div>
+        )}
+      </Card>
       {money.error && <p className="m-0 rounded-xl bg-amber-soft p-3 text-[13px] text-amber-ink">Chưa tính được số dư: {money.error}</p>}
 
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5">
-        <Chip active={filter === 'all'} onClick={() => setFilter('all')}>
-          Tất cả
-        </Chip>
-        {CATEGORIES.map((c) => (
-          <Chip key={c.id} active={filter === c.id} onClick={() => setFilter(c.id)}>
-            {c.label}
-          </Chip>
+      <div className="flex gap-1.5" role="group" aria-label="Lọc theo hạng mục">
+        {[{ id: 'all', short: 'Tất cả', label: 'Tất cả' }, ...CATEGORIES].map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setFilter(c.id)}
+            aria-pressed={filter === c.id}
+            aria-label={c.label}
+            className={`h-9 min-w-0 flex-auto rounded-md border px-1.5 text-[13.5px] font-semibold whitespace-nowrap ${filter === c.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+          >
+            {c.short}
+          </button>
         ))}
       </div>
 
