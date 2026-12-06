@@ -79,3 +79,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   trong `photoFull/{id}` (dưới 1 MB một document; luật chặn ảnh quá cỡ). Xem lưới chỉ tải ảnh nhỏ.
 - Vị trí ảnh: GPS trong ảnh (`exifr`, tải khi cần) → điểm trên đường đã đi gần giờ chụp nhất (lệch ≤ 10 phút) → vị trí hiện tại
   nếu ảnh vừa chụp. iPhone có thể bỏ GPS khi chọn ảnh từ web; khi đó khớp theo giờ chụp.
+
+## Hướng dẫn cài app
+- `src/lib/install.ts` nhận biết môi trường (đã cài, trình duyệt trong Facebook/Zalo/Messenger…, iOS, Android, máy tính)
+  và giữ sự kiện `beforeinstallprompt`; `src/InstallGuide.tsx` có nút nổi, dòng trong mục Thêm và bảng hướng dẫn từng bước.
+- Đã chạy dạng app thì không hiện gì. Bấm "Để sau" thì ẩn nút nổi 7 ngày (`cd.installDismissedAt`), mục Thêm vẫn còn.

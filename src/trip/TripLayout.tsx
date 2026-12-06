@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { startSharing, wasSharing } from './liveShare'
 import { SosAlerts } from './Sos'
 import { TripProvider, useTrip } from './TripContext'
+import { InstallPill } from '../InstallGuide'
 
 const TABS = [
   { to: '', label: 'Tổng quan', icon: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
@@ -45,6 +46,7 @@ export function TripLayout() {
         <main className={`flex flex-1 flex-col gap-3.5 px-5 pt-[max(env(safe-area-inset-top),1.25rem)] ${isForm ? 'pb-[max(env(safe-area-inset-bottom),1.25rem)]' : 'pb-24'}`}>
           <Outlet />
         </main>
+        {/^\/t\/[^/]+\/?$/.test(pathname) && <InstallPill bottom="calc(max(env(safe-area-inset-bottom),0.4rem) + 4.75rem)" />}
         {!isForm && (
           <nav aria-label="Điều hướng chuyến" className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-card pb-[max(env(safe-area-inset-bottom),0.4rem)]">
             <div className="mx-auto grid max-w-md grid-cols-5 px-1">

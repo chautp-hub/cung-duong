@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { joinTrip, lookupInvite } from '../data/ops'
 import { Field, inputCls } from '../ui'
+import { InstallPill } from '../InstallGuide'
 import { Logo, Screen } from './Home'
 
 /** Mở từ link mời: /j/MC28KD */
@@ -55,6 +56,7 @@ export function Join() {
         </div>
         <div className="road-line" />
       </div>
+      <InstallPill inline />
       {loading ? null : !user ? (
         <>
           <button onClick={() => void signInAsGuest()} className="btn-primary">
