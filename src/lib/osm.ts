@@ -57,41 +57,42 @@ export async function reversePlace(loc: LatLng, signal?: AbortSignal): Promise<P
 }
 
 /**
- * Máy Overpass có CORS, thử lần lượt. overpass-api.de trả 406 cho yêu cầu GET từ Safari trên iPhone (nginx chặn),
- * nên gửi POST dạng form (yêu cầu "đơn giản", không cần hỏi CORS trước) và để máy khác lên trước.
- * 12/2026: mail.ru trả lời tốt; private.coffee hỏng cơ sở dữ liệu (runtime error open64).
+ * Máy Overpass, thử lần lượt (mỗi dòng là một cách hỏi). Kết quả thử trên Safari iPhone, 12/2026:
+ * - maps.mail.ru: mở link GET trả dữ liệu; POST từ app bị 504. Nên hỏi GET trước, POST sau.
+ * - overpass.private.coffee: hỏng cơ sở dữ liệu (runtime error open64), để cuối.
+ * - overpass-api.de: GET bị nginx trả 406, POST bị chặn CORS ("Load failed") trên Safari; máy khác có thể vẫn được.
  */
-const OVERPASS = [
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
-  'https://overpass.private.coffee/api/interpreter',
-  'https://overpass-api.de/api/interpreter',
+const OVERPASS: { url: string; method: 'GET' | 'POST' }[] = [
+  { url: 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', method: 'GET' },
+  { url: 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', method: 'POST' },
+  { url: 'https://overpass-api.de/api/interpreter', method: 'GET' },
+  { url: 'https://overpass.private.coffee/api/interpreter', method: 'GET' },
 ]
 const OVERPASS_TIMEOUT_MS = 15_000
 const nearbyCache = new Map<string, { at: number; radius: number; places: NearbyPlace[] }>()
 
-async function overpassPost(base: string, query: string, signal?: AbortSignal): Promise<{ elements?: OverpassElement[] }> {
+async function overpassAsk({ url: base, method }: (typeof OVERPASS)[number], query: string, signal?: AbortSignal): Promise<{ elements?: OverpassElement[] }> {
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), OVERPASS_TIMEOUT_MS)
   const onAbort = () => ctl.abort()
   signal?.addEventListener('abort', onAbort)
   try {
-    const res = await fetch(base, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ data: query }),
-      signal: ctl.signal,
-    })
-    if (!res.ok) throw new Error(`${new URL(base).host} lỗi ${res.status}`)
+    // Cả hai đều là yêu cầu "đơn giản" (không tự đặt header lạ), trình duyệt không phải hỏi CORS trước.
+    const res =
+      method === 'GET'
+        ? await fetch(`${base}?data=${encodeURIComponent(query)}`, { signal: ctl.signal })
+        : await fetch(base, { method: 'POST', body: new URLSearchParams({ data: query }), signal: ctl.signal })
+    if (!res.ok) throw new Error(`${new URL(base).host} ${method} lỗi ${res.status}`)
     // Máy hỏng cơ sở dữ liệu có thể trả 200 kèm trang lỗi HTML, hoặc JSON rỗng kèm `remark` "runtime error":
     // coi là lỗi để hỏi máy sau, không phải "không có chỗ nào".
     const json = (await res.json().catch(() => null)) as { elements?: OverpassElement[]; remark?: string } | null
-    if (!json || !Array.isArray(json.elements)) throw new Error(`${new URL(base).host} trả dữ liệu lạ`)
-    if (json.remark && /error/i.test(json.remark)) throw new Error(`${new URL(base).host}: ${json.remark.slice(0, 80)}`)
+    if (!json || !Array.isArray(json.elements)) throw new Error(`${new URL(base).host} ${method} trả dữ liệu lạ`)
+    if (json.remark && /error/i.test(json.remark)) throw new Error(`${new URL(base).host} ${method}: ${json.remark.slice(0, 80)}`)
     return json
   } catch (e) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
-    if ((e as Error).name === 'AbortError') throw new Error(`${new URL(base).host} quá ${OVERPASS_TIMEOUT_MS / 1000} giây`)
-    throw e instanceof Error && e.message.includes('lỗi') ? e : new Error(`${new URL(base).host}: ${(e as Error).message}`)
+    if ((e as Error).name === 'AbortError') throw new Error(`${new URL(base).host} ${method} quá ${OVERPASS_TIMEOUT_MS / 1000} giây`)
+    throw e instanceof Error && e.message.startsWith(new URL(base).host) ? e : new Error(`${new URL(base).host} ${method}: ${(e as Error).message}`)
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', onAbort)
@@ -117,7 +118,7 @@ export async function findNearby(kind: NearbyKind, at: LatLng, signal?: AbortSig
     for (let i = 0; i < OVERPASS.length && !res; i++) {
       const n = (preferred + i) % OVERPASS.length
       try {
-        res = await overpassPost(OVERPASS[n], q, signal)
+        res = await overpassAsk(OVERPASS[n], q, signal)
         preferred = n
       } catch (e) {
         if ((e as Error).name === 'AbortError') throw e
