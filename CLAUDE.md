@@ -34,6 +34,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Chữ Barlow; tiêu đề và con số dùng lớp `display` (Barlow Condensed). Không viết hoa toàn bộ nhãn.
 - `KmPost` (`src/ui.tsx`) là cột cây số; chuyến đi ở trang chủ là biển chỉ dẫn xanh; `.road-line` là vạch vàng đứt quãng.
 - Hạn chế khung thẻ bo góc lặp lại: ưu tiên danh sách có đường kẻ, phân cấp bằng cỡ chữ.
+- Giao diện thứ hai "Núi rừng" (`[data-theme='forest']` trong `index.css`, `src/lib/theme.ts`, bảng chọn `src/ThemePicker.tsx`):
+  cùng tên biến màu, chỉ đổi giá trị (rừng thông, sông Nho Quế, lúa chín), thêm dải núi trên `.road-line` và nền đầu trang chuyển màu.
+  Lựa chọn lưu ở localStorage `cd.theme`; `index.html` đặt `data-theme` trước khi vẽ. Màu mới luôn dùng biến, không viết mã màu cứng.
 
 ## Quy tắc tiền (mục 5 tài liệu đặc tả)
 - Tiền là số nguyên đồng (`Dong`), không bao giờ dùng số thực.

@@ -9,6 +9,7 @@ import { Empty, inputCls } from '../ui'
 import { firebaseReady } from '../lib/firebase'
 import { CarReminders } from './Garage'
 import { InstallPill } from '../InstallGuide'
+import { ThemeLink } from '../ThemePicker'
 
 export function Home() {
   const { user, loading, signInWithGoogle, signOut } = useAuth()
@@ -69,6 +70,7 @@ export function Home() {
             Tạo chuyến mới
           </Link>
           <JoinByCode />
+          <ThemeLink />
         </div>
       </main>
     </div>

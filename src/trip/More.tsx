@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { formatDong } from '../lib/format'
 import { Card, RowLink, TopBar } from '../ui'
 import { InstallRow } from '../InstallGuide'
+import { ThemeRow } from '../ThemePicker'
 import { useTrip } from './TripContext'
 import { TripDanger } from './TripDanger'
 
@@ -23,6 +24,7 @@ export function More() {
       </Card>
       <Card className="overflow-hidden">
         <InstallRow />
+        <ThemeRow />
         <RowLink to="/" title="Chuyến khác" sub="Về danh sách chuyến" />
         {user?.isAnonymous && (
           <button onClick={() => void signInWithGoogle()} className="flex min-h-[56px] w-full flex-col justify-center border-b border-hairline px-4 py-2 text-left">
