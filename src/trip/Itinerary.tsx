@@ -10,6 +10,7 @@ import { placeName, planDay, routeFor, type DayPlan } from './dayRoute'
 import { LocationField, type LocationValue } from './LocationField'
 import { TripMap, type MapPoint } from './TripMap'
 import { useTrip } from './TripContext'
+import { useTabBack } from '../useGoBack'
 import { LockNote } from './LockNote'
 import { alongText, ReportDetail, ReportList, useRoadReports } from './RoadReports'
 import { nearRoute } from '../lib/reports'
@@ -21,6 +22,7 @@ import { WeatherLine } from './WeatherLine'
 
 export function Itinerary() {
   const { trip, path, canEditPlan, isLeader, can } = useTrip()
+  const tabBack = useTabBack()
   const stops = useCollectionData<Stop>(path('stops'))
   const saved = useCollectionData<DayDoc>(path('days'))
   const days = tripDays(trip.startDate, trip.endDate)
@@ -76,7 +78,7 @@ export function Itinerary() {
 
   return (
     <>
-      <TopBar title="Lịch trình" right={stops.data.length > 0 && <SharePlan stops={stops.data} saved={saved.data} day={day} weather={can.weather ? weather.days : undefined} />} />
+      <TopBar title="Lịch trình" back={tabBack} right={stops.data.length > 0 && <SharePlan stops={stops.data} saved={saved.data} day={day} weather={can.weather ? weather.days : undefined} />} />
       {/* Tối đa 4 ngày thì chia đều cả hàng; dài hơn thì mỗi nút rộng bằng nhau và vuốt ngang, nút thứ năm ló ra một nửa để biết còn. */}
       <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist">
         {days.map((d) => (
