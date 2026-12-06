@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { currentTheme, setTheme, THEMES, type ThemeId } from './lib/theme'
 
-/** Dòng "Giao diện" trong mục Thêm. */
+/** Dòng "Giao diện" trong trang Tài khoản. */
 export function ThemeRow() {
   const [open, setOpen] = useState(false)
   const name = THEMES.find((t) => t.id === currentTheme())?.name
@@ -13,19 +13,6 @@ export function ThemeRow() {
           <span className="text-[12.5px] text-muted">{name}</span>
         </span>
         <span className="text-muted">›</span>
-      </button>
-      {open && <ThemeSheet onClose={() => setOpen(false)} />}
-    </>
-  )
-}
-
-/** Nút nhỏ ở trang chủ. */
-export function ThemeLink() {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <button type="button" onClick={() => setOpen(true)} className="mx-auto h-10 px-3 text-[14px] font-semibold text-sign">
-        Giao diện: {THEMES.find((t) => t.id === currentTheme())?.name}
       </button>
       {open && <ThemeSheet onClose={() => setOpen(false)} />}
     </>

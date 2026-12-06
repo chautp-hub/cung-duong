@@ -5,14 +5,13 @@ import { useDocData } from '../data/hooks'
 import { forgetTrip } from '../data/ops'
 import type { Trip } from '../data/types'
 import { dayMonth } from '../lib/dates'
-import { Empty, inputCls } from '../ui'
+import { Avatar, Empty, inputCls } from '../ui'
 import { firebaseReady } from '../lib/firebase'
 import { CarReminders } from './Garage'
 import { InstallPill } from '../InstallGuide'
-import { ThemeLink } from '../ThemePicker'
 
 export function Home() {
-  const { user, loading, signInWithGoogle, signOut } = useAuth()
+  const { user, loading, signInWithGoogle } = useAuth()
 
   if (!firebaseReady) return <SetupNotice />
   if (loading) return <Splash />
@@ -52,9 +51,9 @@ export function Home() {
               <Link to="/xe" className="text-[14px] font-semibold text-white">
                 Xe của tôi
               </Link>
-              <button onClick={() => void signOut()} className="text-[14px] font-medium text-white/70">
-                Đăng xuất
-              </button>
+              <Link to="/tai-khoan" aria-label="Tài khoản" className="rounded-full ring-2 ring-white/70">
+                <Avatar name={user.displayName || 'Khách'} id={user.uid} size={34} />
+              </Link>
             </div>
           </div>
           <h1 className="display m-0 text-[36px] leading-tight font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
@@ -70,7 +69,6 @@ export function Home() {
             Tạo chuyến mới
           </Link>
           <JoinByCode />
-          <ThemeLink />
         </div>
       </main>
     </div>

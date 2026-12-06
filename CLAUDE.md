@@ -36,7 +36,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Hạn chế khung thẻ bo góc lặp lại: ưu tiên danh sách có đường kẻ, phân cấp bằng cỡ chữ.
 - Giao diện thứ hai "Núi rừng" (`[data-theme='forest']` trong `index.css`, `src/lib/theme.ts`, bảng chọn `src/ThemePicker.tsx`):
   cùng tên biến màu, chỉ đổi giá trị (rừng thông, sông Nho Quế, lúa chín), thêm dải núi trên `.road-line` và nền đầu trang chuyển màu.
-  Lựa chọn lưu ở localStorage `cd.theme`; `index.html` đặt `data-theme` trước khi vẽ. Màu mới luôn dùng biến, không viết mã màu cứng.
+  Chọn trong trang Tài khoản; lựa chọn lưu ở localStorage `cd.theme`; `index.html` đặt `data-theme` trước khi vẽ. Màu mới luôn dùng biến, không viết mã màu cứng.
 
 ## Quy tắc tiền (mục 5 tài liệu đặc tả)
 - Tiền là số nguyên đồng (`Dong`), không bao giờ dùng số thực.
@@ -85,6 +85,11 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   trong `photoFull/{id}` (dưới 1 MB một document; luật chặn ảnh quá cỡ). Xem lưới chỉ tải ảnh nhỏ.
 - Vị trí ảnh: GPS trong ảnh (`exifr`, tải khi cần) → điểm trên đường đã đi gần giờ chụp nhất (lệch ≤ 10 phút) → vị trí hiện tại
   nếu ảnh vừa chụp. iPhone có thể bỏ GPS khi chọn ảnh từ web; khi đó khớp theo giờ chụp.
+
+## Tài khoản
+- `/tai-khoan` (`src/screens/Account.tsx`): cài đặt chung của cả app, không thuộc chuyến nào: liên kết Google cho khách,
+  SĐT người thân cho SOS, giao diện, cài app, Xe của tôi, đăng xuất. Mở từ hình đại diện ở trang chủ hoặc dòng Tài khoản
+  trong mục Thêm (truyền `state.from` để nút quay lại về đúng chỗ). Không đặt đăng xuất trong màn của chuyến.
 
 ## Hướng dẫn cài app
 - `src/lib/install.ts` nhận biết môi trường (đã cài, trình duyệt trong Facebook/Zalo/Messenger…, iOS, Android, máy tính)
