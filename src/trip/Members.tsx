@@ -39,7 +39,7 @@ export function Members() {
       {!can.manage && (
         <p className="m-0 text-[14px] text-muted">
           {phase === 'cancelled' ? 'Chuyến đã huỷ nên không mời thêm người, không' : 'Chuyến đã đi xong nên không'} đổi xe, vai trò, không bỏ người ra. Mỗi người vẫn sửa được tên, số điện thoại, tài khoản nhận tiền
-          {phaseCanReopen ? '. Cần sửa thì trưởng đoàn mở lại chuyến ở Tổng quan.' : '.'}
+          {phaseCanReopen ? `. Cần sửa thì trưởng đoàn ${phase === 'cancelled' ? 'khôi phục' : 'mở lại'} chuyến ở Tổng quan.` : '.'}
         </p>
       )}
       {can.invite && (

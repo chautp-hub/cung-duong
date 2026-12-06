@@ -65,9 +65,9 @@ export function TripEdit() {
         }}
       >
         {!can.manage && (
-          <p className="m-0 rounded-lg bg-amber-soft px-4 py-3 text-[14px] text-amber-ink">
-            {phase === 'cancelled' ? 'Chuyến đã huỷ' : 'Chuyến đã đi xong'} nên thông tin chuyến chỉ còn xem.
-            {trip.status === 'settled' ? ' Sổ đã chốt.' : ` Cần sửa thì ${phase === 'cancelled' ? 'khôi phục' : 'mở lại'} chuyến ở Tổng quan.`}
+          <p className="m-0 text-[14px] text-muted">
+            {phase === 'cancelled' ? 'Chuyến đã huỷ' : 'Chuyến đã đi xong'} nên không đổi tên, ngày, nơi đi, nơi đến.
+            {trip.status === 'settled' ? '' : ` Cần sửa thì trưởng đoàn ${phase === 'cancelled' ? 'khôi phục' : 'mở lại'} chuyến ở Tổng quan.`}
           </p>
         )}
         <fieldset disabled={!can.manage} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
