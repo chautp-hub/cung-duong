@@ -131,6 +131,16 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Sổ cung đường `/ca-nhan/so-cung-duong` (`src/lib/roadbook.ts`, `RoadBook.tsx`): đọc một lần mọi chuyến trong `tripIds`;
   km theo lịch trình (`days`), tỉnh đã qua so từng đoạn địa chỉ điểm dừng với 63 tỉnh thành cũ (`provincesOf`), bản đồ mọi cung đường.
 
+## Trợ lý AI
+- Gemini qua Firebase AI Logic, nhà cung cấp Gemini Developer API (gói miễn phí, chạy trên Spark, không gắn thẻ).
+  Phải bật AI Logic trong Firebase Console thì mới gọi được; chưa bật thì app báo "chưa được bật", mọi chức năng khác vẫn chạy.
+- `src/data/ai.ts` (`askJson`) tải `firebase/ai` khi bấm hỏi; trả JSON theo khuôn (`PLAN_SCHEMA`, `CHECKLIST_SCHEMA`).
+  Phần thuần ở `src/lib/ai.ts`: soạn câu hỏi, lọc kết quả (`cleanPlan`, `cleanItems`), lỗi dễ hiểu (`aiErrorText`). Kết quả AI luôn lọc như dữ liệu người lạ.
+- Model mặc định `DEFAULT_AI_MODEL`, đổi bằng `VITE_AI_MODEL`. Gói miễn phí có giới hạn lượt mỗi phút/ngày (lỗi 429 → "hết lượt").
+- Lịch trình (`AiPlan`, ai sửa được lịch trình): xem trước theo ngày, ngày đã có điểm dừng mặc định không chọn; khi thêm thì tìm vị trí
+  từng chỗ bằng Photon (tuần tự, ưu tiên gần điểm trước), không thấy thì để chưa ghim. Checklist (`AiChecklist`): bỏ món trùng với món đã có.
+- Chưa bật App Check: ai có cấu hình web của app đều gọi được AI bằng hạn mức của dự án. Nên bật App Check (reCAPTCHA) khi có người dùng thật.
+
 ## Hướng dẫn cài app
 - `src/lib/install.ts` nhận biết môi trường (đã cài, trình duyệt trong Facebook/Zalo/Messenger…, iOS, Android, máy tính)
   và giữ sự kiện `beforeinstallprompt`; `src/InstallGuide.tsx` có nút nổi, dòng trong mục Thêm và bảng hướng dẫn từng bước.

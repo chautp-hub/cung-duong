@@ -166,6 +166,11 @@ export function copyTemplateStops(tripId: string, stops: TemplateStop[], from: {
   if (from.countCopy) fire(updateDoc(doc(d, 'templates', from.id), { copies: increment(1) }))
 }
 
+/** Thêm điểm dừng trợ lý AI gợi ý vào chuyến (một batch). */
+export function addPlanStops(tripId: string, stops: TemplateStop[]) {
+  copyTemplateStops(tripId, stops, { id: '', countCopy: false })
+}
+
 /** Lưu hồ sơ cá nhân (chỉ chính mình đọc được). */
 export function saveProfile(uid: string, profile: import('../lib/profile').Profile) {
   fire(setDoc(doc(fs(), 'users', uid), { profile }, { merge: true }))

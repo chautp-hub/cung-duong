@@ -1,0 +1,285 @@
+import { useState, type ReactNode } from 'react'
+import { askJson } from '../data/ai'
+import { addPlanStops, newId, setAt } from '../data/ops'
+import type { ChecklistItem, Stop, StopPlace } from '../data/types'
+import { aiErrorText, checklistPrompt, CHECKLIST_SCHEMA, cleanItems, cleanPlan, PLAN_SCHEMA, planPrompt, type AiItem, type AiStop } from '../lib/ai'
+import { shortDate, tripDays } from '../lib/dates'
+import type { LatLng } from '../lib/geo'
+import { searchPlaces } from '../lib/osm'
+import { prefSummary } from '../lib/profile'
+import { BottomSheet, Field, inputCls } from '../ui'
+import { useTrip } from './TripContext'
+
+const DISCLAIMER = 'Gợi ý do AI (Gemini) soạn, có thể sai tên chỗ, giờ mở cửa hay đường đi. Xem lại trước khi đi.'
+
+/** Dòng mở trợ lý, cùng kiểu với "Chia sẻ lên Khám phá". */
+function AiRow({ title, hint, onClick }: { title: string; hint: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3 text-left">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-sign text-white" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
+          <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+        </svg>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[16px] font-semibold">{title}</span>
+        <span className="text-[13.5px] text-muted">{hint}</span>
+      </span>
+      <span className="text-[20px] text-muted" aria-hidden="true">
+        ›
+      </span>
+    </button>
+  )
+}
+
+function Status({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'danger' }) {
+  return (
+    <p role="status" className={`m-0 text-[14.5px] ${tone === 'danger' ? 'font-semibold text-danger' : 'text-muted'}`}>
+      {children}
+    </p>
+  )
+}
+
+/** Tìm vị trí cho tên chỗ AI đưa: thử cả chuỗi, không thấy thì thử đoạn đầu, ưu tiên gần điểm trước. */
+async function locate(q: string, near: LatLng | null): Promise<StopPlace | null> {
+  const tries = [q, q.split(',')[0]].map((x) => x.trim()).filter((x, i, a) => x.length > 1 && a.indexOf(x) === i)
+  for (const t of tries) {
+    try {
+      const hit = (await searchPlaces(t, near))[0]
+      if (hit) return { id: hit.id, lat: hit.lat, lng: hit.lng, name: hit.name, address: hit.address }
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+/** Trợ lý lên lịch trình: hỏi Gemini, xem trước theo ngày, chọn ngày rồi thêm (tự ghim vị trí qua Photon). */
+export function AiPlan({ stops }: { stops: Stop[] }) {
+  const { trip, members, canEditPlan, locked } = useTrip()
+  const [open, setOpen] = useState(false)
+  if (!canEditPlan || locked) return null
+  return (
+    <>
+      <AiRow
+        title="Nhờ AI gợi ý lịch trình"
+        hint={stops.length ? 'Lên tiếp những ngày còn trống, theo mong muốn của đoàn.' : 'Kể nơi muốn đến, AI soạn điểm dừng cho từng ngày.'}
+        onClick={() => setOpen(true)}
+      />
+      {open && <PlanSheet trip={trip} people={members.length} prefs={prefSummary(members)} stops={stops} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<typeof useTrip>['trip']; people: number; prefs: string; stops: Stop[]; onClose: () => void }) {
+  const days = tripDays(trip.startDate, trip.endDate)
+  const busy = new Set(stops.map((s) => s.day))
+  const [wish, setWish] = useState('')
+  const [origin, setOrigin] = useState(trip.origin ?? '')
+  const [state, setState] = useState<'ask' | 'loading' | 'result' | 'adding'>('ask')
+  const [error, setError] = useState('')
+  const [plan, setPlan] = useState<AiStop[]>([])
+  const [picked, setPicked] = useState<Set<number>>(new Set())
+  const [progress, setProgress] = useState('')
+
+  async function ask() {
+    setState('loading')
+    setError('')
+    try {
+      const existing = days.filter((d) => busy.has(d.n)).map((d) => ({ day: d.n, names: stops.filter((s) => s.day === d.n).map((s) => s.place?.name || s.name) }))
+      const raw = await askJson(planPrompt({ wish, origin, startDate: trip.startDate, days: days.length, people, prefs, existing }), PLAN_SCHEMA)
+      const clean = cleanPlan(raw, days.length)
+      if (!clean.length) throw new Error('empty')
+      setPlan(clean)
+      setPicked(new Set(clean.map((s) => s.day).filter((d) => !busy.has(d))))
+      setState('result')
+    } catch (e) {
+      setError((e as Error).message === 'empty' ? 'AI không đưa ra được lịch trình. Thử ghi rõ nơi muốn đến.' : aiErrorText(e))
+      setState('ask')
+    }
+  }
+
+  async function add() {
+    setState('adding')
+    const chosen = plan.filter((s) => picked.has(s.day))
+    let near: LatLng | null = stops.find((s) => s.place)?.place ?? null
+    const out = []
+    for (let i = 0; i < chosen.length; i++) {
+      const s = chosen[i]
+      setProgress(`Đang ghim vị trí ${i + 1}/${chosen.length}…`)
+      const place = s.place && navigator.onLine ? await locate(s.place, near) : null
+      if (place) near = place
+      out.push({ day: s.day, time: s.time, name: s.name, kind: s.kind, note: s.note, place })
+    }
+    addPlanStops(trip.id, out)
+    onClose()
+  }
+
+  const byDay = days.map((d) => ({ ...d, stops: plan.filter((s) => s.day === d.n) })).filter((d) => d.stops.length)
+  const count = plan.filter((s) => picked.has(s.day)).length
+
+  return (
+    <BottomSheet title="Gợi ý lịch trình" onClose={state === 'adding' ? () => {} : onClose}>
+      <h2 className="display m-0 text-[24px] font-semibold">Gợi ý lịch trình</h2>
+      {state === 'ask' || state === 'loading' ? (
+        <>
+          <Field label="Đoàn muốn đi thế nào?" hint="Nơi đến, kiểu đi, món muốn ăn, chỗ muốn ngủ…">
+            <textarea
+              className={`${inputCls} h-auto! min-h-24 py-2.5`}
+              value={wish}
+              maxLength={500}
+              onChange={(e) => setWish(e.target.value)}
+              placeholder="Ví dụ: Hà Giang mùa tam giác mạch, thích săn mây, ngủ homestay, có trẻ nhỏ"
+            />
+          </Field>
+          <Field label="Xuất phát từ">
+            <input className={inputCls} value={origin} maxLength={80} onChange={(e) => setOrigin(e.target.value)} placeholder="Hà Nội" />
+          </Field>
+          <p className="m-0 text-[13px] text-muted">
+            {days.length} ngày từ {shortDate(trip.startDate)}, {people} người{prefs ? ` (${prefs})` : ''}.{busy.size ? ` Ngày đã có điểm dừng được giữ nguyên.` : ''}
+          </p>
+          {error && <Status tone="danger">{error}</Status>}
+          <button type="button" className="btn-primary" disabled={state === 'loading' || (!wish.trim() && !origin.trim())} onClick={ask}>
+            {state === 'loading' ? 'AI đang soạn… (khoảng 10–30 giây)' : 'Gợi ý cho tôi'}
+          </button>
+          <p className="m-0 text-[12.5px] text-muted">{DISCLAIMER}</p>
+        </>
+      ) : (
+        <>
+          <p className="m-0 text-[13.5px] text-muted">Chọn ngày muốn thêm. Điểm dừng tự ghim vị trí nếu tìm thấy; sửa lại được như điểm dừng thường.</p>
+          {byDay.map((d) => (
+            <section key={d.n} className="flex flex-col gap-1.5" aria-label={`Ngày ${d.n}`}>
+              <label className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  className="size-5 accent-road"
+                  checked={picked.has(d.n)}
+                  disabled={state === 'adding'}
+                  onChange={(e) => setPicked((p) => (e.target.checked ? new Set(p).add(d.n) : new Set([...p].filter((x) => x !== d.n))))}
+                />
+                <span className="display text-[20px] font-semibold">Ngày {d.n}</span>
+                <span className="text-[13.5px] text-muted">
+                  {shortDate(d.date)}
+                  {busy.has(d.n) ? ' · đã có điểm dừng' : ''}
+                </span>
+              </label>
+              <ol className={`m-0 flex list-none flex-col border-l-2 pl-3 ${picked.has(d.n) ? 'border-sign' : 'border-edge opacity-60'}`}>
+                {d.stops.map((s, i) => (
+                  <li key={i} className="flex flex-col py-1">
+                    <span className="text-[15px]">
+                      {s.time && <span className="mr-1.5 font-semibold tabular-nums">{s.time}</span>}
+                      <span className="font-semibold">{s.name}</span>
+                      {s.place && <span className="text-muted"> · {s.place}</span>}
+                    </span>
+                    {s.note && <span className="text-[13px] text-muted">{s.note}</span>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+          <p className="m-0 text-[12.5px] text-muted">{DISCLAIMER}</p>
+          <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-col gap-2 border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+            {state === 'adding' && <Status>{progress}</Status>}
+            <button type="button" className="btn-primary" disabled={!count || state === 'adding'} onClick={add}>
+              {count ? `Thêm ${count} điểm dừng` : 'Chọn ít nhất một ngày'}
+            </button>
+            <button type="button" className="btn-secondary" disabled={state === 'adding'} onClick={() => setState('ask')}>
+              Hỏi lại
+            </button>
+          </div>
+        </>
+      )}
+    </BottomSheet>
+  )
+}
+
+/** Trợ lý soạn danh sách đồ cần mang theo nơi đến, mùa, số ngày; bỏ món đã có. */
+export function AiChecklist({ items, stops }: { items: ChecklistItem[]; stops: Stop[] }) {
+  const { trip, members, path, locked } = useTrip()
+  const [open, setOpen] = useState(false)
+  const [state, setState] = useState<'ask' | 'loading' | 'result'>('ask')
+  const [wish, setWish] = useState('')
+  const [error, setError] = useState('')
+  const [list, setList] = useState<AiItem[]>([])
+  const [picked, setPicked] = useState<Set<number>>(new Set())
+  if (locked) return null
+  const have = items.map((i) => i.text)
+
+  async function ask() {
+    setState('loading')
+    setError('')
+    try {
+      const places = [...new Set(stops.map((s) => s.place?.name || '').filter(Boolean))]
+      const days = tripDays(trip.startDate, trip.endDate).length
+      const raw = await askJson(checklistPrompt({ wish: [trip.name, wish].filter(Boolean).join('. '), places, startDate: trip.startDate, days, people: members.length, prefs: prefSummary(members), have }), CHECKLIST_SCHEMA)
+      const clean = cleanItems(raw, have)
+      if (!clean.length) throw new Error('empty')
+      setList(clean)
+      setPicked(new Set(clean.map((_, i) => i)))
+      setState('result')
+    } catch (e) {
+      setError((e as Error).message === 'empty' ? 'AI không gợi ý thêm được món nào mới.' : aiErrorText(e))
+      setState('ask')
+    }
+  }
+
+  function add() {
+    const base = Date.now()
+    list.forEach((it, i) => picked.has(i) && setAt(path(`checklist/${newId(path('checklist'))}`), { text: it.text, done: false, order: base + i }))
+    setOpen(false)
+    setState('ask')
+  }
+
+  return (
+    <>
+      <AiRow title="Nhờ AI gợi ý đồ cần mang" hint="Theo nơi đến, mùa, số ngày; không lặp món đã có." onClick={() => setOpen(true)} />
+      {open && (
+        <BottomSheet title="Gợi ý đồ cần mang" onClose={() => setOpen(false)}>
+          <h2 className="display m-0 text-[24px] font-semibold">Gợi ý đồ cần mang</h2>
+          {state !== 'result' ? (
+            <>
+              <Field label="Ghi thêm (không bắt buộc)" hint={stops.length ? 'AI đã biết lịch trình và ngày đi.' : 'Chưa có lịch trình: ghi nơi đến để gợi ý sát hơn.'}>
+                <input className={inputCls} value={wish} maxLength={200} onChange={(e) => setWish(e.target.value)} placeholder="Ví dụ: có trẻ 3 tuổi, cắm trại 1 đêm" />
+              </Field>
+              {error && <Status tone="danger">{error}</Status>}
+              <button type="button" className="btn-primary" disabled={state === 'loading'} onClick={ask}>
+                {state === 'loading' ? 'AI đang soạn…' : 'Gợi ý cho tôi'}
+              </button>
+              <p className="m-0 text-[12.5px] text-muted">{DISCLAIMER}</p>
+            </>
+          ) : (
+            <>
+              <ul className="m-0 flex list-none flex-col p-0">
+                {list.map((it, i) => (
+                  <li key={i} className="border-b border-hairline last:border-b-0">
+                    <label className="flex items-start gap-3 py-2">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 size-5 shrink-0 accent-road"
+                        checked={picked.has(i)}
+                        onChange={(e) => setPicked((p) => (e.target.checked ? new Set(p).add(i) : new Set([...p].filter((x) => x !== i))))}
+                      />
+                      <span className="flex flex-col">
+                        <span className="text-[15px] font-semibold">{it.text}</span>
+                        {it.why && <span className="text-[13px] text-muted">{it.why}</span>}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-col gap-2 border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+                <button type="button" className="btn-primary" disabled={!picked.size} onClick={add}>
+                  {picked.size ? `Thêm ${picked.size} món` : 'Chọn ít nhất một món'}
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => setState('ask')}>
+                  Hỏi lại
+                </button>
+              </div>
+            </>
+          )}
+        </BottomSheet>
+      )}
+    </>
+  )
+}

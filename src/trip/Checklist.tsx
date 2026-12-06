@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useCollectionData } from '../data/hooks'
 import { newId, remove, setAt, update } from '../data/ops'
-import type { ChecklistItem } from '../data/types'
+import type { ChecklistItem, Stop } from '../data/types'
+import { AiChecklist } from './AiAssist'
 import { Card, inputCls, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 
@@ -10,6 +11,7 @@ const TEMPLATE = ['Giấy tờ xe, bằng lái, bảo hiểm', 'CCCD', 'Lốp d�
 export function Checklist() {
   const { path } = useTrip()
   const items = useCollectionData<ChecklistItem>(path('checklist'))
+  const stops = useCollectionData<Stop>(path('stops'))
   const [text, setText] = useState('')
   const list = [...items.data].sort((a, b) => Number(a.done) - Number(b.done) || a.order - b.order)
   const done = list.filter((i) => i.done).length
@@ -49,6 +51,7 @@ export function Checklist() {
           </button>
         </form>
       </Card>
+      {!items.loading && <AiChecklist items={items.data} stops={stops.data} />}
     </>
   )
 }
