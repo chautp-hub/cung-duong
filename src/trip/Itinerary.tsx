@@ -3,7 +3,7 @@ import { useCollectionData } from '../data/hooks'
 import { newId, remove, setAt } from '../data/ops'
 import { STOP_PRESETS, type DayDoc, type Stop } from '../data/types'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
-import { decodePolyline, formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, type DayRoute, type LatLng } from '../lib/geo'
+import { decodePolyline, formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, googleMapsQueryUrl, type DayRoute, type LatLng } from '../lib/geo'
 import { computeRoute } from '../lib/osm'
 import { Chip, Empty, Field, inputCls, KmPost, TopBar } from '../ui'
 import { placeName, planDay, routeFor, type DayPlan } from './dayRoute'
@@ -187,8 +187,9 @@ function useAutoRoute(day: number, plan: DayPlan, route: DayRoute | null, allowe
 }
 
 function StopRow({ stop: s, canEdit, onEdit }: { stop: Stop; canEdit: boolean; onEdit: () => void }) {
-  const where = s.place ? s.place.name || s.place.address : null
-  const openUrl = s.link || (s.place ? googleMapsPlaceUrl(s.place) : null)
+  // Chưa ghim nhưng có tên chỗ (AI gợi ý mà bản đồ không tìm thấy): vẫn hiện tên và mở Google Maps tìm theo tên.
+  const where = s.place ? s.place.name || s.place.address : s.placeText || null
+  const openUrl = s.link || (s.place ? googleMapsPlaceUrl(s.place) : s.placeText ? googleMapsQueryUrl(s.placeText) : null)
   return (
     <div className="flex items-start gap-3 pt-1">
       <button type="button" disabled={!canEdit} onClick={onEdit} aria-label={`Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col text-left disabled:opacity-100">
@@ -258,6 +259,7 @@ function StopForm({ day, dayLabel, stop, near, onDone }: { day: number; dayLabel
       order: stop?.order ?? Date.now(),
       place: loc.place ? { id: loc.place.id, lat: loc.place.lat, lng: loc.place.lng, address: loc.place.address, name: loc.place.name ?? '' } : null,
       link: loc.link,
+      placeText: loc.place ? '' : (stop?.placeText ?? ''),
     })
     onDone()
   }
@@ -299,6 +301,11 @@ function StopForm({ day, dayLabel, stop, near, onDone }: { day: number; dayLabel
 
         <section>
           <LocationField value={loc} onChange={setLoc} near={near} />
+          {!loc.place && stop?.placeText && (
+            <p className="m-0 -mt-1 text-[13.5px] text-muted">
+              Chỗ đã ghi: <b className="text-ink">{stop.placeText}</b>. Chưa có trên bản đồ; tìm hoặc chạm bản đồ để ghim.
+            </p>
+          )}
         </section>
 
         <section className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">

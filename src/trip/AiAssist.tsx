@@ -127,7 +127,7 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
         place = cache.get(key) ?? null
       }
       if (place) near = place
-      out.push({ day: s.day, time: s.time, name: s.name, kind: s.kind, note: s.note, place })
+      out.push({ day: s.day, time: s.time, name: s.name, kind: s.kind, note: s.note, place, placeText: s.place })
     }
     addPlanStops(trip.id, out)
     onClose()

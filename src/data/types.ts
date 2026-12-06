@@ -132,6 +132,8 @@ export interface Stop {
   place?: StopPlace | null
   /** Link Google Maps người dùng dán vào, để mở lại đúng chỗ. */
   link?: string | null
+  /** Tên chỗ dạng chữ khi chưa ghim được trên bản đồ (ví dụ AI gợi ý mà không tìm thấy). Ghim rồi thì bỏ. */
+  placeText?: string
 }
 
 /** Kết quả tính đường của một ngày, lưu lại để người khác xem không phải gọi Google. Id = số ngày. */

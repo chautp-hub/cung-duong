@@ -138,7 +138,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Phần thuần ở `src/lib/ai.ts`: soạn câu hỏi, lọc kết quả (`cleanPlan`, `cleanItems`), lỗi dễ hiểu (`aiErrorText`). Kết quả AI luôn lọc như dữ liệu người lạ.
 - Model mặc định `DEFAULT_AI_MODEL`, đổi bằng `VITE_AI_MODEL`. Gói miễn phí có giới hạn lượt mỗi phút/ngày (lỗi 429 → "hết lượt").
 - Lịch trình (`AiPlan`, ai sửa được lịch trình): xem trước theo ngày, ngày đã có điểm dừng mặc định không chọn; khi thêm thì tìm vị trí
-  từng chỗ bằng Photon (tuần tự, ưu tiên gần điểm trước), không thấy thì để chưa ghim. Checklist (`AiChecklist`): bỏ món trùng với món đã có.
+  từng chỗ bằng Photon (tuần tự, tối đa 6 giây mỗi chỗ, có nút bỏ qua), không thấy thì để chưa ghim nhưng giữ tên chỗ ở
+  `Stop.placeText` (hiện thay vị trí, "Chỉ đường" mở Google Maps tìm theo tên; ghim rồi thì xoá). Checklist (`AiChecklist`): bỏ món trùng với món đã có.
 - AI Logic bắt buộc App Check (thiếu thì 401 "App Check token is invalid"). `ensureAppCheck` trong `src/data/ai.ts` bật App Check
   bằng Google Cloud Fraud Defense (reCAPTCHA Enterprise; reCAPTCHA v3 "Classic" đã bị Firebase bỏ), khoá web dạng score trong cùng dự án,
   `VITE_RECAPTCHA_SITE_KEY` trong `.env.production` (công khai), gọi ngay trước lần hỏi đầu nên reCAPTCHA chỉ tải khi dùng AI.
