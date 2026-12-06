@@ -43,6 +43,10 @@ service cloud.firestore {
       allow get: if signedIn();
       allow create: if isLeaderAfter(request.resource.data.tripId);
       allow delete: if isLeader(resource.data.tripId);
+      // Trưởng đoàn đổi tên chuyến thì đổi luôn tên lưu ở mã mời.
+      allow update: if isLeader(resource.data.tripId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tripName'])
+        && request.resource.data.tripName is string && request.resource.data.tripName.size() <= 80;
     }
 
     // Cảnh báo đường do người dùng báo (src/lib/reports.ts): ai đăng nhập cũng xem, báo được.

@@ -162,6 +162,16 @@ describe('lịch trình', () => {
     await assertSucceeds(deleteDoc(doc(db('minh'), 'trips/hg/stops/s1')))
   })
 
+  it('trưởng đoàn đổi tên chuyến ở mã mời, người khác không', async () => {
+    await seed()
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'invites/ABC123'), { tripId: 'hg', tripName: 'Cũ' })
+    })
+    await assertFails(updateDoc(doc(db('tuan'), 'invites/ABC123'), { tripName: 'Mới' }))
+    await assertFails(updateDoc(doc(db('minh'), 'invites/ABC123'), { tripId: 'khac' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'invites/ABC123'), { tripName: 'Mới' }))
+  })
+
   it('collection lạ không đọc ghi được', async () => {
     await seed()
     await assertFails(setDoc(doc(db('minh'), 'trips/hg/bi-mat/x'), { a: 1 }))

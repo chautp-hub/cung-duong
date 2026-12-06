@@ -60,9 +60,16 @@ export function Overview() {
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </Link>
-          <Link to="thanh-vien" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
-            Mời bạn
-          </Link>
+          <span className="flex gap-2">
+            {isLeader && (
+              <Link to="thong-tin" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
+                Sửa
+              </Link>
+            )}
+            <Link to="thanh-vien" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
+              Mời bạn
+            </Link>
+          </span>
         </div>
         <div className="flex flex-col gap-1 px-5 pt-1">
           <h1 className="display m-0 text-[36px] leading-[1.05] font-bold">{trip.name}</h1>

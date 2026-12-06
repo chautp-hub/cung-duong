@@ -11,6 +11,7 @@ import { Journal } from './trip/Journal'
 import { Members } from './trip/Members'
 import { Recap } from './trip/Recap'
 import { More } from './trip/More'
+import { TripEdit } from './trip/TripEdit'
 import { Overview } from './trip/Overview'
 import { Settle } from './trip/Settle'
 import { TripLayout } from './trip/TripLayout'
@@ -63,6 +64,7 @@ export default function App() {
             <Route path="ngan-sach" element={<Budget />} />
             <Route path="checklist" element={<Checklist />} />
             <Route path="them" element={<More />} />
+            <Route path="thong-tin" element={<TripEdit />} />
             <Route path="tom-tat" element={<Recap />} />
           </Route>
           <Route path="*" element={<Home />} />

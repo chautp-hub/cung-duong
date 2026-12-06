@@ -175,6 +175,11 @@ export function addPlanStops(tripId: string, stops: (TemplateStop & { placeText:
   fire(b.commit())
 }
 
+/** Đổi tên chuyến lưu kèm mã mời (trang vào chuyến hiện tên này). */
+export function renameInvite(code: string, tripName: string) {
+  fire(updateDoc(doc(fs(), 'invites', code), { tripName }))
+}
+
 /** Lưu hồ sơ cá nhân (chỉ chính mình đọc được). */
 export function saveProfile(uid: string, profile: import('../lib/profile').Profile) {
   fire(setDoc(doc(fs(), 'users', uid), { profile }, { merge: true }))

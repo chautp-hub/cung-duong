@@ -137,6 +137,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Trang chủ xếp nhóm Đang đi / Sắp đi / Đã đi (`groupTrips`), ngày có năm (`dateRange`), kèm "xuất phát → nơi đến" (`Trip.destination`, không bắt buộc).
 - `Stop.passed`: bấm "✓ Đã qua" (ai sửa được lịch trình) thì điểm dừng khoá, không sửa, không xoá; luật Firestore chặn,
   chỉ trưởng đoàn bỏ đánh dấu được (chỉ đổi `passed`, `passedAt`).
+- Sửa thông tin chuyến: `/t/:id/thong-tin` (`src/trip/TripEdit.tsx`, chỉ trưởng đoàn; vào từ nút "Sửa" ở Tổng quan hoặc tab Thêm).
+  Điểm dừng gắn số ngày, nên dời ngày đi thì cả lịch trình dời; rút ngắn chuyến thì điểm dừng ngày bị cắt bị ẩn, không xoá.
+  Đổi tên thì đổi cả `invites/{code}.tripName` (`renameInvite`; luật chỉ cho trưởng đoàn sửa đúng trường này).
 
 ## Trợ lý AI
 - Gemini qua Firebase AI Logic, nhà cung cấp Gemini Developer API (gói miễn phí, chạy trên Spark, không gắn thẻ).

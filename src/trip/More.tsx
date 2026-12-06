@@ -4,11 +4,12 @@ import { useTrip } from './TripContext'
 import { TripDanger } from './TripDanger'
 
 export function More() {
-  const { trip, members, money, locked } = useTrip()
+  const { trip, members, money, locked, isLeader } = useTrip()
   return (
     <>
       <TopBar title="Thêm" />
       <Card className="overflow-hidden">
+        {isLeader && <RowLink to="../thong-tin" title="Thông tin chuyến" sub="Sửa tên, ngày đi, xuất phát, nơi đến" />}
         <RowLink to="../thanh-vien" title="Thành viên & xe" sub={`${members.length} người · mã mời ${trip.inviteCode}`} />
         <RowLink to="../nhat-ky" title="Nhật ký" sub="Đường đã đi và ảnh trên bản đồ" />
         <RowLink to="../tom-tat" title="Tóm tắt chuyến đi" sub="Tổng km, chi phí, ảnh để khoe lên mạng" />
