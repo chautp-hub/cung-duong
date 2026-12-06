@@ -6,7 +6,7 @@ import { osrmUrl, parseOsrm, parsePhoton, type DayRoute, type LatLng, type OsrmR
  * - Nền bản đồ: OpenFreeMap (vẽ bằng MapLibre GL, xem `TripMap`).
  * - Tìm địa điểm: Photon (photon.komoot.io), giới hạn trong khung Việt Nam.
  * - Quãng đường, giờ lái: OSRM của FOSSGIS (routing.openstreetmap.de).
- * - Tìm quanh đây: Overpass API (overpass-api.de, máy dự phòng kumi.systems).
+ * - Tìm quanh đây: Overpass API (nhiều máy, xem `OVERPASS`).
  * Các máy chủ này dùng chung, nên chỉ gọi khi cần (gõ có độ trễ, đường đi lưu lại trên Firestore).
  */
 export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
@@ -56,13 +56,54 @@ export async function reversePlace(loc: LatLng, signal?: AbortSignal): Promise<P
   return parsePhoton(await getJson<PhotonResponse>(`https://photon.komoot.io/reverse?${params}`, 'Tìm tên địa điểm', signal))[0] ?? null
 }
 
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+/**
+ * Máy Overpass có CORS, thử lần lượt. overpass-api.de trả 406 cho yêu cầu GET từ Safari trên iPhone (nginx chặn),
+ * nên gửi POST dạng form (yêu cầu "đơn giản", không cần hỏi CORS trước) và để máy khác lên trước.
+ * 12/2026: mail.ru trả lời tốt; private.coffee hỏng cơ sở dữ liệu (runtime error open64).
+ */
+const OVERPASS = [
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
+]
+const OVERPASS_TIMEOUT_MS = 15_000
 const nearbyCache = new Map<string, { at: number; radius: number; places: NearbyPlace[] }>()
+
+async function overpassPost(base: string, query: string, signal?: AbortSignal): Promise<{ elements?: OverpassElement[] }> {
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), OVERPASS_TIMEOUT_MS)
+  const onAbort = () => ctl.abort()
+  signal?.addEventListener('abort', onAbort)
+  try {
+    const res = await fetch(base, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ data: query }),
+      signal: ctl.signal,
+    })
+    if (!res.ok) throw new Error(`${new URL(base).host} lỗi ${res.status}`)
+    // Máy hỏng cơ sở dữ liệu có thể trả 200 kèm trang lỗi HTML, hoặc JSON rỗng kèm `remark` "runtime error":
+    // coi là lỗi để hỏi máy sau, không phải "không có chỗ nào".
+    const json = (await res.json().catch(() => null)) as { elements?: OverpassElement[]; remark?: string } | null
+    if (!json || !Array.isArray(json.elements)) throw new Error(`${new URL(base).host} trả dữ liệu lạ`)
+    if (json.remark && /error/i.test(json.remark)) throw new Error(`${new URL(base).host}: ${json.remark.slice(0, 80)}`)
+    return json
+  } catch (e) {
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    if ((e as Error).name === 'AbortError') throw new Error(`${new URL(base).host} quá ${OVERPASS_TIMEOUT_MS / 1000} giây`)
+    throw e instanceof Error && e.message.includes('lỗi') ? e : new Error(`${new URL(base).host}: ${(e as Error).message}`)
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', onAbort)
+  }
+}
 
 /**
  * Chỗ quanh vị trí: tìm 5 km, không có thì 20 km. Kết quả giữ 10 phút theo ô ~1 km, để đổi qua lại giữa các loại
- * không phải hỏi lại máy chủ. Máy chủ chính lỗi thì hỏi máy dự phòng.
+ * không phải hỏi lại máy chủ. Máy nào lỗi thì hỏi máy sau; máy trả lời được thì lần sau hỏi máy đó trước.
+ * Hỏng hết thì lỗi ghi lý do từng máy, để màn hình hiện cho người dùng chụp gửi.
  */
+let preferred = 0
 export async function findNearby(kind: NearbyKind, at: LatLng, signal?: AbortSignal): Promise<{ radius: number; places: NearbyPlace[] }> {
   const key = `${kind}|${at.lat.toFixed(2)}|${at.lng.toFixed(2)}`
   const hit = nearbyCache.get(key)
@@ -70,19 +111,20 @@ export async function findNearby(kind: NearbyKind, at: LatLng, signal?: AbortSig
   let radius = NEARBY_RADII[0]
   let places: NearbyPlace[] = []
   for (radius of NEARBY_RADII) {
-    const q = encodeURIComponent(overpassQuery(kind, at, radius))
+    const q = overpassQuery(kind, at, radius)
     let res: { elements?: OverpassElement[] } | null = null
-    let lastErr: unknown = null
-    for (const base of OVERPASS) {
+    const errors: string[] = []
+    for (let i = 0; i < OVERPASS.length && !res; i++) {
+      const n = (preferred + i) % OVERPASS.length
       try {
-        res = await getJson<{ elements?: OverpassElement[] }>(`${base}?data=${q}`, 'Overpass', signal)
-        break
+        res = await overpassPost(OVERPASS[n], q, signal)
+        preferred = n
       } catch (e) {
         if ((e as Error).name === 'AbortError') throw e
-        lastErr = e
+        errors.push((e as Error).message)
       }
     }
-    if (!res) throw lastErr
+    if (!res) throw new Error(errors.join('; '))
     places = parseOverpass(kind, at, res.elements ?? [])
     if (places.length) break
   }
