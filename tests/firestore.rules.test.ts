@@ -211,6 +211,49 @@ describe('chuyến đã huỷ', () => {
   })
 })
 
+describe('chuyến đã đi xong', () => {
+  async function finish(extra: Record<string, unknown> = {}) {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const d = ctx.firestore()
+      await setDoc(doc(d, 'trips/hg/vehicles/v1'), { name: 'Xe 1', plate: '' })
+      await updateDoc(doc(d, 'trips/hg'), { phase: 'done', membersCanEditPlan: true, ...extra })
+    })
+  }
+  it('không sửa thông tin chuyến, xe, ngân sách, lịch trình, checklist, vai trò, xếp xe', async () => {
+    await seed()
+    await finish()
+    await assertFails(updateDoc(doc(db('minh'), 'trips/hg'), { name: 'Hà Giang 2' }))
+    await assertFails(updateDoc(doc(db('minh'), 'trips/hg'), { startDate: '2026-01-01' }))
+    await assertFails(setDoc(doc(db('minh'), 'trips/hg/vehicles/v2'), { name: 'Xe 2', plate: '' }))
+    await assertFails(deleteDoc(doc(db('minh'), 'trips/hg/vehicles/v1')))
+    await assertFails(setDoc(doc(db('minh'), 'trips/hg/budget/fuel'), { amount: 1 }))
+    await assertFails(setDoc(doc(db('minh'), 'trips/hg/stops/s1'), { day: 1, name: 'A' }))
+    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/checklist/c1'), { text: 'Áo', done: false }))
+    await assertFails(updateDoc(doc(db('minh'), 'trips/hg/members/tuan'), { role: 'treasurer' }))
+    await assertFails(updateDoc(doc(db('minh'), 'trips/hg/members/tuan'), { vehicleId: 'v1' }))
+    await assertFails(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { vehicleId: 'v1' }))
+    await assertFails(setDoc(doc(db('minh'), 'trips/hg/members/ba'), { name: 'Bà', role: 'member', placeholder: true }))
+    await assertFails(deleteDoc(doc(db('minh'), 'trips/hg/members/tuan')))
+  })
+  it('vẫn mở lại chuyến, ghi chi tiêu, tự sửa tài khoản nhận tiền; trưởng đoàn sửa hộ', async () => {
+    await seed()
+    await finish()
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/expenses/e2'), { amount: 500_000, createdBy: 'tuan', shares: { tuan: 500_000 } }))
+    await assertSucceeds(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { bank: { bin: '970436', account: '1', holder: 'TUAN' }, phone: '09' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg/members/lan'), { name: 'Lan Anh' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg'), { phase: 'ongoing' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg'), { name: 'Hà Giang 2' }))
+  })
+  it('chốt sổ cũng khoá; xoá chuyến vẫn xoá được hết', async () => {
+    await seed('settled')
+    await finish({ phase: null })
+    await assertFails(setDoc(doc(db('minh'), 'trips/hg/budget/fuel'), { amount: 1 }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg'), { status: 'deleting' }))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'trips/hg/vehicles/v1')))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'trips/hg/members/tuan')))
+  })
+})
+
 describe('xe của bạn', () => {
   it('chỉ chủ xe đọc, sửa được', async () => {
     await assertSucceeds(setDoc(doc(db('minh'), 'users/minh/cars/c1'), { name: 'Fortuner', inspection: '2027-02-10' }))

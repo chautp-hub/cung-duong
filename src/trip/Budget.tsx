@@ -7,7 +7,7 @@ import { Bar, Card, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 
 export function Budget() {
-  const { trip, budget, expenses, members, isLeader, path, money } = useTrip()
+  const { trip, budget, expenses, members, isLeader, path, money, can } = useTrip()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState<Record<string, number>>({})
   const total = budget.reduce((s, b) => s + b.amount, 0)
@@ -21,6 +21,7 @@ export function Budget() {
         back=".."
         right={
           isLeader &&
+          can.manage &&
           !editing && (
             <button
               className="text-[14px] font-semibold text-sign"

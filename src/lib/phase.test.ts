@@ -40,24 +40,27 @@ describe('chuyển trạng thái', () => {
     expect(phasePatch('cancelled', t, '2026-12-10', 7, '  Mưa bão  ')).toEqual({ phase: 'cancelled', cancelledAt: 7, cancelReason: 'Mưa bão' })
     expect(phasePatch('planned', t, '2026-12-10', 1).phase).toBeNull()
   })
+  it('đã đi xong thì luôn lưu, kể cả khi đúng theo ngày', () => {
+    expect(phasePatch('done', t, '2099-01-01', 1).phase).toBe('done')
+  })
 })
 
 describe('tripAbilities', () => {
   const open = { locked: false, hasMoney: false }
   it('kế hoạch: sửa lịch trình, AI, checklist; chưa có vị trí, SOS, nhật ký, chốt sổ', () => {
-    expect(tripAbilities('planned', open)).toMatchObject({ editPlan: true, aiPlan: true, markPassed: false, live: false, journal: false, checklist: true, closeBooks: false, editDates: 'both', editMoney: true, invite: true })
+    expect(tripAbilities('planned', open)).toMatchObject({ editPlan: true, aiPlan: true, markPassed: false, live: false, journal: false, checklist: true, closeBooks: false, editDates: 'both', editMoney: true, invite: true, manage: true })
   })
   it('đang đi: sửa lịch trình, đánh dấu đã qua, vị trí, SOS; tắt AI; chỉ kéo dài ngày về', () => {
-    expect(tripAbilities('ongoing', open)).toMatchObject({ editPlan: true, aiPlan: false, markPassed: true, live: true, journal: true, addPhotos: true, closeBooks: false, editDates: 'end' })
+    expect(tripAbilities('ongoing', open)).toMatchObject({ editPlan: true, aiPlan: false, markPassed: true, live: true, journal: true, addPhotos: true, closeBooks: false, editDates: 'end', manage: true })
   })
   it('đã đi xong: lịch trình chỉ xem, tắt vị trí; vẫn thêm ảnh, ghi tiền, chốt sổ', () => {
-    expect(tripAbilities('done', open)).toMatchObject({ editPlan: false, live: false, weather: false, journal: true, addPhotos: true, editMoney: true, closeBooks: true, checklist: false, editDates: 'none' })
+    expect(tripAbilities('done', open)).toMatchObject({ editPlan: false, live: false, weather: false, journal: true, addPhotos: true, editMoney: true, closeBooks: true, checklist: false, editDates: 'none', manage: false })
   })
   it('đã chốt sổ: chỉ xem', () => {
-    expect(tripAbilities('done', { locked: true, hasMoney: true })).toMatchObject({ addPhotos: false, editMoney: false, closeBooks: true, editDates: 'none' })
+    expect(tripAbilities('done', { locked: true, hasMoney: true })).toMatchObject({ addPhotos: false, editMoney: false, closeBooks: true, editDates: 'none', manage: false })
   })
   it('đã huỷ: không mời, không sửa; có tiền cọc thì vẫn chia tiền, chốt sổ', () => {
-    expect(tripAbilities('cancelled', open)).toMatchObject({ editPlan: false, live: false, journal: false, money: false, editMoney: false, closeBooks: false, invite: false })
+    expect(tripAbilities('cancelled', open)).toMatchObject({ editPlan: false, live: false, journal: false, money: false, editMoney: false, closeBooks: false, invite: false, manage: false })
     expect(tripAbilities('cancelled', { locked: false, hasMoney: true })).toMatchObject({ money: true, editMoney: true, closeBooks: true })
   })
 })
