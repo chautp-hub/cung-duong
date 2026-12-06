@@ -147,6 +147,16 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - `navigator.share` chỉ gửi `text`, không gửi `url` riêng: Zalo, Messenger lấy url làm nội dung và bỏ phần chữ.
   Không kèm link mời (link mời cho vào chuyến, xem cả chi phí).
 
+## Thời tiết theo lịch trình
+- Open-Meteo (`api.open-meteo.com`, miễn phí, không key, CC BY 4.0 nên ghi nguồn "Open-Meteo" cạnh dự báo). Chỉ có dự báo từ hôm nay
+  tới 15 ngày sau (`forecastWindow`); chuyến còn xa thì báo ngày bắt đầu có dự báo.
+- Phần thuần `src/lib/weather.ts` (có test): mã WMO → biểu tượng, chữ; `summarizeDay` gộp các điểm dừng đã ghim của ngày
+  (chưa ghim gì thì lấy chỗ nghỉ đêm hôm trước) thành nơi xấu nhất, nhiệt độ thấp/cao nhất, cảnh báo dông, mưa to (≥ 20 mm),
+  sương mù, băng giá, lạnh (< 10°C) kèm tên chỗ.
+- `src/trip/useWeather.ts`: một lần hỏi cho cả chuyến (nhiều toạ độ một URL, làm tròn 0,01°), giữ 1 giờ trong bộ nhớ và
+  localStorage `cd.wx`; lỗi mạng thì không hiện gì. Không lưu lên Firestore. Lịch trình hiện biểu tượng trên nút ngày (⚠️ nếu có cảnh báo)
+  và dòng dự báo (`WeatherLine`) trên bản đồ. Máy chạy thử của Claude không gọi được Open-Meteo: kiểm tra bằng `page.route` giả kết quả.
+
 ## Trợ lý AI
 - Gemini qua Firebase AI Logic, nhà cung cấp Gemini Developer API (gói miễn phí, chạy trên Spark, không gắn thẻ).
   Phải bật AI Logic trong Firebase Console thì mới gọi được; chưa bật thì app báo "chưa được bật", mọi chức năng khác vẫn chạy.
