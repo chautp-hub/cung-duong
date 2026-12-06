@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCollectionData } from '../data/hooks'
-import { newId, remove, setAt } from '../data/ops'
+import { newId, remove, setAt, update } from '../data/ops'
 import { STOP_PRESETS, type DayDoc, type Stop } from '../data/types'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
 import { decodePolyline, formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, googleMapsQueryUrl, type DayRoute, type LatLng } from '../lib/geo'
@@ -16,7 +16,7 @@ import { ShareTemplate } from './ShareTemplate'
 import { AiPlan } from './AiAssist'
 
 export function Itinerary() {
-  const { trip, path, canEditPlan } = useTrip()
+  const { trip, path, canEditPlan, isLeader } = useTrip()
   const stops = useCollectionData<Stop>(path('stops'))
   const saved = useCollectionData<DayDoc>(path('days'))
   const days = tripDays(trip.startDate, trip.endDate)
@@ -130,11 +130,11 @@ export function Itinerary() {
                   {km !== null ? (
                     <KmPost value={km} size={38} className="relative mt-1" />
                   ) : (
-                    <span className="relative mt-3.5 size-4 rounded-full border-[3px] border-road bg-paper" />
+                    <span className={`relative mt-3.5 size-4 rounded-full border-[3px] border-road ${s.passed ? 'bg-road' : 'bg-paper'}`} />
                   )}
                 </div>
                 <div className={`min-w-0 ${last ? 'pb-2' : 'pb-5'}`}>
-                  <StopRow stop={s} canEdit={canEditPlan} onEdit={() => setEditing(s)} />
+                  <StopRow stop={s} canEdit={canEditPlan} isLeader={isLeader} onEdit={() => setEditing(s)} />
                   {nextLeg(i) && (
                     <p className="m-0 mt-3 text-[14px] text-muted">
                       {formatDistance(nextLeg(i)!.distanceMeters)} tới điểm sau, khoảng {formatDuration(nextLeg(i)!.durationSec)}
@@ -186,23 +186,55 @@ function useAutoRoute(day: number, plan: DayPlan, route: DayRoute | null, allowe
   }, [day, plan, route, allowed, path])
 }
 
-function StopRow({ stop: s, canEdit, onEdit }: { stop: Stop; canEdit: boolean; onEdit: () => void }) {
+const hhmm = (ms: number) => {
+  const d = new Date(ms)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+/**
+ * Một điểm dừng. Đánh dấu "Đã qua" thì khoá: không sửa, không xoá (luật Firestore cũng chặn);
+ * chỉ trưởng đoàn bỏ đánh dấu được, phòng bấm nhầm.
+ */
+function StopRow({ stop: s, canEdit, isLeader, onEdit }: { stop: Stop; canEdit: boolean; isLeader: boolean; onEdit: () => void }) {
+  const { path } = useTrip()
+  const passed = Boolean(s.passed)
+  const markPassed = () => {
+    if (confirm(`Đánh dấu đã đi qua "${s.name}"? Sau đó không sửa, xoá điểm dừng này được nữa.`)) update(path(`stops/${s.id}`), { passed: true, passedAt: Date.now() })
+  }
+  const unmark = () => {
+    if (confirm(`Bỏ đánh dấu đã qua "${s.name}"?`)) update(path(`stops/${s.id}`), { passed: false, passedAt: null })
+  }
   // Chưa ghim nhưng có tên chỗ (AI gợi ý mà bản đồ không tìm thấy): vẫn hiện tên và mở Google Maps tìm theo tên.
   const where = s.place ? s.place.name || s.place.address : s.placeText || null
   const openUrl = s.link || (s.place ? googleMapsPlaceUrl(s.place) : s.placeText ? googleMapsQueryUrl(s.placeText) : null)
   return (
     <div className="flex items-start gap-3 pt-1">
-      <button type="button" disabled={!canEdit} onClick={onEdit} aria-label={`Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col text-left disabled:opacity-100">
-        <span className="display text-[16px] font-semibold text-muted">{s.time || 'Chưa đặt giờ'}</span>
+      <button type="button" disabled={!canEdit || passed} onClick={onEdit} aria-label={passed ? s.name : `Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col text-left disabled:opacity-100">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="display text-[16px] font-semibold text-muted">{s.time || 'Chưa đặt giờ'}</span>
+          {passed && <span className="text-[13.5px] font-semibold text-go">✓ Đã qua{s.passedAt ? ` lúc ${hhmm(s.passedAt)}` : ''}</span>}
+        </span>
         <span className="display text-[23px] leading-tight font-semibold">{s.name}</span>
         <span className={`text-[15px] ${where ? 'text-ink' : 'text-muted'}`}>{where ?? 'Chưa có vị trí'}</span>
         {s.note && <span className="mt-0.5 text-[14px] text-muted">{s.note}</span>}
       </button>
-      {openUrl && (
-        <a href={openUrl} target="_blank" rel="noreferrer" className="mt-6 shrink-0 rounded-md border border-edge-strong bg-card px-3 py-1.5 text-[14px] font-semibold text-sign">
-          Chỉ đường
-        </a>
-      )}
+      <div className="mt-6 flex shrink-0 flex-col items-stretch gap-1.5">
+        {openUrl && !passed && (
+          <a href={openUrl} target="_blank" rel="noreferrer" className="rounded-md border border-edge-strong bg-card px-3 py-1.5 text-center text-[14px] font-semibold text-sign">
+            Chỉ đường
+          </a>
+        )}
+        {canEdit && !passed && (
+          <button type="button" onClick={markPassed} className="rounded-md border border-go-edge bg-go-soft px-3 py-1.5 text-[14px] font-semibold text-go">
+            ✓ Đã qua
+          </button>
+        )}
+        {passed && isLeader && (
+          <button type="button" onClick={unmark} className="px-1 text-[13px] font-semibold text-muted underline">
+            Bỏ đánh dấu
+          </button>
+        )}
+      </div>
     </div>
   )
 }

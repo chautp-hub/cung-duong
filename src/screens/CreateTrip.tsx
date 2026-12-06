@@ -26,6 +26,7 @@ function CreateTripForm({ template }: { template: TemplateDoc | null }) {
   const [startDate, setStart] = useState(addDays(today(), 7))
   const [endDate, setEnd] = useState(addDays(today(), 7 + span - 1))
   const [origin, setOrigin] = useState('')
+  const [destination, setDestination] = useState(template?.region ?? '')
   const [useFund, setUseFund] = useState(true)
   const choice = useShareChoice(user?.uid)
   const [typedName, setMyName] = useState<string | null>(null)
@@ -58,6 +59,7 @@ function CreateTripForm({ template }: { template: TemplateDoc | null }) {
             startDate,
             endDate,
             origin: origin.trim(),
+            destination: destination.trim(),
             useFund,
             membersCanEditPlan: true,
           }, choice.fields())
@@ -79,9 +81,14 @@ function CreateTripForm({ template }: { template: TemplateDoc | null }) {
           </Field>
         </div>
         {days < 1 && <p className="m-0 text-[13px] text-danger">Ngày về phải sau ngày đi.</p>}
-        <Field label="Điểm xuất phát">
-          <input className={inputCls} value={origin} onChange={(e) => setOrigin(e.target.value)} placeholder="Hà Nội" />
-        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Xuất phát">
+            <input className={inputCls} value={origin} maxLength={80} onChange={(e) => setOrigin(e.target.value)} placeholder="Hà Nội" />
+          </Field>
+          <Field label="Nơi đến (không bắt buộc)">
+            <input className={inputCls} value={destination} maxLength={80} onChange={(e) => setDestination(e.target.value)} placeholder="Hà Giang" />
+          </Field>
+        </div>
         <Field label="Tên bạn trong đoàn">
           <input className={inputCls} value={myName} onChange={(e) => setMyName(e.target.value)} placeholder="Minh" />
         </Field>

@@ -131,6 +131,13 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Sổ cung đường `/ca-nhan/so-cung-duong` (`src/lib/roadbook.ts`, `RoadBook.tsx`): đọc một lần mọi chuyến trong `tripIds`;
   km theo lịch trình (`days`), tỉnh đã qua so từng đoạn địa chỉ điểm dừng với 63 tỉnh thành cũ (`provincesOf`), bản đồ mọi cung đường.
 
+## Trạng thái chuyến, điểm dừng đã qua
+- `Trip.phase` (`src/lib/phase.ts`): dự kiến / đang đi / đã đi xong, trưởng đoàn chọn ở Tổng quan (`PhaseBar`). Chưa chọn thì suy theo
+  ngày (`tripPhase`); chọn lại đúng trạng thái theo ngày thì xoá chọn tay. Đã tất toán coi như đã đi xong.
+  Trang chủ xếp nhóm Đang đi / Sắp đi / Đã đi (`groupTrips`), ngày có năm (`dateRange`), kèm "xuất phát → nơi đến" (`Trip.destination`, không bắt buộc).
+- `Stop.passed`: bấm "✓ Đã qua" (ai sửa được lịch trình) thì điểm dừng khoá, không sửa, không xoá; luật Firestore chặn,
+  chỉ trưởng đoàn bỏ đánh dấu được (chỉ đổi `passed`, `passedAt`).
+
 ## Trợ lý AI
 - Gemini qua Firebase AI Logic, nhà cung cấp Gemini Developer API (gói miễn phí, chạy trên Spark, không gắn thẻ).
   Phải bật AI Logic trong Firebase Console thì mới gọi được; chưa bật thì app báo "chưa được bật", mọi chức năng khác vẫn chạy.

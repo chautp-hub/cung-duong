@@ -137,7 +137,13 @@ service cloud.firestore {
       match /{coll}/{docId} {
         allow read: if isMember(tripId)
           && coll in ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements', 'live', 'alerts', 'tracks', 'photos', 'photoFull'];
-        allow write: if coll in ['days', 'stops'] && canEditPlan(tripId);
+        allow write: if coll == 'days' && canEditPlan(tripId);
+        // Điểm dừng đã đi qua (`passed`) thì khoá: không sửa, không xoá; chỉ trưởng đoàn bỏ đánh dấu.
+        allow create: if coll == 'stops' && canEditPlan(tripId);
+        allow update: if coll == 'stops' && canEditPlan(tripId) && (
+          resource.data.get('passed', false) != true
+          || (isLeader(tripId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['passed', 'passedAt'])));
+        allow delete: if coll == 'stops' && canEditPlan(tripId) && resource.data.get('passed', false) != true;
         allow write: if coll in ['vehicles', 'budget'] && isLeader(tripId);
         allow write: if coll == 'checklist' && isMember(tripId);
         // Chi tiêu: thành viên nào cũng ghi được khi chuyến chưa khoá;

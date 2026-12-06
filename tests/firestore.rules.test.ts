@@ -149,6 +149,19 @@ describe('lịch trình', () => {
     await assertFails(updateDoc(doc(db('tuan'), 'trips/hg'), { membersCanEditPlan: false }))
   })
 
+  it('điểm dừng đã qua thì khoá: không sửa, không xoá; trưởng đoàn bỏ đánh dấu được', async () => {
+    await seed()
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg'), { membersCanEditPlan: true }))
+    await assertSucceeds(setDoc(doc(db('tuan'), 'trips/hg/stops/s1'), { name: 'Cột cờ Lũng Cú' }))
+    await assertSucceeds(updateDoc(doc(db('tuan'), 'trips/hg/stops/s1'), { passed: true, passedAt: 1 }))
+    await assertFails(updateDoc(doc(db('tuan'), 'trips/hg/stops/s1'), { name: 'Đổi tên' }))
+    await assertFails(updateDoc(doc(db('minh'), 'trips/hg/stops/s1'), { name: 'Đổi tên' }))
+    await assertFails(deleteDoc(doc(db('minh'), 'trips/hg/stops/s1')))
+    await assertFails(updateDoc(doc(db('tuan'), 'trips/hg/stops/s1'), { passed: false, passedAt: null }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg/stops/s1'), { passed: false, passedAt: null }))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'trips/hg/stops/s1')))
+  })
+
   it('collection lạ không đọc ghi được', async () => {
     await seed()
     await assertFails(setDoc(doc(db('minh'), 'trips/hg/bi-mat/x'), { a: 1 }))
