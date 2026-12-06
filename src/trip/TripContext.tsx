@@ -4,7 +4,7 @@ import { useCollectionData, useDocData } from '../data/hooks'
 import type { BudgetDoc, ExpenseDoc, FundDoc, Member, SettlementDoc, Trip, Vehicle } from '../data/types'
 import { today } from '../lib/dates'
 import { tripAbilities, tripPhase, type TripAbilities, type TripPhase } from '../lib/phase'
-import { computeBalances, FUND, settle, type Dong, type Transfer } from '../lib/money'
+import { computeBalances, FUND, settle, settleViaTreasurer, type Dong, type Transfer } from '../lib/money'
 
 export interface TripState {
   trip: Trip
@@ -102,7 +102,8 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
         contributions: fds,
         treasurer: treasurerId,
       })
-      transfers = settle(balances, ms.map((m) => m.id))
+      const order = ms.map((m) => m.id)
+      transfers = t.settleVia === 'treasurer' && treasurerId ? settleViaTreasurer(balances, order, treasurerId) : settle(balances, order)
     } catch (e) {
       error = e instanceof Error ? e.message : String(e)
     }
