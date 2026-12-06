@@ -7,8 +7,25 @@ import { DEFAULT_AI_MODEL } from '../lib/ai'
  * SDK `firebase/ai` chỉ tải khi người dùng bấm hỏi, để không làm nặng app.
  * Trả về JSON đã parse; người gọi phải lọc lại (`cleanPlan`, `cleanItems`).
  */
+let appCheckReady: Promise<void> | null = null
+
+/**
+ * Firebase AI Logic từ chối yêu cầu không có mã App Check (401). Bật App Check bằng reCAPTCHA v3 ngay trước lần hỏi
+ * đầu tiên, để reCAPTCHA chỉ tải khi dùng AI. Không có khoá (chạy thử, emulator) thì bỏ qua.
+ */
+function ensureAppCheck(): Promise<void> {
+  const key = import.meta.env.VITE_RECAPTCHA_SITE_KEY
+  if (!app || !key || import.meta.env.VITE_USE_EMULATORS === 'true') return Promise.resolve()
+  const a = app
+  appCheckReady ??= import('firebase/app-check').then(({ initializeAppCheck, ReCaptchaV3Provider }) => {
+    initializeAppCheck(a, { provider: new ReCaptchaV3Provider(key), isTokenAutoRefreshEnabled: true })
+  })
+  return appCheckReady
+}
+
 export async function askJson(prompt: string, schema: object): Promise<unknown> {
   if (!app) throw new Error('no-app-id')
+  await ensureAppCheck()
   const { getAI, getGenerativeModel, GoogleAIBackend } = await import('firebase/ai')
   const ai = getAI(app, { backend: new GoogleAIBackend() })
   const model = getGenerativeModel(ai, {

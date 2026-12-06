@@ -176,6 +176,7 @@ export function aiErrorText(e: unknown): string {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'Cần có mạng để hỏi trợ lý AI.'
   if (/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(msg) || status === 403)
     return 'Trợ lý AI chưa được bật cho app này. Bạn vẫn tự thêm được như thường.'
+  if (/App Check/i.test(msg) || status === 401) return 'Trợ lý AI chưa sẵn sàng (thiếu xác minh App Check). Bạn vẫn tự thêm được như thường.'
   if (status === 429 || /429|quota|RESOURCE_EXHAUSTED/i.test(msg)) return 'Trợ lý AI đang hết lượt miễn phí. Thử lại sau ít phút.'
   if (status === 404 || /not found|is not supported/i.test(msg)) return 'Model AI không còn dùng được. Cần cập nhật app.'
   if (/no-api-key|no-app-id|no-project-id/i.test(msg)) return 'App chưa cấu hình Firebase đầy đủ cho trợ lý AI.'
