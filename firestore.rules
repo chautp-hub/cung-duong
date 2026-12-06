@@ -45,6 +45,37 @@ service cloud.firestore {
       allow delete: if isLeader(resource.data.tripId);
     }
 
+    // Cảnh báo đường do người dùng báo (src/lib/reports.ts): ai đăng nhập cũng xem, báo được.
+    // Người khác chỉ thêm/bỏ phiếu của chính mình và gia hạn; chỉ người báo xoá. Sống tối đa 3 ngày kể từ lần gia hạn cuối.
+    match /reports/{reportId} {
+      function maxExpiry() { return request.time.toMillis() + 259200000 + 600000; }
+      function onlyMine(after, before) {
+        return after.toSet().difference(before.toSet()).union(before.toSet().difference(after.toSet())).hasOnly([uid()]);
+      }
+      allow read: if signedIn();
+      function validNew(d) {
+        return d.keys().hasOnly(['kind', 'lat', 'lng', 'note', 'by', 'byName', 'at', 'expiresAt', 'still', 'gone'])
+        && d.by == uid()
+        && d.kind in ['landslide', 'flood', 'bad', 'work', 'jam', 'fog']
+        && d.lat is number && d.lat >= -90 && d.lat <= 90
+        && d.lng is number && d.lng >= -180 && d.lng <= 180
+        && d.note is string && d.note.size() <= 200
+        && d.byName is string && d.byName.size() <= 60
+        && d.at is int && math.abs(d.at - request.time.toMillis()) < 600000
+        && d.expiresAt is int && d.expiresAt > d.at && d.expiresAt <= maxExpiry()
+        && d.still == [] && d.gone == [];
+      }
+      allow create: if signedIn() && validNew(request.resource.data);
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['still', 'gone', 'expiresAt'])
+        && onlyMine(request.resource.data.still, resource.data.still)
+        && onlyMine(request.resource.data.gone, resource.data.gone)
+        && request.resource.data.expiresAt is int
+        && request.resource.data.expiresAt >= resource.data.expiresAt
+        && request.resource.data.expiresAt <= maxExpiry();
+      allow delete: if signedIn() && resource.data.by == uid();
+    }
+
     match /trips/{tripId} {
       allow read: if isMember(tripId);
       allow create: if signedIn()

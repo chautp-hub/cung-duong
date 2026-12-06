@@ -92,6 +92,14 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Ảnh chia sẻ 1080×1350 vẽ bằng canvas (`src/trip/recapPoster.ts`), màu lấy từ biến CSS của giao diện đang dùng; hình cung đường
   chiếu thẳng toạ độ (`project`), không tải bản đồ nên không vướng CORS. Ảnh nhỏ trong nhật ký là data URL nên vẽ lên canvas được.
 
+## Cảnh báo đường
+- Collection gốc `reports` (`src/lib/reports.ts`, giao diện `src/trip/RoadReports.tsx`): người đi đường báo sạt lở, ngập,
+  đường xấu, thi công, tắc, sương mù tại vị trí GPS. Mọi người đăng nhập đều đọc được, không thuộc chuyến nào.
+- Mỗi loại có thời hạn riêng (`REPORT_KINDS`); "Vẫn còn" gia hạn thêm, không quá 3 ngày kể từ lúc gửi. Rules chỉ cho sửa
+  `still`/`gone`/`expiresAt` và chỉ thêm/bớt uid của chính mình. Hết hạn thì ẩn, không xoá (Spark không có hàm chạy nền).
+- Lịch trình lọc cảnh báo cách polyline của ngày ≤ 1,5 km (`nearRoute`, kèm km tính từ đầu ngày); Đoàn xe lọc trong 30 km quanh xe
+  đang chia sẻ vị trí; Tổng quan hiện dải vàng khi hôm nay có cảnh báo trên đường.
+
 ## Tài khoản
 - `/tai-khoan` (`src/screens/Account.tsx`): cài đặt chung của cả app, không thuộc chuyến nào: liên kết Google cho khách,
   SĐT người thân cho SOS, giao diện, cài app, Xe của tôi, đăng xuất. Mở từ hình đại diện ở trang chủ hoặc dòng Tài khoản

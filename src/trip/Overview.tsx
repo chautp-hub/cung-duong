@@ -8,6 +8,9 @@ import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
 import { formatBalance, formatDong } from '../lib/format'
 import { Bar, KmPost } from '../ui'
 import { useTrip } from './TripContext'
+import { useRoadReports } from './RoadReports'
+import { nearRoute } from '../lib/reports'
+import { decodePolyline } from '../lib/geo'
 
 export function Overview() {
   const { trip, me, money, budget, expenses, path, members, vehicles } = useTrip()
@@ -21,6 +24,8 @@ export function Overview() {
   const routes = plans.map(({ n, plan }) => routeFor(plan, saved.data.find((x) => x.id === String(n))))
   const dayStops = plans[shown.n - 1].plan.stops
   const shownRoute = routes[shown.n - 1]
+  const reports = useRoadReports()
+  const onRoute = shownRoute?.polyline && reports.length ? nearRoute(reports, decodePolyline(shownRoute.polyline)) : []
   const totalKm = routes.reduce((s, r) => s + (r?.distanceMeters ?? 0), 0)
   const doneKm = routes.slice(0, Math.max(0, Math.min(days.length, dayIndex - 1))).reduce((s, r) => s + (r?.distanceMeters ?? 0), 0)
   const myBalance = me && money.balances ? money.balances[me.id] : 0
@@ -69,6 +74,21 @@ export function Overview() {
         </Link>
         <div className="road-line" />
       </header>
+
+      {onRoute.length > 0 && (
+        <Link to="lich-trinh" className="-mx-5 -mt-3.5 flex items-center gap-3 border-b-2 border-amber bg-amber-soft px-5 py-3">
+          <span className="display flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-ink text-[17px] font-bold text-white" aria-hidden="true">
+            !
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[15px] font-semibold text-ink">
+              {onRoute.length} cảnh báo trên đường {current ? 'hôm nay' : `ngày ${shown.n}`}
+            </span>
+            <span className="truncate text-[13.5px] text-amber-ink">Người đi đường vừa báo: sạt lở, ngập, đường xấu… Xem trong Lịch trình.</span>
+          </span>
+          <span className="text-amber-ink">›</span>
+        </Link>
+      )}
 
       {dayIndex > days.length && (
         <Link to="tom-tat" className="-mx-5 -mt-3.5 flex items-center gap-3 border-b border-edge bg-card px-5 py-3.5">

@@ -3,13 +3,15 @@ import { useCollectionData } from '../data/hooks'
 import { newId, remove, setAt } from '../data/ops'
 import { STOP_PRESETS, type DayDoc, type Stop } from '../data/types'
 import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
-import { formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, type DayRoute, type LatLng } from '../lib/geo'
+import { decodePolyline, formatDistance, formatDuration, googleMapsDirUrl, googleMapsPlaceUrl, type DayRoute, type LatLng } from '../lib/geo'
 import { computeRoute } from '../lib/osm'
 import { Chip, Empty, Field, inputCls, KmPost, TopBar } from '../ui'
 import { placeName, planDay, routeFor, type DayPlan } from './dayRoute'
 import { LocationField, type LocationValue } from './LocationField'
 import { TripMap, type MapPoint } from './TripMap'
 import { useTrip } from './TripContext'
+import { alongText, ReportDetail, ReportList, useRoadReports } from './RoadReports'
+import { nearRoute } from '../lib/reports'
 
 export function Itinerary() {
   const { trip, path, canEditPlan } = useTrip()
@@ -24,6 +26,15 @@ export function Itinerary() {
   const route = routeFor(plan, saved.data.find((d) => d.id === String(day)))
   const list = plan.stops
   useAutoRoute(day, plan, route, canEditPlan && !stops.loading && !saved.loading)
+
+  // Cảnh báo đường (sạt lở, ngập…) do người đi đường báo, nằm sát cung đường của ngày.
+  const reports = useRoadReports()
+  const [openReport, setOpenReport] = useState<string | null>(null)
+  const poly = route?.polyline
+  const line = useMemo(() => (poly ? decodePolyline(poly) : []), [poly])
+  const onRoute = useMemo(() => nearRoute(reports, line), [reports, line])
+  const onRouteReports = useMemo(() => onRoute.map((x) => x.report), [onRoute])
+  const opened = reports.find((r) => r.id === openReport)
 
   const mapPoints = useMemo<MapPoint[]>(() => {
     const pts: MapPoint[] = []
@@ -77,7 +88,9 @@ export function Itinerary() {
         ))}
       </div>
 
-      {mapPoints.length > 0 && <TripMap points={mapPoints} polyline={route?.polyline} />}
+      {mapPoints.length > 0 && <TripMap points={mapPoints} polyline={route?.polyline} reports={onRouteReports} onReport={setOpenReport} />}
+      <ReportList title={`${onRoute.length} cảnh báo trên đường ngày ${day}`} items={onRoute.map((x) => ({ report: x.report, where: alongText(x.along, x.off) }))} onOpen={setOpenReport} />
+      {opened && <ReportDetail report={opened} onClose={() => setOpenReport(null)} />}
 
       {(route || mapsUrl) && (
         <div className="flex items-center justify-between gap-3">

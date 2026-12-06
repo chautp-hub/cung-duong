@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Map as MlMap, Marker } from 'maplibre-gl'
 import type { LatLng } from '../lib/geo'
+import type { RoadReport } from '../lib/reports'
 import { createMap } from './mapBase'
+import { syncReportMarkers } from './RoadReports'
 
 export interface Car {
   id: string
@@ -31,11 +33,12 @@ function carElement(c: Car) {
 }
 
 /** Bản đồ đoàn xe: mỗi người một chấm màu riêng. Tự căn cả đoàn lần đầu; sau đó giữ nguyên để người xem tự kéo. */
-export function ConvoyMap({ cars, fitKey, height = 300 }: { cars: Car[]; fitKey: number; height?: number }) {
+export function ConvoyMap({ cars, fitKey, height = 300, reports, onReport }: { cars: Car[]; fitKey: number; height?: number; reports?: RoadReport[]; onReport?: (id: string) => void }) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<MlMap | null>(null)
   const markers = useRef(new Map<string, Marker>())
   const fitted = useRef('')
+  const reportMarkers = useRef<Marker[]>([])
   const [ready, setReady] = useState(false)
   const [error, setError] = useState(false)
 
@@ -95,6 +98,12 @@ export function ConvoyMap({ cars, fitKey, height = 300 }: { cars: Car[]; fitKey:
       }
     })
   }, [ready, cars, fitKey])
+
+  useEffect(() => {
+    const m = map.current
+    if (!ready || !m) return
+    void import('maplibre-gl').then((ml) => syncReportMarkers(ml, m, reportMarkers.current, reports ?? [], onReport ?? (() => {})))
+  }, [ready, reports, onReport])
 
   if (error) {
     return <div className="flex items-center justify-center rounded-lg border border-edge bg-card p-4 text-[14px] text-muted">Không tải được bản đồ. Danh sách bên dưới vẫn cập nhật.</div>

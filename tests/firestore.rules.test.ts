@@ -251,3 +251,36 @@ describe('xoá chuyến, xoá thành viên', () => {
     await assertSucceeds(b.commit())
   })
 })
+
+describe('cảnh báo đường', () => {
+  const report = (by: string, over: Record<string, unknown> = {}) => {
+    const now = Date.now()
+    return { kind: 'landslide', lat: 23.24, lng: 105.41, note: 'Sạt taluy', by, byName: 'Minh', at: now, expiresAt: now + 72 * 3600_000, still: [], gone: [], ...over }
+  }
+
+  it('ai đăng nhập cũng báo được, đứng tên mình, đúng loại, hạn tối đa 3 ngày', async () => {
+    await assertSucceeds(setDoc(doc(db('minh'), 'reports/r1'), report('minh')))
+    await assertFails(setDoc(doc(db(), 'reports/r2'), report('minh')))
+    await assertFails(setDoc(doc(db('minh'), 'reports/r2'), report('lan')))
+    await assertFails(setDoc(doc(db('minh'), 'reports/r2'), report('minh', { kind: 'police' })))
+    await assertFails(setDoc(doc(db('minh'), 'reports/r2'), report('minh', { expiresAt: Date.now() + 10 * 86400_000 })))
+    await assertFails(setDoc(doc(db('minh'), 'reports/r2'), report('minh', { still: ['minh', 'lan'] })))
+    await assertSucceeds(getDoc(doc(db('khach'), 'reports/r1')))
+    await assertFails(getDoc(doc(db(), 'reports/r1')))
+  })
+
+  it('người khác chỉ bỏ phiếu của mình và gia hạn; chỉ người báo xoá', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'reports/r1'), report('minh'))
+    })
+    const later = Date.now() + 72 * 3600_000 + 60_000
+    await assertSucceeds(updateDoc(doc(db('lan'), 'reports/r1'), { still: ['lan'], expiresAt: later }))
+    await assertFails(updateDoc(doc(db('lan'), 'reports/r1'), { still: ['lan', 'tuan'] }))
+    await assertFails(updateDoc(doc(db('tuan'), 'reports/r1'), { still: [] }))
+    await assertSucceeds(updateDoc(doc(db('tuan'), 'reports/r1'), { gone: ['tuan'] }))
+    await assertFails(updateDoc(doc(db('tuan'), 'reports/r1'), { note: 'sửa' }))
+    await assertFails(updateDoc(doc(db('tuan'), 'reports/r1'), { expiresAt: Date.now() + 10 * 86400_000 }))
+    await assertFails(deleteDoc(doc(db('lan'), 'reports/r1')))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'reports/r1')))
+  })
+})

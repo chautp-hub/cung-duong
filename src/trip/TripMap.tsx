@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GeoJSONSource, Map as MlMap, Marker } from 'maplibre-gl'
 import { decodePolyline, type LatLng } from '../lib/geo'
+import type { RoadReport } from '../lib/reports'
 import { createMap, ROUTE, pinElement } from './mapBase'
+import { syncReportMarkers } from './RoadReports'
 
 export interface MapPoint {
   loc: LatLng
@@ -12,10 +14,11 @@ export interface MapPoint {
 }
 
 /** Bản đồ một ngày: các điểm dừng đánh số và đường đi giữa chúng. */
-export function TripMap({ points, polyline, height = 220 }: { points: MapPoint[]; polyline?: string; height?: number }) {
+export function TripMap({ points, polyline, height = 220, reports, onReport }: { points: MapPoint[]; polyline?: string; height?: number; reports?: RoadReport[]; onReport?: (id: string) => void }) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<MlMap | null>(null)
   const markers = useRef<Marker[]>([])
+  const reportMarkers = useRef<Marker[]>([])
   const [error, setError] = useState(false)
   const [ready, setReady] = useState(false)
 
@@ -70,6 +73,13 @@ export function TripMap({ points, polyline, height = 220 }: { points: MapPoint[]
       else if (!bounds.isEmpty()) m.fitBounds(bounds, { padding: 36, maxZoom: 14, duration: 0 })
     })
   }, [ready, points, polyline])
+
+  // Cảnh báo đường: vẽ riêng, không tính vào khung bản đồ.
+  useEffect(() => {
+    const m = map.current
+    if (!ready || !m) return
+    void import('maplibre-gl').then((ml) => syncReportMarkers(ml, m, reportMarkers.current, reports ?? [], onReport ?? (() => {})))
+  }, [ready, reports, onReport])
 
   if (error) {
     return <div className="flex items-center justify-center rounded-2xl border border-edge bg-card p-4 text-[13px] text-muted">Không tải được bản đồ. Kiểm tra mạng rồi mở lại.</div>
