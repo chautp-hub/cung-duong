@@ -166,7 +166,7 @@ export function Itinerary() {
       )}
 
       {canEditPlan && (
-        <button onClick={() => setEditing('new')} className="btn-secondary">
+        <button onClick={() => setEditing('new')} className="btn-primary">
           + Thêm điểm dừng
         </button>
       )}
