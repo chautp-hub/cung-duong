@@ -11,11 +11,12 @@ import { JournalMap, type Line, type Pic } from './JournalMap'
 import { locateOnce } from './liveShare'
 import { addPhotos } from './photos'
 import { useTrip } from './TripContext'
+import { LockNote } from './LockNote'
 
 const SOURCE: Record<string, string> = { exif: 'vị trí trong ảnh', track: 'theo đường đã đi lúc chụp', here: 'vị trí lúc thêm ảnh' }
 
 export function Journal() {
-  const { trip, path, me, memberName, locked } = useTrip()
+  const { trip, path, me, memberName, can } = useTrip()
   const trackDocs = useCollectionData<Omit<TrackDoc, 'id'>>(path('tracks'))
   const photoDocs = useCollectionData<Omit<PhotoDoc, 'id'>>(path('photos'))
   const days = tripDays(trip.startDate, trip.endDate)
@@ -85,7 +86,8 @@ export function Journal() {
         </>
       )}
 
-      {me && !locked && (
+      {me && !can.addPhotos && <LockNote cant="thêm ảnh" books />}
+      {me && can.addPhotos && (
         <>
           <input
             ref={input}

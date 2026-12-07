@@ -43,3 +43,24 @@ export function settle(balances: Record<MemberId, Dong>, order: MemberId[]): Tra
   }
   return transfers
 }
+
+/**
+ * Tất toán qua thủ quỹ: ai âm chuyển phần thiếu cho thủ quỹ, ai dương được thủ quỹ chuyển lại.
+ * Số dư của thủ quỹ tự khớp vì tổng số dư bằng 0. Mỗi người khác thủ quỹ nhiều nhất một lần chuyển.
+ */
+export function settleViaTreasurer(balances: Record<MemberId, Dong>, order: MemberId[], treasurer: MemberId): Transfer[] {
+  const ids = [...new Set([...order.filter((m) => m in balances), ...Object.keys(balances)])]
+  let total = 0
+  for (const m of ids) {
+    if (!Number.isInteger(balances[m])) throw new Error(`Số dư của ${m} không phải số nguyên`)
+    total += balances[m]
+  }
+  if (total !== 0) throw new Error(`Tổng số dư phải bằng 0 (đang là ${total})`)
+  const transfers: Transfer[] = []
+  for (const m of ids) {
+    const v = balances[m]
+    if (m === treasurer || v === 0) continue
+    transfers.push(v < 0 ? { from: m, to: treasurer, amount: -v } : { from: treasurer, to: m, amount: v })
+  }
+  return transfers
+}

@@ -1,19 +1,30 @@
-import { Link } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { useCollectionData } from '../data/hooks'
-import { CATEGORIES, type DayDoc, type Stop } from '../data/types'
+import { CATEGORIES, type ChecklistItem, type DayDoc, type Stop } from '../data/types'
 import { formatDistance, formatDuration } from '../lib/geo'
 import { fuelLiters } from '../lib/cars'
 import { placeName, planDay, routeFor } from './dayRoute'
-import { daysBetween, shortDate, today, tripDays } from '../lib/dates'
+import { dateOf, dayMonth, daysBetween, shortDate, today, tripDays } from '../lib/dates'
 import { formatDong } from '../lib/format'
-import { Bar, Card, KmPost } from '../ui'
+import { Bar, Card, inputCls, KmPost } from '../ui'
 import { useTrip } from './TripContext'
+import { FROM_LINK } from '../useGoBack'
 import { useRoadReports } from './RoadReports'
 import { nearRoute } from '../lib/reports'
 import { decodePolyline } from '../lib/geo'
+import { update } from '../data/ops'
+import { useTripWeather } from './useWeather'
+import { WeatherLine } from './WeatherLine'
+import { phaseActions, phaseLabel, phasePatch, type PhaseAction, type TripPhase } from '../lib/phase'
+import type { Trip } from '../data/types'
+
+const NO_STOPS: Stop[] = []
 
 export function Overview() {
-  const { trip, me, money, budget, expenses, path, members, vehicles } = useTrip()
+  const { trip, me, money, budget, expenses, path, members, vehicles, isLeader, phase, can, locked } = useTrip()
+  const navigate = useNavigate()
+  const checklist = useCollectionData<ChecklistItem>(phase === 'planned' ? path('checklist') : null)
   const stops = useCollectionData<Stop>(path('stops'))
   const saved = useCollectionData<DayDoc>(path('days'))
   const days = tripDays(trip.startDate, trip.endDate)
@@ -33,15 +44,34 @@ export function Overview() {
   const fueled = vehicles.filter((v) => v.fuel)
   const liters = fueled.reduce((s, v) => s + fuelLiters(totalKm / 1000, v.fuel!), 0)
 
-  const status = current
-    ? `Ngày ${current.n} trên ${days.length}, ${shortDate(current.date)}`
-    : dayIndex < 1
-      ? `Còn ${1 - dayIndex} ngày nữa, đi ${days.length} ngày`
-      : 'Chuyến đã kết thúc'
+  const status =
+    phase === 'cancelled'
+      ? `Đã huỷ${trip.cancelledAt ? ` ngày ${dayMonth(dateOf(trip.cancelledAt))}` : ''}`
+      : phase === 'done'
+      ? 'Chuyến đã đi xong'
+      : current
+        ? `Ngày ${current.n} trên ${days.length}, ${shortDate(current.date)}`
+        : dayIndex < 1
+          ? phase === 'ongoing'
+            ? `Đang đi, sớm hơn dự kiến ${1 - dayIndex} ngày`
+            : `Còn ${1 - dayIndex} ngày nữa, đi ${days.length} ngày`
+          : 'Đang đi, quá ngày về dự kiến'
   // Điểm đầu và cuối có vị trí trong ngày (bỏ qua mục như "Ăn tối" chưa ghim).
   const pinned = dayStops.filter((s) => s.place)
   const ends = pinned.length >= 2 ? [pinned[0], pinned.at(-1)!] : dayStops.length >= 2 ? [dayStops[0], dayStops.at(-1)!] : null
   const avg = members.length ? Math.round(money.totalSpent / members.length / 1000) * 1000 : 0
+  // Đang đi: điểm dừng tiếp theo hôm nay (chưa đánh dấu đã qua).
+  // Bắt đầu sớm hơn ngày đi thì lấy ngày 1.
+  const next = phase === 'ongoing' ? dayStops.find((s) => !s.passed) : undefined
+  const ready = checklist.data.filter((c) => c.done).length
+  const weather = useTripWeather(can.weather ? stops.data : NO_STOPS, trip.startDate, trip.endDate)
+  const wx = weather.days.get(shown.n)
+
+  const act = (a: PhaseAction, reason = '') => {
+    if (a.confirm && !confirm(a.confirm)) return
+    update(path(), phasePatch(a.to, trip, today(), Date.now(), reason))
+    if (a.to === 'done') navigate('tat-toan')
+  }
 
   return (
     <>
@@ -52,15 +82,24 @@ export function Overview() {
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </Link>
-          <Link to="thanh-vien" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
-            Mời bạn
-          </Link>
+          <span className="flex gap-2">
+            {isLeader && can.manage && (
+              <Link to="thong-tin" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
+                Sửa
+              </Link>
+            )}
+            {can.invite && (
+              <Link to="thanh-vien" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
+                Mời bạn
+              </Link>
+            )}
+          </span>
         </div>
         <div className="flex flex-col gap-1 px-5 pt-1">
           <h1 className="display m-0 text-[36px] leading-[1.05] font-bold">{trip.name}</h1>
           <p className="m-0 text-[15px] text-white/70">{status}</p>
         </div>
-        <Link to="lich-trinh" className="mt-5 flex items-end gap-4 px-5 pb-5">
+        <Link to="lich-trinh" {...FROM_LINK} className="mt-5 flex items-end gap-4 px-5 pb-5">
           <KmPost value={totalKm > 0 ? Math.round(totalKm / 1000) : days.length} cap={totalKm > 0 ? 'Km' : 'Ngày'} size={72} />
           <span className="flex min-w-0 flex-col gap-0.5 pb-1">
             <span className="text-[14px] text-white/70">{current ? `Hôm nay, ngày ${shown.n}` : `Ngày ${shown.n}`}</span>
@@ -75,8 +114,54 @@ export function Overview() {
         <div className="road-line" />
       </header>
 
-      {onRoute.length > 0 && (
-        <Link to="lich-trinh" className="flex items-center gap-3 rounded-lg border border-amber bg-amber-soft px-4 py-3">
+      <PhaseCard
+        trip={trip}
+        phase={phase}
+        actions={isLeader ? phaseActions(phase, { locked, startsToday: today() >= trip.startDate }) : []}
+        locked={locked}
+        onAct={act}
+      />
+
+      {can.weather && (wx || weather.availableFrom) && (
+        // Không bọc trong Link: dòng dự báo có link nguồn Open-Meteo.
+        <section className="flex flex-col gap-1.5 rounded-lg border border-edge bg-card px-4 py-3" aria-label="Thời tiết">
+          <span className="text-[13.5px] text-muted">Thời tiết {current ? 'hôm nay' : `ngày ${shown.n}`}</span>
+          <WeatherLine wx={wx} availableFrom={weather.availableFrom} />
+        </section>
+      )}
+
+      {next && (
+        <Link to="lich-trinh" {...FROM_LINK} className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[14px] text-muted">Điểm dừng tiếp theo{next.time ? `, ${next.time}` : ''}</span>
+            <span className="display truncate text-[21px] leading-tight font-semibold">{next.name}</span>
+            {placeName(next) !== next.name && <span className="truncate text-[14.5px] text-muted">{placeName(next)}</span>}
+          </span>
+          <span className="text-[15px] font-semibold text-sign">Xem ›</span>
+        </Link>
+      )}
+      {phase === 'ongoing' && (
+        <div className="grid grid-cols-2 gap-2">
+          <Link to="chi-phi/moi" className="btn-secondary">
+            + Thêm chi phí
+          </Link>
+          <Link to="doan-xe" {...FROM_LINK} className="btn-secondary">
+            Vị trí, SOS
+          </Link>
+        </div>
+      )}
+      {phase === 'planned' && (
+        <Link to="checklist" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="display text-[20px] leading-tight font-semibold">Checklist đồ mang theo</span>
+            <span className="text-[14px] text-muted">{checklist.data.length ? `Đã chuẩn bị ${ready}/${checklist.data.length} món` : 'Chưa có món nào. Dùng mẫu hoặc nhờ trợ lý AI gợi ý.'}</span>
+          </span>
+          <span className="text-[15px] font-semibold text-sign">Mở ›</span>
+        </Link>
+      )}
+
+      {can.weather && onRoute.length > 0 && (
+        <Link to="lich-trinh" {...FROM_LINK} className="flex items-center gap-3 rounded-lg border border-amber bg-amber-soft px-4 py-3">
           <span className="display flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-ink text-[17px] font-bold text-white" aria-hidden="true">
             !
           </span>
@@ -90,7 +175,7 @@ export function Overview() {
         </Link>
       )}
 
-      {dayIndex > days.length && (
+      {phase === 'done' && (
         <Link to="tom-tat" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="display text-[20px] leading-tight font-semibold">Xem tóm tắt chuyến đi</span>
@@ -101,6 +186,7 @@ export function Overview() {
       )}
 
       {/* Khung tiền nằm trong lề trang như các thẻ khác, không tràn viền. Số hiện không dấu: nhãn đã nói nhận hay trả. */}
+      {can.money && (
       <Card className="overflow-hidden">
         <Link to="tat-toan" className="flex items-center justify-between gap-3 px-4 py-3.5">
           <span className="flex min-w-0 flex-col">
@@ -111,12 +197,14 @@ export function Overview() {
         </Link>
         <dl className="m-0 grid grid-cols-3 border-t border-hairline">
           <Stat label="Đã chi" value={formatDong(money.totalSpent)} to="chi-phi" />
-          {trip.useFund ? <Stat label="Quỹ còn" value={formatDong(money.fundLeft)} to="quy" /> : <Stat label="Số khoản" value={String(expenses.length)} to="chi-phi" />}
+          {trip.useFund ? <Stat label="Đã góp quỹ" value={formatDong(money.fundIn)} to="quy" /> : <Stat label="Số khoản" value={String(expenses.length)} to="chi-phi" />}
           {totalKm > 0 && current ? <Stat label="Đã đi" value={formatDistance(doneKm)} to="lich-trinh" /> : <Stat label="Mỗi người" value={formatDong(avg)} to="chi-phi" />}
         </dl>
       </Card>
+      )}
 
       {/* Ngân sách cũng trong thẻ trắng như khung tiền phía trên. */}
+      {phase !== 'cancelled' && (
       <section className="flex flex-col gap-3 rounded-lg border border-edge bg-card px-4 py-3.5" aria-label="Ngân sách">
         <div className="flex items-baseline justify-between">
           <h2 className="display m-0 text-[22px] font-semibold">Ngân sách</h2>
@@ -148,15 +236,77 @@ export function Overview() {
           )
         })}
       </section>
+      )}
     </>
   )
 }
 
 function Stat({ label, value, to }: { label: string; value: string; to: string }) {
   return (
-    <Link to={to} className="flex min-w-0 flex-col gap-0.5 border-r border-hairline px-3 py-3 first:pl-4 last:border-r-0">
-      <dt className="text-[13.5px] text-muted">{label}</dt>
+    <Link to={to} {...FROM_LINK} className="flex min-w-0 flex-col gap-0.5 border-r border-hairline px-3 py-3 first:pl-4 last:border-r-0">
+      <dt className="text-[13.5px] whitespace-nowrap text-muted">{label}</dt>
       <dd className="display m-0 text-[clamp(15px,4.6vw,18px)] leading-tight font-semibold whitespace-nowrap">{value}</dd>
     </Link>
+  )
+}
+
+/**
+ * Trạng thái chuyến và nút chuyển (chỉ trưởng đoàn): bắt đầu, kết thúc, huỷ (ghi lý do), khôi phục, mở lại.
+ * Chưa ai bấm thì app tự theo ngày đi, về; huỷ thì phải bấm.
+ */
+function PhaseCard({ trip, phase, actions, locked, onAct }: { trip: Trip; phase: TripPhase; actions: PhaseAction[]; locked: boolean; onAct: (a: PhaseAction, reason?: string) => void }) {
+  const [cancelling, setCancelling] = useState(false)
+  const [reason, setReason] = useState('')
+  if (phase === 'cancelled') {
+    return (
+      <section className="flex flex-col gap-2 border-l-4 border-danger bg-card px-4 py-3.5" aria-label="Chuyến đã huỷ">
+        <span className="display text-[21px] leading-tight font-semibold text-danger">Chuyến đã huỷ</span>
+        <span className="text-[14.5px] text-muted">
+          {trip.cancelReason ? `Lý do: ${trip.cancelReason}. ` : ''}Lịch trình chỉ còn xem; có khoản chi (tiền cọc) thì vẫn chia tiền, tất toán được.
+        </span>
+        {actions.map((a) => (
+          <button key={a.to} type="button" onClick={() => onAct(a)} className="btn-secondary">
+            {a.label}
+          </button>
+        ))}
+      </section>
+    )
+  }
+  const cancel = actions.find((a) => a.to === 'cancelled')
+  const others = actions.filter((a) => a.to !== 'cancelled')
+  return (
+    <section className="flex flex-col gap-2" aria-label="Trạng thái chuyến">
+      <p className="m-0 flex items-baseline justify-between gap-3 text-[14.5px] text-muted">
+        <span>
+          Trạng thái: <b className="text-ink">{phaseLabel(phase)}</b>
+        </span>
+        <span className="text-[12.5px]">{locked ? 'Đã chốt sổ' : trip.phase ? 'Trưởng đoàn đã chuyển' : 'Tự theo ngày đi, về'}</span>
+      </p>
+      {others.map((a) => (
+        <button key={a.to} type="button" onClick={() => onAct(a)} className={a.primary ? 'btn-primary' : 'btn-secondary'}>
+          {a.label}
+        </button>
+      ))}
+      {cancel && !cancelling && (
+        <button type="button" onClick={() => setCancelling(true)} className="self-start px-0.5 text-[14px] font-semibold text-danger">
+          {cancel.label}
+        </button>
+      )}
+      {cancel && cancelling && (
+        <div className="flex flex-col gap-2 rounded-lg border border-edge bg-card p-3.5">
+          <span className="text-[15px] font-semibold">Huỷ chuyến này?</span>
+          <span className="text-[13.5px] text-muted">Cả đoàn thấy chuyến đã huỷ. Lịch trình, chi phí vẫn giữ; khôi phục lại được.</span>
+          <input className={inputCls} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="Lý do (không bắt buộc), ví dụ bão về" aria-label="Lý do huỷ" />
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setCancelling(false)} className="btn-secondary">
+              Thôi
+            </button>
+            <button type="button" onClick={() => onAct(cancel, reason)} className="btn-primary bg-danger! border-danger!">
+              Huỷ chuyến
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   )
 }

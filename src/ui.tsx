@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { useGoBack } from './useGoBack'
 
@@ -77,13 +78,14 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   )
 }
 
-export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+/** `block`: giãn kín ô lưới, chữ dài thì xuống dòng (dùng trong lưới đều cột). */
+export function Chip({ active, onClick, children, block }: { active: boolean; onClick: () => void; children: ReactNode; block?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`h-9 shrink-0 rounded-md border px-3.5 text-[14px] font-semibold ${active ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+      className={`${block ? 'flex min-h-10 w-full min-w-0 items-center justify-center px-2 py-1.5 text-center leading-tight' : 'h-9 shrink-0 px-3.5'} rounded-md border text-[14px] font-semibold ${active ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
     >
       {children}
     </button>
@@ -161,5 +163,85 @@ export function BottomSheet({ title, onClose, children }: { title: string; onClo
         {children}
       </div>
     </div>
+  )
+}
+
+export interface PickOption {
+  value: string
+  label: string
+  sub?: string
+  avatar?: { name: string; id: string; look?: AvatarLook | null }
+}
+
+/** Bỏ dấu tiếng Việt để tìm "chau" ra "Châu". */
+const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/gi, 'd').toLowerCase()
+
+/**
+ * Ô chọn một trong nhiều (người, ngân hàng…) thay cho `<select>`: chạm mở khung từ đáy, mỗi lựa chọn một dòng to,
+ * có ảnh đại diện; nhiều lựa chọn thì có ô tìm (gõ không dấu cũng được).
+ */
+export function Picker({ title, value, options, onChange, placeholder = 'Chọn', disabled }: { title: string; value: string; options: PickOption[]; onChange: (v: string) => void; placeholder?: string; disabled?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const cur = options.find((o) => o.value === value)
+  const shown = q.trim() ? options.filter((o) => fold(`${o.label} ${o.sub ?? ''}`).includes(fold(q.trim()))) : options
+  const close = () => {
+    setOpen(false)
+    setQ('')
+  }
+  return (
+    <>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-label={`${title}: ${cur?.label ?? placeholder}`}
+        onClick={() => setOpen(true)}
+        className={`${inputCls} flex items-center gap-2.5 text-left disabled:opacity-60`}
+      >
+        {cur?.avatar && <Avatar {...cur.avatar} size={26} />}
+        <span className={`min-w-0 flex-1 truncate ${cur ? '' : 'text-muted'}`}>{cur?.label ?? placeholder}</span>
+        <span className="text-[14px] text-muted" aria-hidden="true">
+          ▾
+        </span>
+      </button>
+      {open &&
+        createPortal(
+          <BottomSheet title={title} onClose={close}>
+            <div className="flex items-center justify-between">
+              <span className="display text-[22px] font-semibold">{title}</span>
+              <button type="button" onClick={close} aria-label="Đóng" className="text-[22px] text-muted">
+                ×
+              </button>
+            </div>
+            {options.length > 7 && (
+              <input className={`${inputCls} shrink-0`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm…" aria-label={`Tìm ${title.toLowerCase()}`} />
+            )}
+            <div className="-mx-5 flex shrink-0 flex-col">
+              {shown.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  aria-pressed={o.value === value}
+                  onClick={() => {
+                    onChange(o.value)
+                    close()
+                  }}
+                  className={`flex min-h-[54px] items-center gap-3 border-b border-hairline px-5 py-2 text-left last:border-b-0 ${o.value === value ? 'bg-road-soft' : ''}`}
+                >
+                  {o.avatar && <Avatar {...o.avatar} size={32} />}
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[16px] font-semibold">{o.label}</span>
+                    {o.sub && <span className="text-[13px] text-muted">{o.sub}</span>}
+                  </span>
+                  {o.value === value && <span className="text-[16px] font-bold text-road">✓</span>}
+                </button>
+              ))}
+              {shown.length === 0 && <span className="px-5 py-3 text-[14px] text-muted">Không thấy “{q.trim()}”.</span>}
+            </div>
+          </BottomSheet>,
+          document.body,
+        )}
+    </>
   )
 }

@@ -2,7 +2,7 @@ import { NavLink, Navigate, Outlet, useLocation, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { Logo } from '../screens/Home'
 import { useEffect } from 'react'
-import { startSharing, wasSharing } from './liveShare'
+import { shareState, startSharing, stopSharing, wasSharing } from './liveShare'
 import { SosAlerts } from './Sos'
 import { TripProvider, useTrip } from './TripContext'
 import { InstallPill } from '../InstallGuide'
@@ -73,11 +73,15 @@ export function TripLayout() {
 
 /** Tải lại trang giữa đường thì chia sẻ vị trí tiếp, không bắt bấm lại. */
 function ResumeShare() {
-  const { me, path, locked } = useTrip()
+  const { me, path, can } = useTrip()
   const trip = path()
   const ready = Boolean(me)
+  // Chuyến kết thúc, huỷ hoặc chốt sổ thì tắt chia sẻ vị trí đang chạy.
   useEffect(() => {
-    if (ready && me && !locked && wasSharing(trip)) startSharing(trip, me.id, { name: me.name, vehicleId: me.vehicleId ?? null })
+    if (!can.live && shareState().trip === trip) stopSharing()
+  }, [can.live, trip])
+  useEffect(() => {
+    if (ready && me && can.live && wasSharing(trip)) startSharing(trip, me.id, { name: me.name, vehicleId: me.vehicleId ?? null })
     // Chỉ chạy khi vào chuyến.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, trip])

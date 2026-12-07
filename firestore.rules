@@ -20,8 +20,14 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.amount is int && d.amount > 0 && d.amount < 10000000000 && d.shares is map;
     }
+    // Chuyến đã huỷ (`phase: 'cancelled'`): không sửa kế hoạch, không mời thêm, không chia sẻ vị trí, SOS, nhật ký.
+    // Tiền (chi tiêu, quỹ, tất toán) vẫn ghi được, để chia khoản mất cọc.
+    function active(tripId) { return trip(tripId).get('phase', null) != 'cancelled'; }
+    // Kế hoạch hoặc đang đi, chưa chốt sổ: còn sửa lịch trình, xe, ngân sách, vai trò. Đi xong, huỷ thì chỉ xem.
+    function openTrip(t) { return !(t.get('phase', null) in ['done', 'cancelled']) && t.get('status', 'open') != 'settled'; }
+    function manageable(tripId) { return openTrip(trip(tripId)); }
     function canEditPlan(tripId) {
-      return isLeader(tripId) || (isMember(tripId) && trip(tripId).membersCanEditPlan == true);
+      return manageable(tripId) && (isLeader(tripId) || (isMember(tripId) && trip(tripId).membersCanEditPlan == true));
     }
 
     // Hồ sơ người dùng: tự đọc, tự sửa.
@@ -43,6 +49,10 @@ service cloud.firestore {
       allow get: if signedIn();
       allow create: if isLeaderAfter(request.resource.data.tripId);
       allow delete: if isLeader(resource.data.tripId);
+      // Trưởng đoàn đổi tên chuyến thì đổi luôn tên lưu ở mã mời.
+      allow update: if isLeader(resource.data.tripId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tripName'])
+        && request.resource.data.tripName is string && request.resource.data.tripName.size() <= 80;
     }
 
     // Cảnh báo đường do người dùng báo (src/lib/reports.ts): ai đăng nhập cũng xem, báo được.
@@ -108,7 +118,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.ownerId == uid()
         && getAfter(memberDoc(tripId)).data.role == 'leader';
-      allow update: if isLeader(tripId);
+      // Đi xong, huỷ thì không sửa tên, ngày, nơi đi, nơi đến, quyền sửa lịch trình; vẫn chuyển trạng thái, tất toán được.
+      allow update: if isLeader(tripId) && (openTrip(resource.data)
+        || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['name', 'startDate', 'endDate', 'origin', 'destination', 'membersCanEditPlan']));
       allow delete: if isLeader(tripId);
 
       match /members/{memberId} {
@@ -118,18 +130,19 @@ service cloud.firestore {
           (request.resource.data.role == 'leader'
             && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == uid())
           // Người được mời tự thêm mình bằng mã mời đúng.
-          || (request.resource.data.role == 'member'
+          || (request.resource.data.role == 'member' && active(tripId)
             && request.resource.data.inviteCode == trip(tripId).inviteCode)
         )
         // Trưởng đoàn thêm hộ người không dùng app.
-        || (isLeader(tripId) && memberId != uid()
+        || (isLeader(tripId) && memberId != uid() && manageable(tripId)
           && request.resource.data.role == 'member' && request.resource.data.placeholder == true);
-        // Tự sửa tên, tài khoản nhận tiền; trưởng đoàn đổi vai trò, xếp xe.
-        allow update: if isLeader(tripId)
-          || (memberId == uid() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
+        // Tự sửa tên, tài khoản nhận tiền; trưởng đoàn đổi vai trò, xếp xe (khi chuyến chưa đi xong, chưa huỷ).
+        allow update: if (isLeader(tripId) || memberId == uid())
+          && (manageable(tripId) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'vehicleId']))
+          && (isLeader(tripId) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
         // Trưởng đoàn bỏ người khác ra; ai cũng tự rời được, trừ trưởng đoàn (chuyến sẽ không còn ai quản lý),
         // trừ khi trưởng đoàn đang xoá cả chuyến.
-        allow delete: if (isLeader(tripId) && memberId != uid())
+        allow delete: if (isLeader(tripId) && memberId != uid() && (manageable(tripId) || trip(tripId).status == 'deleting'))
           || (memberId == uid() && (resource.data.role != 'leader' || trip(tripId).status == 'deleting'));
       }
 
@@ -137,9 +150,15 @@ service cloud.firestore {
       match /{coll}/{docId} {
         allow read: if isMember(tripId)
           && coll in ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements', 'live', 'alerts', 'tracks', 'photos', 'photoFull'];
-        allow write: if coll in ['days', 'stops'] && canEditPlan(tripId);
-        allow write: if coll in ['vehicles', 'budget'] && isLeader(tripId);
-        allow write: if coll == 'checklist' && isMember(tripId);
+        allow write: if coll == 'days' && canEditPlan(tripId);
+        // Điểm dừng đã đi qua (`passed`) thì khoá: không sửa, không xoá; chỉ trưởng đoàn bỏ đánh dấu.
+        allow create: if coll == 'stops' && canEditPlan(tripId);
+        allow update: if coll == 'stops' && canEditPlan(tripId) && (
+          resource.data.get('passed', false) != true
+          || (isLeader(tripId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['passed', 'passedAt'])));
+        allow delete: if coll == 'stops' && canEditPlan(tripId) && resource.data.get('passed', false) != true;
+        allow write: if coll in ['vehicles', 'budget'] && isLeader(tripId) && manageable(tripId);
+        allow write: if coll == 'checklist' && isMember(tripId) && manageable(tripId);
         // Chi tiêu: thành viên nào cũng ghi được khi chuyến chưa khoá;
         // sửa thì chỉ người ghi hoặc thủ quỹ, trưởng đoàn.
         allow create: if coll == 'expenses' && isMember(tripId) && unlocked(tripId)
@@ -151,18 +170,19 @@ service cloud.firestore {
           && (isTreasurer(tripId) || resource.data.createdBy == uid());
         allow write: if coll == 'fund' && isTreasurer(tripId) && unlocked(tripId);
         // Vị trí đang chia sẻ: mỗi người chỉ ghi, xoá vị trí của chính mình.
-        allow write: if coll == 'live' && isMember(tripId) && docId == uid();
+        allow create, update: if coll == 'live' && isMember(tripId) && docId == uid() && active(tripId);
+        allow delete: if coll == 'live' && isMember(tripId) && docId == uid();
         // SOS: tự báo cho mình; ai cũng báo "đang tới"; người báo hoặc trưởng đoàn tắt SOS.
-        allow create: if coll == 'alerts' && isMember(tripId)
+        allow create: if coll == 'alerts' && isMember(tripId) && active(tripId)
           && request.resource.data.by == uid() && request.resource.data.resolved == false;
         allow update: if coll == 'alerts' && isMember(tripId) && (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coming'])
           || ((resource.data.by == uid() || isLeader(tripId))
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved'])));
         // Nhật ký: đường đi trong ngày mang id {uid}_{ngày}, chỉ chủ ghi.
-        allow write: if coll == 'tracks' && isMember(tripId) && docId.matches(uid() + '_[0-9-]+');
+        allow write: if coll == 'tracks' && isMember(tripId) && active(tripId) && docId.matches(uid() + '_[0-9-]+');
         // Ảnh: ai trong đoàn cũng thêm, đứng tên mình; người đăng hoặc trưởng đoàn xoá. Giới hạn cỡ để không vượt 1 MB.
-        allow create: if coll in ['photos', 'photoFull'] && isMember(tripId) && request.resource.data.by == uid()
+        allow create: if coll in ['photos', 'photoFull'] && isMember(tripId) && active(tripId) && request.resource.data.by == uid()
           && (coll == 'photos' ? request.resource.data.thumb.size() < 120000 : request.resource.data.data.size() < 900000);
         allow update: if coll == 'photos' && isMember(tripId) && resource.data.by == uid()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption']);

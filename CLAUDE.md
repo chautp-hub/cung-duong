@@ -43,7 +43,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Mỗi khoản chi lưu sẵn `shares` (memberId → đồng), tổng đúng bằng `amount`. Chia lại chỉ khi sửa khoản chi.
 - Làm tròn từng phần đến 1.000 đ, phần lẻ dồn cho người trả (người trả không có trong danh sách → người đầu tiên).
 - Quỹ chung là thành viên ảo `FUND`; khi tất toán số dư quỹ cộng vào thủ quỹ.
+- "Quỹ còn" hiển thị (Chi phí, Quỹ chung, Thêm) là `money.fundAfter` = tổng góp − tổng chi (mọi khoản, ai trả cũng tính); âm thì ghi "Quỹ thiếu". `money.fundLeft` (tổng góp − khoản trả bằng quỹ) là tiền quỹ thủ quỹ đang cầm, chỉ dùng trong số dư.
 - Tất toán tham lam, hoà thì theo thứ tự thành viên, nên mọi máy ra cùng kết quả.
+- Trưởng đoàn chọn cách tất toán (`trip.settleVia`): `treasurer` (mặc định, `settleViaTreasurer`: ai âm chuyển cho thủ quỹ, ai dương được thủ quỹ chuyển lại) hoặc `pairs` (`settle`). Chưa chọn mà đã có khoản xác nhận (chuyến cũ) thì coi là `pairs`. Đã có khoản xác nhận thì không đổi cách nữa.
 
 ## Dữ liệu Firestore
 `users/{uid}` (`tripIds`), `invites/{code}` → `{ tripId, tripName }`, `trips/{tripId}` với các collection con:
@@ -52,8 +54,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 `fund`, `settlements` (id = `from_to`). Kiểu dữ liệu ở `src/data/types.ts`, luật ở `firestore.rules`.
 
 ## Quy ước code
+- Không dùng `<select>`. Chọn một trong nhiều (người, ngân hàng, hạng bằng) dùng `Picker` (`src/ui.tsx`: khung từ đáy, ảnh đại diện, ô tìm không dấu khi trên 7 lựa chọn); ít lựa chọn ngắn dùng `Chip` hoặc `Segmented`. Nhãn của nhóm chip là `<span>`, không bọc trong `Field` (`<label>` bấm vào sẽ chọn chip đầu).
+- Khoản chi mới mặc định người trả là thủ quỹ, không có thủ quỹ thì trưởng đoàn (`treasurerId`).
 - Nút quay lại (`TopBar back`) và sau khi lưu form dùng `useGoBack` (`src/useGoBack.ts`): về đúng màn trước như nút Back của máy;
   giá trị `back` chỉ là trang dự phòng khi mở thẳng bằng link. Không `navigate(cha, { replace })` sau khi lưu.
+- Tab của chuyến (Lịch trình, Đoàn xe, Chi phí) không có nút quay lại; link từ màn khác (ô ở Tổng quan) mở tab thì thêm `{...FROM_LINK}`
+  và tab đó dùng `back={useTabBack()}` để hiện nút quay lại, giống các màn con như Quỹ chung.
 - Ghi dữ liệu qua `src/data/ops.ts` và không chờ máy chủ (`fire`), để app dùng được khi mất sóng.
 - Đọc qua `useDocData` / `useCollectionData`; dữ liệu của chuyến lấy từ `useTrip()`.
 - Link và `TopBar back` dùng đường dẫn tương đối theo URL (`relative="path"`).
@@ -103,6 +109,16 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Lịch trình lọc cảnh báo cách polyline của ngày ≤ 1,5 km (`nearRoute`, kèm km tính từ đầu ngày); Đoàn xe lọc trong 30 km quanh xe
   đang chia sẻ vị trí; Tổng quan hiện dải vàng khi hôm nay có cảnh báo trên đường.
 
+## Tìm quanh đây
+- `/quanh-day` (`src/screens/Nearby.tsx`, `?loai=` chọn sẵn): cây xăng, trạm sạc, sửa xe, bệnh viện, ATM, chỗ ngủ quanh vị trí GPS,
+  lấy từ OpenStreetMap qua Overpass API (miễn phí, không key; ODbL nên ghi "© OpenStreetMap"). Phần thuần `src/lib/nearby.ts`
+  (có test): thẻ OSM từng loại, câu hỏi Overpass, đọc kết quả (tên `name:vi` → `name` → hãng, giờ mở, SĐT), xếp gần trước.
+- `findNearby` (`src/lib/osm.ts`): 5 km, không có thì 20 km; giữ 10 phút theo ô ~1 km. Hỏi lần lượt các cách trong `OVERPASS`
+  (mail.ru GET, mail.ru POST, overpass-api.de GET, private.coffee GET), mỗi lần tối đa 15 giây; cách nào trả lời được thì lần sau
+  hỏi trước. Trang lỗi HTML hoặc `remark` "runtime error" coi là lỗi. Hỏng hết thì màn hình hiện lý do từng cách ("Chi tiết: …").
+  Khoảng cách theo đường chim bay; "Chỉ đường" mở Google Maps. Đoàn xe (đang đi) có link sang đây.
+  Máy chạy thử của Claude không gọi được Overpass: kiểm tra bằng `page.route` giả kết quả.
+
 ## Khám phá (chia sẻ, chép lịch trình)
 - Collection gốc `templates/{tripId}` (`src/lib/templates.ts`, `src/data/templates.ts`): id = id chuyến gốc, nên mỗi chuyến
   một bản, chỉ trưởng đoàn chuyến đó đăng được, đăng lại là ghi đè (giữ `copies`). Ai đăng nhập cũng đọc; người khác chỉ tăng `copies` thêm 1.
@@ -112,10 +128,17 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   (`copyTemplateStops`, ghi sau batch tạo chuyến để máy chủ đã thấy mình là trưởng đoàn). Nút chia sẻ ở cuối Lịch trình.
 - Gợi ý soạn sẵn nằm trong code (`src/lib/curated.ts`, `curated: true`), không có trên máy chủ, không đếm lượt chép.
 
+## Chép chuyến cũ
+- Mục Thêm → "Chép thành chuyến mới" (mọi thành viên) mở `/tao-chuyen?tu=<tripId>`: điền sẵn tên, xuất phát, nơi đến, số ngày,
+  quỹ chung, quyền sửa lịch trình và tên mình trong chuyến cũ; chọn ngày đi mới.
+- Chọn chép lịch trình (điểm dừng, bỏ dấu đã qua, kèm `days` đã tính để khỏi gọi lại OSRM), checklist (bỏ hết dấu), ngân sách.
+  Không chép thành viên, chi phí, quỹ, ảnh, đường đã đi. Phần thuần `copyWrites` (`src/lib/copyTrip.ts`, có test);
+  ghi bằng `copyTripPlan` ngay sau `createTrip` (batch tối đa 450 lần ghi).
+
 ## Ba nhóm chức năng
 - Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với ba nhóm, không trộn lẫn:
   - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
-  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
+  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Tìm quanh đây (`/quanh-day`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
   - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
     và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), liên kết Google, giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
@@ -131,6 +154,49 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Sổ cung đường `/ca-nhan/so-cung-duong` (`src/lib/roadbook.ts`, `RoadBook.tsx`): đọc một lần mọi chuyến trong `tripIds`;
   km theo lịch trình (`days`), tỉnh đã qua so từng đoạn địa chỉ điểm dừng với 63 tỉnh thành cũ (`provincesOf`), bản đồ mọi cung đường.
 
+## Trạng thái chuyến, điểm dừng đã qua
+- `Trip.phase` (`src/lib/phase.ts`): kế hoạch / đang đi / đã đi xong / đã huỷ. Trưởng đoàn chuyển bằng nút ở Tổng quan (`PhaseCard`,
+  `phaseActions`, `phasePatch`): Bắt đầu, Kết thúc (dẫn sang Tất toán), Huỷ (ghi `cancelledAt`, `cancelReason`), Khôi phục, Mở lại.
+  Chưa chuyển thì suy theo ngày (`tripPhase`); kế hoạch, đang đi mà đúng theo ngày thì xoá chọn tay. Đã đi xong, huỷ thì luôn
+  lưu `phase` (luật dựa vào đó). Huỷ thì phải bấm.
+  Chốt sổ (`status: 'settled'`) coi như đã đi xong và chỉ còn xem; huỷ thắng chốt sổ.
+- Chức năng theo trạng thái ở một chỗ: `tripAbilities` (có test), lấy qua `useTrip().can`; `canEditPlan` đã gồm trạng thái.
+  Kế hoạch: sửa lịch trình, AI, checklist, chưa có vị trí/SOS/nhật ký, chưa chốt sổ. Đang đi: đánh dấu đã qua, vị trí, SOS,
+  nhật ký; tắt AI; không đổi ngày đi. Đã đi xong: lịch trình chỉ xem, tự tắt chia sẻ vị trí, vẫn thêm ảnh, ghi tiền, chốt sổ.
+  Đã huỷ: chỉ xem, không mời; đã có khoản chi/góp quỹ thì vẫn chia tiền, chốt sổ (mất cọc).
+  `can.manage` (kế hoạch, đang đi, chưa chốt sổ): sửa thông tin chuyến, xe, ngân sách, vai trò, xếp xe, thêm hộ, bỏ người.
+  Đi xong, huỷ thì các màn trong Thêm chỉ xem; mỗi người vẫn tự sửa tên, số điện thoại, tài khoản nhận tiền (cần để tất toán).
+- Màn nào chỉ còn xem thì báo bằng `LockNote` (`src/trip/LockNote.tsx`, câu soạn ở `lockText`, có test): chữ xám, cùng một kiểu
+  "Chuyến đã đi xong / đã huỷ / đã chốt sổ nên không <việc>. Cần sửa thì trưởng đoàn <mở lại chuyến / khôi phục / mở lại sổ>."
+  Không tự viết câu báo riêng hay khung màu cho trường hợp này (khung vàng để dành cho lỗi, cảnh báo).
+- Luật Firestore chặn chuyến đã huỷ (`active()`): vào bằng mã mời, vị trí, SOS, đường đi, ảnh. Đã đi xong, huỷ hoặc chốt sổ
+  (`manageable()`): lịch trình, xe, ngân sách, checklist, thêm hộ, bỏ người, đổi `role`/`vehicleId`, sửa tên/ngày/nơi đi/nơi đến chuyến.
+  Phần theo ngày (ẩn SOS trước ngày đi…) chỉ chặn trên giao diện.
+  Trang chủ xếp nhóm Đang đi / Sắp đi / Đã đi / Đã huỷ (`groupTrips`), ngày có năm (`dateRange`), kèm "xuất phát → nơi đến" (`Trip.destination`, không bắt buộc).
+- `Stop.passed`: bấm "✓ Đã qua" (ai sửa được lịch trình) thì điểm dừng khoá, không sửa, không xoá; luật Firestore chặn,
+  chỉ trưởng đoàn bỏ đánh dấu được (chỉ đổi `passed`, `passedAt`).
+- Sửa thông tin chuyến: `/t/:id/thong-tin` (`src/trip/TripEdit.tsx`, chỉ trưởng đoàn; vào từ nút "Sửa" ở Tổng quan hoặc tab Thêm).
+  Điểm dừng gắn số ngày, nên dời ngày đi thì cả lịch trình dời; rút ngắn chuyến thì điểm dừng ngày bị cắt bị ẩn, không xoá.
+  Đổi tên thì đổi cả `invites/{code}.tripName` (`renameInvite`; luật chỉ cho trưởng đoàn sửa đúng trường này).
+
+## Gửi lịch trình (Zalo, Messenger)
+- Nút "Gửi" ở đầu Lịch trình (mọi thành viên): `src/trip/SharePlan.tsx`, nội dung soạn ở `planText` (`src/trip/planText.ts`, có test).
+  Chữ thường, không markdown (Zalo không hiểu), cả chuyến hoặc một ngày, tuỳ chọn kèm link Google Maps từng điểm và ghi chú.
+- `navigator.share` chỉ gửi `text`, không gửi `url` riêng: Zalo, Messenger lấy url làm nội dung và bỏ phần chữ.
+  Không kèm link mời (link mời cho vào chuyến, xem cả chi phí).
+
+## Thời tiết theo lịch trình
+- Open-Meteo (`api.open-meteo.com`, miễn phí, không key, CC BY 4.0 nên ghi nguồn "Open-Meteo" cạnh dự báo). Chỉ có dự báo từ hôm nay
+  tới 15 ngày sau (`forecastWindow`); chuyến còn xa thì báo ngày bắt đầu có dự báo.
+- Phần thuần `src/lib/weather.ts` (có test): mã WMO → biểu tượng, chữ; `summarizeDay` gộp các điểm dừng đã ghim của ngày
+  (chưa ghim gì thì lấy chỗ nghỉ đêm hôm trước) thành nơi xấu nhất, nhiệt độ thấp/cao nhất, cảnh báo dông, mưa to (≥ 20 mm),
+  sương mù, băng giá, lạnh (< 10°C) kèm tên chỗ.
+- `src/trip/useWeather.ts`: một lần hỏi cho cả chuyến (nhiều toạ độ một URL, làm tròn 0,01°), giữ 1 giờ trong bộ nhớ và
+  localStorage `cd.wx`; lỗi mạng thì không hiện gì. Không lưu lên Firestore. Lịch trình hiện biểu tượng trên nút ngày (⚠️ nếu có cảnh báo)
+  và dòng dự báo (`WeatherLine`) trên bản đồ. Máy chạy thử của Claude không gọi được Open-Meteo: kiểm tra bằng `page.route` giả kết quả.
+- Tổng quan hiện thời tiết hôm nay (đang đi) hoặc ngày 1 (sắp đi); tin gửi Zalo (`planText`, tuỳ chọn "Kèm thời tiết")
+  thêm dòng dự báo và cảnh báo dưới mỗi ngày có dự báo. Chỉ khi `can.weather` (kế hoạch, đang đi).
+
 ## Trợ lý AI
 - Gemini qua Firebase AI Logic, nhà cung cấp Gemini Developer API (gói miễn phí, chạy trên Spark, không gắn thẻ).
   Phải bật AI Logic trong Firebase Console thì mới gọi được; chưa bật thì app báo "chưa được bật", mọi chức năng khác vẫn chạy.
@@ -138,7 +204,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Phần thuần ở `src/lib/ai.ts`: soạn câu hỏi, lọc kết quả (`cleanPlan`, `cleanItems`), lỗi dễ hiểu (`aiErrorText`). Kết quả AI luôn lọc như dữ liệu người lạ.
 - Model mặc định `DEFAULT_AI_MODEL`, đổi bằng `VITE_AI_MODEL`. Gói miễn phí có giới hạn lượt mỗi phút/ngày (lỗi 429 → "hết lượt").
 - Lịch trình (`AiPlan`, ai sửa được lịch trình): xem trước theo ngày, ngày đã có điểm dừng mặc định không chọn; khi thêm thì tìm vị trí
-  từng chỗ bằng Photon (tuần tự, ưu tiên gần điểm trước), không thấy thì để chưa ghim. Checklist (`AiChecklist`): bỏ món trùng với món đã có.
+  từng chỗ bằng Photon (tuần tự, tối đa 6 giây mỗi chỗ, có nút bỏ qua), không thấy thì để chưa ghim nhưng giữ tên chỗ ở
+  `Stop.placeText` (hiện thay vị trí, "Chỉ đường" mở Google Maps tìm theo tên; ghim rồi thì xoá). Checklist (`AiChecklist`): bỏ món trùng với món đã có.
 - AI Logic bắt buộc App Check (thiếu thì 401 "App Check token is invalid"). `ensureAppCheck` trong `src/data/ai.ts` bật App Check
   bằng Google Cloud Fraud Defense (reCAPTCHA Enterprise; reCAPTCHA v3 "Classic" đã bị Firebase bỏ), khoá web dạng score trong cùng dự án,
   `VITE_RECAPTCHA_SITE_KEY` trong `.env.production` (công khai), gọi ngay trước lần hỏi đầu nên reCAPTCHA chỉ tải khi dùng AI.

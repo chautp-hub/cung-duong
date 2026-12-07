@@ -37,5 +37,5 @@ export const routeFor = (plan: DayPlan, saved: DayRoute | undefined | null) => (
 
 /** Tên chỗ của điểm dừng. Điểm dừng cũ chưa có `place.name`: khi đó `name` chính là tên chỗ. */
 export function placeName(s: Stop): string {
-  return s.place?.name || s.name
+  return s.place?.name || s.placeText || s.name
 }

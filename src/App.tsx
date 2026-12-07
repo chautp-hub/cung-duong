@@ -11,6 +11,7 @@ import { Journal } from './trip/Journal'
 import { Members } from './trip/Members'
 import { Recap } from './trip/Recap'
 import { More } from './trip/More'
+import { TripEdit } from './trip/TripEdit'
 import { Overview } from './trip/Overview'
 import { Settle } from './trip/Settle'
 import { TripLayout } from './trip/TripLayout'
@@ -22,6 +23,7 @@ import { Tools } from './screens/Tools'
 import { ProfileEdit } from './screens/ProfileEdit'
 import { RoadBook } from './screens/RoadBook'
 import { RoadAlerts } from './screens/RoadAlerts'
+import { Nearby } from './screens/Nearby'
 import { Explore, TemplateDetail } from './screens/Explore'
 import { Garage } from './screens/Garage'
 import { CarBook, ServiceForm } from './screens/CarService'
@@ -41,6 +43,7 @@ export default function App() {
           <Route path="/ca-nhan/so-cung-duong" element={<RoadBook />} />
           <Route path="/tai-khoan" element={<Navigate to="/ca-nhan" replace />} />
           <Route path="/canh-bao" element={<RoadAlerts />} />
+          <Route path="/quanh-day" element={<Nearby />} />
           <Route path="/kham-pha" element={<Explore />} />
           <Route path="/kham-pha/:templateId" element={<TemplateDetail />} />
           <Route path="/xe" element={<Garage />} />
@@ -63,6 +66,7 @@ export default function App() {
             <Route path="ngan-sach" element={<Budget />} />
             <Route path="checklist" element={<Checklist />} />
             <Route path="them" element={<More />} />
+            <Route path="thong-tin" element={<TripEdit />} />
             <Route path="tom-tat" element={<Recap />} />
           </Route>
           <Route path="*" element={<Home />} />

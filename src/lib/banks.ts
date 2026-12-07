@@ -23,3 +23,6 @@ export const BANKS: { bin: string; name: string }[] = [
 ]
 
 export const bankName = (bin?: string) => BANKS.find((b) => b.bin === bin)?.name ?? ''
+
+/** Cho ô chọn ngân hàng (`Picker`). */
+export const BANK_OPTIONS = [{ value: '', label: 'Chưa có' }, ...BANKS.map((b) => ({ value: b.bin, label: b.name }))]

@@ -10,11 +10,14 @@ import { ConvoyMap, type Car } from './ConvoyMap'
 import { startSharing, stopSharing, useNow, useShare } from './liveShare'
 import { SosButton, useActiveAlerts } from './Sos'
 import { useTrip } from './TripContext'
+import { useTabBack } from '../useGoBack'
+import { LockNote } from './LockNote'
 import { ReportDetail, ReportList, ReportSheet, useRoadReports } from './RoadReports'
 import { nearPoints } from '../lib/reports'
 
 export function Convoy() {
-  const { members, vehicles, me, path, locked } = useTrip()
+  const { members, vehicles, me, path, can, phase } = useTrip()
+  const tabBack = useTabBack()
   const live = useCollectionData<Omit<LiveDoc, 'id'>>(path('live'))
   const share = useShare()
   const alerts = useActiveAlerts()
@@ -63,7 +66,7 @@ export function Convoy() {
 
   return (
     <>
-      <TopBar title="Đoàn xe" right={<span className="text-[14px] text-muted">{onRoad ? `${onRoad} người đang chia sẻ` : 'Chưa ai chia sẻ'}</span>} />
+      <TopBar title="Đoàn xe" back={tabBack} right={<span className="text-[14px] text-muted">{onRoad ? `${onRoad} người đang chia sẻ` : 'Chưa ai chia sẻ'}</span>} />
 
       {cars.length > 0 ? (
         <div className="relative">
@@ -86,7 +89,19 @@ export function Convoy() {
       {reporting && <ReportSheet onClose={() => setReporting(false)} />}
       {opened && <ReportDetail report={opened} onClose={() => setOpenReport(null)} />}
 
-      {!locked && me && (
+      {!can.live && me && (
+        phase === 'planned' ? (
+          <p className="m-0 text-[14px] text-muted">Chia sẻ vị trí và nút SOS bật khi chuyến bắt đầu.</p>
+        ) : (
+          <LockNote cant="chia sẻ vị trí, gửi SOS" />
+        )
+      )}
+      {can.live && (
+        <Link to="/quanh-day" className="-mb-1 self-start text-[14px] font-semibold text-sign">
+          Tìm cây xăng, sửa xe, bệnh viện quanh đây ›
+        </Link>
+      )}
+      {can.live && me && (
         <Card className="flex flex-col gap-2.5 p-4">
           {sharing ? (
             <>
@@ -165,7 +180,7 @@ export function Convoy() {
         })}
       </Card>
 
-      {me && !locked && <SosButton />}
+      {me && can.live && <SosButton />}
     </>
   )
 }

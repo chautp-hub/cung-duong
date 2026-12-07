@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { computeShares, SplitError } from './split'
 import { computeBalances } from './balances'
-import { settle } from './settle'
+import { settle, settleViaTreasurer } from './settle'
 import { FUND, type Expense } from './types'
 
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0)
@@ -148,5 +148,19 @@ describe('settle', () => {
       }
       ids.forEach((id) => expect(after[id]).toBe(0))
     }
+  })
+})
+
+describe('settleViaTreasurer', () => {
+  it('ví dụ 3 người: âm chuyển cho thủ quỹ, dương được thủ quỹ trả, thủ quỹ không tự chuyển', () => {
+    const bal = { chau: -267_000, n1: 384_000, n2: -117_000 }
+    expect(settleViaTreasurer(bal, ['chau', 'n1', 'n2'], 'chau')).toEqual([
+      { from: 'chau', to: 'n1', amount: 384_000 },
+      { from: 'n2', to: 'chau', amount: 117_000 },
+    ])
+  })
+  it('bỏ qua người số dư 0, từ chối số dư không cân', () => {
+    expect(settleViaTreasurer({ t: 0, a: 0 }, ['t', 'a'], 't')).toEqual([])
+    expect(() => settleViaTreasurer({ t: 100, a: -50 }, ['t', 'a'], 't')).toThrow()
   })
 })

@@ -3,10 +3,11 @@ import { useAuth } from '../auth/AuthProvider'
 import { useMyCars } from '../screens/Garage'
 import { newId, remove, setAt, update } from '../data/ops'
 import type { Member, Role } from '../data/types'
-import { BANKS, bankName } from '../lib/banks'
-import { Avatar, Card, Field, inputCls, TopBar } from '../ui'
+import { BANK_OPTIONS, bankName } from '../lib/banks'
+import { Avatar, Card, Chip, Field, inputCls, Picker, Segmented, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { RemoveMemberButton } from './TripDanger'
+import { LockNote } from './LockNote'
 import { prefLabel, prefSummary } from '../lib/profile'
 import { useShareChoice } from '../data/profile'
 import { ShareChoices } from '../screens/ProfileShare'
@@ -14,7 +15,7 @@ import { ShareChoices } from '../screens/ProfileShare'
 const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer: 'Thủ quỹ', member: '' }
 
 export function Members() {
-  const { trip, members, vehicles, isLeader, me, path, vehicleRiders } = useTrip()
+  const { trip, members, vehicles, isLeader, me, path, vehicleRiders, can, phase } = useTrip()
   const [editing, setEditing] = useState<string | null>(null)
   const link = `${location.origin}/j/${trip.inviteCode}`
   const groups = [
@@ -35,6 +36,14 @@ export function Members() {
     <>
       <TopBar title="Thành viên" back=".." right={<span className="text-[13px] text-muted">{members.length} người · {vehicles.length} xe</span>} />
 
+      {!can.manage && (
+        <LockNote
+          cant={`${phase === 'cancelled' ? 'mời thêm người, ' : ''}đổi xe, vai trò, bỏ người ra`}
+          extra="Mỗi người vẫn sửa được tên, số điện thoại, tài khoản nhận tiền"
+        />
+      )}
+      {can.invite && (
+      <>
       <Card className="flex items-center gap-2.5 py-2.5 pr-3 pl-4">
         <span className="flex flex-1 flex-col">
           <span className="text-[12px] text-muted">Mã mời</span>
@@ -51,6 +60,8 @@ export function Members() {
         </button>
       </Card>
       <p className="-mt-1 m-0 text-[12.5px] text-muted">Người được mời mở link, nhập tên là vào được, không cần đăng ký.</p>
+      </>
+      )}
 
       {prefSummary(members) && (
         <Card className="flex flex-col gap-0.5 px-4 py-3">
@@ -98,7 +109,7 @@ export function Members() {
         </div>
       ))}
 
-      {isLeader && <AddPlaceholder />}
+      {isLeader && can.manage && <AddPlaceholder />}
       <VehicleEditor />
 
       <Card className="flex flex-col">
@@ -109,7 +120,7 @@ export function Members() {
           </span>
           <input
             type="checkbox"
-            disabled={!isLeader}
+            disabled={!isLeader || !can.manage}
             checked={trip.membersCanEditPlan}
             onChange={(e) => update(path(), { membersCanEditPlan: e.target.checked })}
             className="size-5.5 accent-road"
@@ -121,7 +132,7 @@ export function Members() {
 }
 
 function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
-  const { me, isLeader, vehicles, path, members } = useTrip()
+  const { me, isLeader, vehicles, path, members, can } = useTrip()
   const self = m.id === me?.id
   const canEdit = self || isLeader
   const [name, setName] = useState(m.name)
@@ -150,50 +161,44 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
         <input className={inputCls} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0912 345 678" />
       </Field>
       {vehicles.length > 0 && (
-        <Field label="Đi xe">
-          <select className={inputCls} value={m.vehicleId ?? ''} onChange={(e) => update(path(`members/${m.id}`), { vehicleId: e.target.value || null })}>
-            <option value="">Chưa xếp</option>
-            {vehicles.map((v) => (
-              <option key={v.id} value={v.id}>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-medium text-muted">Đi xe</span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Đi xe">
+            {[{ id: '', name: 'Chưa xếp' }, ...vehicles].map((v) => (
+              <Chip key={v.id} active={(m.vehicleId ?? '') === v.id} onClick={() => can.manage && update(path(`members/${m.id}`), { vehicleId: v.id || null })}>
                 {v.name}
-              </option>
+              </Chip>
             ))}
-          </select>
-        </Field>
+          </div>
+        </div>
       )}
       <Field label="Tài khoản nhận tiền" hint="Dùng để tạo mã QR khi tất toán.">
-        <select className={inputCls} value={bin} onChange={(e) => setBin(e.target.value)}>
-          <option value="">Chọn ngân hàng</option>
-          {BANKS.map((b) => (
-            <option key={b.bin} value={b.bin}>
-              {b.name}
-            </option>
-          ))}
-        </select>
+        <Picker title="Ngân hàng" placeholder="Chọn ngân hàng" value={bin} onChange={setBin} options={BANK_OPTIONS} />
       </Field>
       <input className={inputCls} inputMode="numeric" placeholder="Số tài khoản" value={account} onChange={(e) => setAccount(e.target.value)} aria-label="Số tài khoản" />
       <input className={inputCls} placeholder="Tên chủ tài khoản (không dấu)" value={holder} onChange={(e) => setHolder(e.target.value)} aria-label="Tên chủ tài khoản" />
-      {isLeader && m.role !== 'leader' && (
-        <Field label="Vai trò">
-          <select
-            className={inputCls}
+      {isLeader && can.manage && m.role !== 'leader' && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-medium text-muted">Vai trò</span>
+          <Segmented<Role>
             value={m.role}
-            onChange={(e) => {
-              const role = e.target.value as Role
+            onChange={(role) => {
+              if (role === m.role) return
               // Chỉ có một thủ quỹ.
               if (role === 'treasurer') for (const o of members) if (o.role === 'treasurer') update(path(`members/${o.id}`), { role: 'member' })
               update(path(`members/${m.id}`), { role })
             }}
-          >
-            <option value="member">Thành viên</option>
-            <option value="treasurer">Thủ quỹ</option>
-          </select>
-        </Field>
+            options={[
+              { value: 'member', label: 'Thành viên' },
+              { value: 'treasurer', label: 'Thủ quỹ' },
+            ]}
+          />
+        </div>
       )}
       <button onClick={save} className="btn-primary h-11!">
         Lưu
       </button>
-      {isLeader && !self && m.role !== 'leader' && <RemoveMemberButton m={m} onDone={onDone} />}
+      {isLeader && can.manage && !self && m.role !== 'leader' && <RemoveMemberButton m={m} onDone={onDone} />}
     </div>
   )
 }
@@ -221,12 +226,12 @@ function AddPlaceholder() {
 }
 
 function VehicleEditor() {
-  const { vehicles, isLeader, path } = useTrip()
+  const { vehicles, isLeader, path, can } = useTrip()
   const { user } = useAuth()
-  const myCars = useMyCars(isLeader ? user?.uid : undefined)
+  const myCars = useMyCars(isLeader && can.manage ? user?.uid : undefined)
   const [name, setName] = useState('')
   const [plate, setPlate] = useState('')
-  if (!isLeader) return null
+  if (!isLeader || !can.manage) return null
   const unused = myCars.data.filter((c) => !vehicles.some((v) => v.carId === c.id))
   return (
     <Card className="flex flex-col gap-2.5 p-4">

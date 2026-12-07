@@ -47,3 +47,11 @@ export function clockOf(ms: number): string {
   const d = new Date(ms)
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
+
+/** Khoảng ngày có năm: "12/12 – 15/12/2026"; khác năm thì ghi năm cả hai đầu. */
+export function dateRange(start: string, end: string): string {
+  const [y1] = start.split('-')
+  const [y2] = end.split('-')
+  if (start === end) return `${dayMonth(start)}/${y1}`
+  return y1 === y2 ? `${dayMonth(start)} – ${dayMonth(end)}/${y2}` : `${dayMonth(start)}/${y1} – ${dayMonth(end)}/${y2}`
+}

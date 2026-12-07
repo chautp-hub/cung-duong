@@ -201,4 +201,7 @@ export function parseMapsLink(text: string): MapsLink | null {
 }
 
 /** Link mở một điểm trên Google Maps. */
+/** Tìm theo tên trên Google Maps, cho điểm dừng chưa ghim. */
+export const googleMapsQueryUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+
 export const googleMapsPlaceUrl = (loc: LatLng) => `https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}`
