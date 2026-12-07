@@ -41,8 +41,9 @@ export function quickSplit({ total, people, includeMe }: QuickSplitInput): Quick
   return { each, payers, mine, rounded: canRound && each !== exact }
 }
 
-/** Nội dung chuyển khoản ngắn, không dấu: "CHIA AN TOI". */
-export function splitMessage(note: string): string {
+/** Nội dung chuyển khoản ngắn, không dấu: "CHIA AN TOI"; trả cho nhiều người thêm "X3". Tối đa 25 ký tự. */
+export function splitMessage(note: string, count = 1): string {
+  const suffix = count > 1 ? ` X${count}` : ''
   const n = toAscii(note).toUpperCase()
-  return `CHIA ${n}`.trim().slice(0, 25)
+  return `${`CHIA ${n}`.trim().slice(0, 25 - suffix.length).trim()}${suffix}`
 }

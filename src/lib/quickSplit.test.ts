@@ -32,4 +32,11 @@ describe('splitMessage', () => {
     expect(splitMessage('')).toBe('CHIA')
     expect(splitMessage('Lẩu nướng quán quen đường Trần Hưng Đạo').length).toBeLessThanOrEqual(25)
   })
+  it('trả cho nhiều người thêm Xn, vẫn ≤ 25 ký tự', () => {
+    expect(splitMessage('Ăn uống', 2)).toBe('CHIA AN UONG X2')
+    expect(splitMessage('Ăn uống', 1)).toBe('CHIA AN UONG')
+    const long = splitMessage('Lẩu nướng quán quen đường Trần Hưng Đạo', 12)
+    expect(long.endsWith(' X12')).toBe(true)
+    expect(long.length).toBeLessThanOrEqual(25)
+  })
 })

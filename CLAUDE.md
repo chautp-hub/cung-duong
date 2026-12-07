@@ -146,6 +146,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   (tổng tiền, số người, "Tôi cùng chia / Tôi chỉ trả hộ"), ra một mã VietQR có sẵn số tiền mỗi người và nội dung `CHIA <khoản>`.
 - Mỗi phần làm tròn 1.000 đ; cùng chia thì phần lẻ mình chịu, chỉ trả hộ thì làm tròn lên để không hụt. Không lưu gì lên Firestore;
   chưa có tài khoản nhận tiền trong hồ sơ thì nhập tại chỗ, có nút lưu vào hồ sơ. Gửi: ảnh QR kèm chữ qua `navigator.share` (máy không gửi được tệp thì chỉ chữ).
+- Trả hộ người khác: nút − / + "Người chuyển trả cho" (1 đến số người phải chuyển) đổi mã QR thành k × mỗi phần, nội dung thêm `Xk`
+  (`splitMessage(note, k)`, vẫn ≤ 25 ký tự). Tin gửi ghi "Trả hộ thì cộng thêm X đ mỗi người" kèm ví dụ 2, 3 người, không liệt kê hết.
+  Ô số người gõ được (tới 50), giữ nút − / +.
 
 ## Khám phá (chia sẻ, chép lịch trình)
 - Collection gốc `templates/{tripId}` (`src/lib/templates.ts`, `src/data/templates.ts`): id = id chuyến gốc, nên mỗi chuyến
