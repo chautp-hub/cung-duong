@@ -106,6 +106,10 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   (`profile.contacts`, hồ sơ cũ chỉ có `users/{uid}.emergencyPhone` vẫn đọc được); SĐT thành viên ở `members/{uid}.phone`.
   Bật "gửi kèm khi SOS" trong hồ sơ thì tin SOS có thêm `medical` (nhóm máu, dị ứng…), chỉ hiện trong băng SOS.
 
+- Màn Khẩn cấp `/khan-cap` (`src/screens/Emergency.tsx`, ngoài chuyến, đầu Tiện ích): toạ độ GPS đang theo dõi (`coordText`, đọc cho tổng đài),
+  chép, xem bản đồ; gọi 112/113/114/115 (chỉ số quốc gia chắc chắn, không thêm số cứu hộ địa phương); SMS soạn sẵn (`helpText`, có test)
+  cho từng người thân trong hồ sơ hoặc người khác. Tin SMS viết không dấu cho vừa một tin (có dấu chỉ 70 ký tự). Không ghi gì lên Firestore.
+
 ## Nhật ký (đường đã đi, ảnh)
 - Đang chia sẻ vị trí thì `liveShare.ts` ghi luôn đường đi (điểm cách nhau 30 m, bỏ điểm sai số trên 100 m), lưu tạm ở
   localStorage và 3 phút gửi một lần vào `trips/{id}/tracks/{uid}_{YYYY-MM-DD}` (polyline + mốc giờ, `src/lib/journal.ts`).
@@ -163,7 +167,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 ## Ba nhóm chức năng
 - Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với ba nhóm, không trộn lẫn:
   - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
-  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Tìm quanh đây (`/quanh-day`), Chia tiền nhanh (`/chia-nhanh`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
+  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khẩn cấp (`/khan-cap`), Tìm quanh đây (`/quanh-day`), Chia tiền nhanh (`/chia-nhanh`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
   - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
     và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), liên kết Google, giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.

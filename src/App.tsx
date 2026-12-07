@@ -25,6 +25,7 @@ import { RoadBook } from './screens/RoadBook'
 import { RoadAlerts } from './screens/RoadAlerts'
 import { Nearby } from './screens/Nearby'
 import { QuickSplit } from './screens/QuickSplit'
+import { Emergency } from './screens/Emergency'
 import { Explore, TemplateDetail } from './screens/Explore'
 import { Garage } from './screens/Garage'
 import { CarBook, ServiceForm } from './screens/CarService'
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="/canh-bao" element={<RoadAlerts />} />
           <Route path="/quanh-day" element={<Nearby />} />
         <Route path="/chia-nhanh" element={<QuickSplit />} />
+        <Route path="/khan-cap" element={<Emergency />} />
           <Route path="/kham-pha" element={<Explore />} />
           <Route path="/kham-pha/:templateId" element={<TemplateDetail />} />
           <Route path="/xe" element={<Garage />} />

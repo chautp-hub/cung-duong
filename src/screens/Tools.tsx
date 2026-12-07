@@ -5,10 +5,10 @@ import { useRoadReports } from '../trip/RoadReports'
 import { TopBar } from '../ui'
 import { TabScreen } from './AppTabs'
 
-function Tool({ to, title, sub, icon, badge }: { to: string; title: string; sub: string; icon: ReactNode; badge?: string }) {
+function Tool({ to, title, sub, icon, badge, tone = 'bg-road text-line' }: { to: string; title: string; sub: string; icon: ReactNode; badge?: string; tone?: string }) {
   return (
     <Link to={to} className="flex items-center gap-3.5 rounded-lg border border-edge bg-card px-4 py-3.5">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-road text-line" aria-hidden="true">
+      <span className={`flex size-12 shrink-0 items-center justify-center rounded-full ${tone}`} aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           {icon}
         </svg>
@@ -31,6 +31,13 @@ export function Tools() {
   return (
     <TabScreen>
       <TopBar title="Tiện ích" />
+      <Tool
+        to="/khan-cap"
+        title="Khẩn cấp"
+        sub="Gọi 112, 113, 114, 115; nhắn vị trí cho người thân bằng SMS, không cần 3G/4G"
+        tone="bg-km text-white"
+        icon={<><path d="M12 3v18M3 12h18" strokeWidth="3" /></>}
+      />
       <Tool
         to="/quanh-day"
         title="Tìm quanh đây"
