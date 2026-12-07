@@ -13,7 +13,8 @@ export default defineConfig({
       // src/pwa.ts tự đăng ký để kiểm tra bản mới và tải lại trang.
       injectRegister: false,
       // Bản mới chiếm quyền ngay, không chờ đóng hết tab (iPhone gần như không bao giờ đóng hết).
-      workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true },
+      // /__/ là trang của Firebase (đăng nhập Google mở /__/auth/handler): không trả index.html thay nó.
+      workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true, navigateFallbackDenylist: [/^\/__\//] },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Cung đường',
