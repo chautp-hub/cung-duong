@@ -3,7 +3,7 @@ import { useCollectionData } from '../data/hooks'
 import { renameInvite, update } from '../data/ops'
 import type { Stop } from '../data/types'
 import { daysBetween } from '../lib/dates'
-import { Empty, Field, inputCls, TopBar } from '../ui'
+import { Empty, Field, SaveBar, TopBar, inputCls } from '../ui'
 import { useGoBack } from '../useGoBack'
 import { useTrip } from './TripContext'
 import { LockNote } from './LockNote'
@@ -59,7 +59,7 @@ export function TripEdit() {
     <>
       <TopBar title="Thông tin chuyến" back=".." />
       <form
-        className="flex flex-col gap-4"
+        className="flex flex-1 flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault()
           save()
@@ -119,9 +119,11 @@ export function TripEdit() {
         </label>
         </fieldset>
         {can.manage && (
-          <button className="btn-primary" disabled={!valid}>
-            Lưu thay đổi
-          </button>
+          <SaveBar>
+            <button className="btn-primary" disabled={!valid}>
+              Lưu thay đổi
+            </button>
+          </SaveBar>
         )}
       </form>
     </>

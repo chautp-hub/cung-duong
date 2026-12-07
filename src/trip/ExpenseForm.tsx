@@ -7,7 +7,7 @@ import { CATEGORIES, type CategoryId } from '../data/types'
 import { shortDate, today, tripDays } from '../lib/dates'
 import { formatDong } from '../lib/format'
 import { computeShares, FUND, type Payer, type Split } from '../lib/money'
-import { Avatar, Card, Chip, Field, inputCls, Picker, Segmented, TopBar } from '../ui'
+import { Avatar, Card, Chip, Field, Picker, SaveBar, Segmented, TopBar, inputCls } from '../ui'
 import { useTrip } from './TripContext'
 import { LockNote } from './LockNote'
 
@@ -273,16 +273,12 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
         </Card>
         <p className="m-0 text-[12px] text-muted">Mỗi phần làm tròn đến 1.000 đ, phần lẻ tính cho người trả.</p>
 
-        {/* Chừa chỗ cho nút Lưu ghim ở đáy để không che dòng cuối. */}
-        {!readOnly && <div className="h-16" aria-hidden="true" />}
         {!readOnly && (
-          <button
-            onClick={save}
-            disabled={!result.shares}
-            className="btn-primary fixed inset-x-5 bottom-[max(env(safe-area-inset-bottom),0.75rem)] z-10 mx-auto w-auto! max-w-[calc(28rem-2.5rem)] shadow-lg disabled:bg-muted disabled:opacity-100"
-          >
-            Lưu khoản chi
-          </button>
+          <SaveBar>
+            <button onClick={save} className="btn-primary" disabled={!result.shares}>
+              Lưu khoản chi
+            </button>
+          </SaveBar>
         )}
       </fieldset>
     </>

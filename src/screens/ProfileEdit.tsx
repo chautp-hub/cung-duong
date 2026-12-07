@@ -4,7 +4,7 @@ import { useProfile } from '../data/profile'
 import { saveProfile } from '../data/ops'
 import { BANK_OPTIONS } from '../lib/banks'
 import { BLOOD_TYPES, LICENSE_CLASSES, PREF_GROUPS, PRIVATE_PREFS, type Contact, type Profile } from '../lib/profile'
-import { Chip, Field, inputCls, Picker, TopBar } from '../ui'
+import { Chip, Field, Picker, SaveBar, TopBar, inputCls } from '../ui'
 import { useGoBack } from '../useGoBack'
 import { AvatarPicker } from './AvatarPicker'
 import { Screen } from './Home'
@@ -163,11 +163,11 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
         </Field>
       </Section>
 
-      <div className="sticky bottom-0 -mx-5 border-t border-edge bg-paper px-5 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+      <SaveBar>
         <button type="button" className="btn-primary" onClick={save}>
           Lưu hồ sơ
         </button>
-      </div>
+      </SaveBar>
     </Screen>
   )
 }
