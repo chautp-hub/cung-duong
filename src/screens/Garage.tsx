@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useCollectionData } from '../data/hooks'
 import { newId, remove, setAt } from '../data/ops'
@@ -8,6 +8,7 @@ import { formatKm } from '../lib/service'
 import { daysBetween, today } from '../lib/dates'
 import { Card, Empty, Field, SaveBar, TopBar, inputCls } from '../ui'
 import { Screen } from './Home'
+import { useGoBack } from '../useGoBack'
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useMyCars(uid: string | undefined) {
@@ -24,25 +25,31 @@ export function Plate({ plate }: { plate: string }) {
 export function Garage() {
   const { user } = useAuth()
   const cars = useMyCars(user?.uid)
-  const [editing, setEditing] = useState<string | null>(null)
+  // Đang sửa xe nào nằm trên URL (`?sua=<id>` hoặc `?sua=moi`), để nút quay lại (và Back của máy) đóng form, về danh sách xe.
+  const [params, setParams] = useSearchParams()
+  const sua = params.get('sua')
+  const editing = sua === 'moi' ? 'new' : sua
+  const setEditing = (id: string) => setParams({ sua: id === 'new' ? 'moi' : id })
+  const goBack = useGoBack()
+  const done = () => goBack('/xe')
   if (!user) return null
   const list = [...cars.data].sort((a, b) => a.name.localeCompare(b.name, 'vi'))
   return (
     <Screen>
-      <TopBar title="Xe của tôi" back="/ca-nhan" />
+      <TopBar title="Xe của tôi" back={editing ? '/xe' : '/ca-nhan'} />
       <p className="-mt-2 m-0 text-[15px] text-muted">
         Lưu hạn đăng kiểm, bảo hiểm để app nhắc trước {REMIND_DAYS} ngày. Khi tạo chuyến, chọn xe ở đây cho nhanh.
       </p>
       {!cars.loading && list.length === 0 && editing !== 'new' && <Empty title="Chưa có xe nào">Thêm xe để không lỡ hạn đăng kiểm.</Empty>}
       {list.map((car) =>
         editing === car.id ? (
-          <CarForm key={car.id} uid={user.uid} car={car} onDone={() => setEditing(null)} />
+          <CarForm key={car.id} uid={user.uid} car={car} onDone={done} />
         ) : (
           <CarCard key={car.id} car={car} onEdit={() => setEditing(car.id)} />
         ),
       )}
       {editing === 'new' ? (
-        <CarForm uid={user.uid} onDone={() => setEditing(null)} />
+        <CarForm uid={user.uid} onDone={done} />
       ) : (
         <button type="button" className="btn-secondary" onClick={() => setEditing('new')}>
           + Thêm xe
