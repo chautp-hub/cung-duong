@@ -271,19 +271,23 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
           save()
         }}
       >
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Loại việc">
-          {SERVICE_KINDS.map((k) => (
-            <Chip
-              key={k.id}
-              active={kind === k.id}
-              onClick={() => {
-                setKind(k.id)
-                suggest(k.id, date, odoNum)
-              }}
-            >
-              {k.label}
-            </Chip>
-          ))}
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-medium text-muted">Loại việc</span>
+          <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Loại việc">
+            {SERVICE_KINDS.map((k) => (
+              <Chip
+                key={k.id}
+                block
+                active={kind === k.id}
+                onClick={() => {
+                  setKind(k.id)
+                  suggest(k.id, date, odoNum)
+                }}
+              >
+                {k.label}
+              </Chip>
+            ))}
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <Field label="Ngày">
@@ -302,7 +306,7 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
               className={inputCls}
               inputMode="numeric"
               value={odo}
-              placeholder="45.200"
+              placeholder={kmText(odoNow) || '45.200'}
               onChange={(e) => {
                 setOdo(e.target.value)
                 suggest(kind, date, parseKm(e.target.value))
@@ -330,35 +334,37 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
           <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Dầu 5W-30, bảo hành 6 tháng" />
         </Field>
 
-        <fieldset className="m-0 flex flex-col gap-2 rounded-lg border border-edge bg-card p-4">
-          <legend className="px-1 text-[15px] font-bold">Hẹn lần sau</legend>
-          <p className="m-0 text-[13.5px] text-muted">Đến km nào hoặc ngày nào trước thì app nhắc trước. Bỏ trống nếu không cần.</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Ở km">
+        <section className="flex flex-col gap-1.5" aria-label="Hẹn lần sau">
+          <span className="text-[14px] font-medium text-muted">Hẹn lần sau (mốc nào tới trước thì app nhắc)</span>
+          <Card className="overflow-hidden">
+            <label className="grid min-h-[54px] grid-cols-[minmax(0,1fr)_9rem] items-center gap-3 border-b border-hairline px-4 py-1.5">
+              <span className="text-[15px] font-medium">Tới km</span>
               <input
-                className={inputCls}
+                className="h-10 w-full min-w-0 rounded-lg border border-edge-strong bg-card px-2.5 text-[15px] text-ink outline-none focus:border-road"
                 inputMode="numeric"
                 value={nextOdo}
-                placeholder="55.200"
+                placeholder={kmText(odoNum != null ? odoNum + 5000 : odoNow != null ? odoNow + 5000 : null) || '55.200'}
                 onChange={(e) => {
                   setNextTouched(true)
                   setNextOdo(e.target.value)
                 }}
               />
-            </Field>
-            <Field label="Hoặc trước ngày">
+            </label>
+            <label className="grid min-h-[54px] grid-cols-[minmax(0,1fr)_9rem] items-center gap-3 px-4 py-1.5">
+              <span className="text-[15px] font-medium">Hoặc ngày</span>
               <input
                 type="date"
-                className={inputCls}
+                className="h-10 w-full min-w-0 rounded-lg border border-edge-strong bg-card px-2.5 text-[15px] text-ink outline-none focus:border-road"
                 value={nextDate}
                 onChange={(e) => {
                   setNextTouched(true)
                   setNextDate(e.target.value)
                 }}
               />
-            </Field>
-          </div>
-        </fieldset>
+            </label>
+          </Card>
+          {nextOdo && nextOdoNum == null && <span className="text-[13.5px] text-danger">Số km chưa đúng</span>}
+        </section>
 
         <SaveBar>
           {existing && (
