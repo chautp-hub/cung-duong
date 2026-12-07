@@ -250,7 +250,7 @@ function MySos({ a }: { a: AlertDoc }) {
             }}
           >
             <input className={inputCls} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="SĐT người thân nhận SMS" aria-label="Số điện thoại người thân" />
-            <button className="btn-secondary w-24! shrink-0">Lưu</button>
+            <button className="btn-secondary h-12! w-24! shrink-0">Lưu</button>
           </form>
         )}
         <a className={`${big} border border-edge-strong`} href={smsHref('', body, ios())}>

@@ -101,7 +101,7 @@ input[type='time']::-webkit-date-and-time-value {
     @apply flex h-[52px] w-full items-center justify-center rounded-lg border-0 bg-road text-[17px] font-semibold text-white disabled:opacity-45;
   }
   .btn-secondary {
-    @apply flex h-[52px] w-full items-center justify-center rounded-lg border border-edge-strong bg-card text-[17px] font-semibold text-ink;
+    @apply flex h-[52px] w-full items-center justify-center rounded-lg border border-edge-strong bg-card text-[17px] font-semibold text-ink disabled:opacity-45;
   }
   .display {
     font-family: var(--font-display);

@@ -193,9 +193,9 @@ function JoinByCode() {
         placeholder="Nhập mã mời"
         aria-label="Mã mời"
         maxLength={6}
-        className={`${inputCls} tracking-[0.12em]`}
+        className={`${inputCls} min-w-0 font-semibold tracking-[0.12em] uppercase placeholder:font-normal placeholder:tracking-normal placeholder:normal-case`}
       />
-      <button className="btn-secondary w-28! shrink-0" disabled={code.trim().length < 6}>
+      <button className="btn-secondary h-12! w-24! shrink-0" disabled={code.trim().length < 6}>
         Vào
       </button>
     </form>

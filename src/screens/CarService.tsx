@@ -87,7 +87,7 @@ export function CarBook() {
             }}
           >
             <input className={inputCls} inputMode="numeric" autoFocus value={odoText} onChange={(e) => setOdoText(e.target.value)} placeholder="Số km trên đồng hồ" aria-label="Số km hiện tại" />
-            <button className="btn-primary w-24! shrink-0" disabled={parseKm(odoText) == null}>
+            <button className="btn-primary h-12! w-24! shrink-0" disabled={parseKm(odoText) == null}>
               Lưu
             </button>
           </form>
