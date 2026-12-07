@@ -3,7 +3,7 @@ import { daysBetween } from './dates'
 
 /** Loại việc trong sổ bảo dưỡng; `next` là mốc lần sau gợi ý sẵn. */
 export const SERVICE_KINDS = [
-  { id: 'service', label: 'Bảo dưỡng định kỳ', next: { km: 10_000, months: 12 } },
+  { id: 'service', label: 'Bảo dưỡng', next: { km: 10_000, months: 12 } },
   { id: 'oil', label: 'Thay dầu', next: { km: 5_000, months: 6 } },
   { id: 'repair', label: 'Sửa chữa', next: null },
   { id: 'tire', label: 'Lốp', next: { km: 40_000, months: 48 } },
