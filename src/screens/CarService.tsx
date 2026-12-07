@@ -22,7 +22,7 @@ import {
   type ServiceKind,
   type ServiceLog,
 } from '../lib/service'
-import { Card, Chip, Empty, Field, inputCls, Segmented, TopBar } from '../ui'
+import { Card, Chip, Empty, Field, SaveBar, Segmented, TopBar, inputCls } from '../ui'
 import type { FuelEntry } from '../lib/fuel'
 import { FuelPanel } from './FuelLog'
 import { Plate } from './Garage'
@@ -360,7 +360,7 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
           </div>
         </fieldset>
 
-        <div className="mt-auto flex gap-2 pt-2">
+        <SaveBar>
           {existing && (
             <button
               type="button"
@@ -378,7 +378,7 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
           <button className="btn-primary flex-1" disabled={!valid}>
             Lưu
           </button>
-        </div>
+        </SaveBar>
       </form>
     </Screen>
   )

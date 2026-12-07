@@ -6,7 +6,7 @@ import { newId, remove, setAt } from '../data/ops'
 import { carCalendar, DEADLINES, dueText, reminders, reminderText, REMIND_DAYS, type Car, type Reminder } from '../lib/cars'
 import { formatKm } from '../lib/service'
 import { daysBetween, today } from '../lib/dates'
-import { Card, Empty, Field, inputCls, TopBar } from '../ui'
+import { Card, Empty, Field, SaveBar, TopBar, inputCls } from '../ui'
 import { Screen } from './Home'
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -166,7 +166,7 @@ function CarForm({ uid, car, onDone }: { uid: string; car?: Car; onDone: () => v
             <input type="date" className={inputCls} value={dates[d.key]} onChange={(e) => setDates({ ...dates, [d.key]: e.target.value })} />
           </Field>
         ))}
-        <div className="flex gap-2 pt-1">
+        <SaveBar inCard>
           {car && (
             <button
               type="button"
@@ -186,7 +186,7 @@ function CarForm({ uid, car, onDone }: { uid: string; car?: Car; onDone: () => v
           <button className="btn-primary flex-1" disabled={!name.trim() || !fuelOk}>
             Lưu
           </button>
-        </div>
+        </SaveBar>
       </form>
     </Card>
   )

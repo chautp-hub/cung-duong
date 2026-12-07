@@ -7,7 +7,7 @@ import { today } from '../lib/dates'
 import { formatDong, parseDong } from '../lib/format'
 import { averagePer100, byMonth, byOdo, costPerKm, intervals, parseLiters, pricePerLiter, type FuelEntry } from '../lib/fuel'
 import { currentOdo, formatKm, parseKm } from '../lib/service'
-import { Card, Empty, Field, inputCls, TopBar } from '../ui'
+import { Card, Empty, Field, SaveBar, TopBar, inputCls } from '../ui'
 import { useBook } from './CarService'
 import { Screen } from './Home'
 
@@ -171,7 +171,7 @@ function FuelFormInner({ base, car, entries, odoNow, existing }: { base: string;
           </datalist>
         </Field>
 
-        <div className="mt-auto flex gap-2 pt-2">
+        <SaveBar>
           {existing && (
             <button
               type="button"
@@ -189,7 +189,7 @@ function FuelFormInner({ base, car, entries, odoNow, existing }: { base: string;
           <button className="btn-primary flex-1" disabled={!valid}>
             Lưu
           </button>
-        </div>
+        </SaveBar>
       </form>
     </Screen>
   )

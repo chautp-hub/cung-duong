@@ -10,7 +10,7 @@ import { useShareChoice } from '../data/profile'
 import { ShareChoices } from './ProfileShare'
 import { addDays, daysBetween, today } from '../lib/dates'
 import { templateDays, type TemplateDoc } from '../lib/templates'
-import { Card, Field, inputCls, TopBar } from '../ui'
+import { Card, Field, SaveBar, TopBar, inputCls } from '../ui'
 import { Screen } from './Home'
 
 export function CreateTrip() {
@@ -138,9 +138,11 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
           </span>
           <input type="checkbox" checked={useFund} onChange={(e) => setUseFund(e.target.checked)} className="size-5.5 accent-road" />
         </label>
-        <button className="btn-primary mt-auto" disabled={!valid}>
-          Tạo chuyến · {days > 0 ? `${days} ngày` : ''}
-        </button>
+        <SaveBar>
+          <button className="btn-primary" disabled={!valid}>
+            Tạo chuyến · {days > 0 ? `${days} ngày` : ''}
+          </button>
+        </SaveBar>
       </form>
     </Screen>
   )

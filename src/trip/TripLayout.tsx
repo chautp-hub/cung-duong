@@ -20,7 +20,7 @@ export function TripLayout() {
   const { user, loading } = useAuth()
   const { pathname } = useLocation()
   // Màn nhập liệu dùng cả chiều cao, ẩn thanh điều hướng.
-  const isForm = /\/(moi|sua)(\/|$)/.test(pathname)
+  const isForm = /\/(moi|sua|thong-tin)(\/|$)/.test(pathname)
 
   if (loading) return null
   if (!user) return <Navigate to="/" replace />

@@ -245,3 +245,17 @@ export function Picker({ title, value, options, onChange, placeholder = 'Chọn'
     </>
   )
 }
+
+/**
+ * Thanh nút Lưu ghim ở đáy màn hình (dính khi cuộn), dùng cho mọi form: Lưu, Ghi, Tạo… luôn thấy mà không phải cuộn xuống.
+ * Đặt làm phần tử cuối của form/màn; `inCard` khi form nằm trong `Card` có `p-4`.
+ */
+export function SaveBar({ children, inCard }: { children: ReactNode; inCard?: boolean }) {
+  return (
+    <div
+      className={`sticky bottom-0 z-10 mt-auto flex gap-2 border-t pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] ${inCard ? '-mx-4 border-hairline bg-card px-4' : '-mx-5 border-edge bg-paper px-5'}`}
+    >
+      {children}
+    </div>
+  )
+}
