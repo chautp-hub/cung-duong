@@ -218,7 +218,7 @@ function AddPlaceholder() {
       }}
     >
       <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Thêm người không dùng app" aria-label="Tên người không dùng app" />
-      <button className="btn-secondary w-24! shrink-0" disabled={!name.trim()}>
+      <button className="btn-secondary h-12! w-24! shrink-0" disabled={!name.trim()}>
         Thêm
       </button>
     </form>
