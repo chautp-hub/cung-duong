@@ -180,9 +180,6 @@ function CarForm({ uid, car, onDone }: { uid: string; car?: Car; onDone: () => v
               Xoá
             </button>
           )}
-          <button type="button" className="btn-secondary flex-1" onClick={onDone}>
-            Huỷ
-          </button>
           <button className="btn-primary flex-1" disabled={!name.trim() || !fuelOk}>
             Lưu
           </button>
