@@ -235,4 +235,6 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   cuối cùng là thành viên, mã mời, chuyến. Hỏng giữa chừng thì bấm xoá lại.
 - Trưởng đoàn bỏ một người ra (`removeMember`); thành viên tự rời (`leaveTrip`); trưởng đoàn không tự rời được.
   Người còn có tên trong khoản chi, góp quỹ hay tất toán thì chưa xoá được (`src/lib/members.ts`), để sổ tiền không lệch.
-- Không sửa được `users/{uid}.tripIds` của người khác: trang chủ của họ gặp lỗi quyền khi đọc chuyến thì tự bỏ chuyến (`forgetTrip`).
+- Không sửa được `users/{uid}.tripIds` của người khác: trang chủ của họ gặp lỗi quyền khi đọc chuyến thì tự bỏ chuyến (`forgetTripIfGone`),
+  nhưng chỉ sau khi làm mới mã đăng nhập và hỏi lại máy chủ vẫn bị từ chối (lúc đăng nhập, đổi tài khoản Firestore có thể từ chối nhầm).
+  Lỡ mất chuyến khỏi trang chủ thì vào lại bằng mã mời: còn là thành viên nên chỉ thêm lại vào `tripIds`, giữ vai trò.
