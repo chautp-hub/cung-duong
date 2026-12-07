@@ -4,7 +4,7 @@ import { CATEGORIES, categoryOf } from '../data/types'
 import { shortDate } from '../lib/dates'
 import { formatDong } from '../lib/format'
 import { FUND } from '../lib/money'
-import { Card, Empty, TopBar } from '../ui'
+import { Card, Empty, SaveBar, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { useTabBack } from '../useGoBack'
 import { LockNote } from './LockNote'
@@ -113,11 +113,12 @@ export function Expenses() {
       ))}
 
       {can.editMoney && (
-        <Link to="moi" className="btn-primary fixed inset-x-5 bottom-[calc(max(env(safe-area-inset-bottom),0.5rem)+4.5rem)] z-10 mx-auto w-auto! max-w-[calc(28rem-2.5rem)] shadow-lg">
-          Thêm khoản chi
-        </Link>
+        <SaveBar aboveTabs>
+          <Link to="moi" className="btn-primary">
+            Thêm khoản chi
+          </Link>
+        </SaveBar>
       )}
-      <div className="h-16" />
     </>
   )
 }

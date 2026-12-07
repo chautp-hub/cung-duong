@@ -62,7 +62,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 
 ## Quy ước code
 - Không dùng `<select>`. Chọn một trong nhiều (người, ngân hàng, hạng bằng) dùng `Picker` (`src/ui.tsx`: khung từ đáy, ảnh đại diện, ô tìm không dấu khi trên 7 lựa chọn); ít lựa chọn ngắn dùng `Chip` hoặc `Segmented`. Nhãn của nhóm chip là `<span>`, không bọc trong `Field` (`<label>` bấm vào sẽ chọn chip đầu).
-- Nút Lưu/Ghi/Tạo của form đặt trong `SaveBar` (`src/ui.tsx`): thanh dính ở đáy màn, luôn thấy khi cuộn (như Hồ sơ). Form trong `Card` dùng `inCard`.
+- Nút Lưu/Ghi/Tạo của form đặt trong `SaveBar` (`src/ui.tsx`): thanh dính ở đáy màn, luôn thấy khi cuộn (như Hồ sơ). Form trong `Card` dùng `inCard`; màn có thanh tab của chuyến dùng `aboveTabs` (Chi phí: Thêm khoản chi; Tổng quan: nút chuyển trạng thái Bắt đầu, Kết thúc, Khôi phục…; đặt ở cuối màn vì kèm khoảng trống chống che).
   Màn form trong chuyến (`moi`, `sua`, `thong-tin`) ẩn thanh tab (`isForm` trong `TripLayout`). Ô sửa nhanh nằm gọn trong thẻ (Ngân sách, Thành viên, Góp quỹ) giữ nút tại chỗ.
 - Khoản chi mới mặc định người trả là thủ quỹ, không có thủ quỹ thì trưởng đoàn (`treasurerId`).
 - Nút quay lại (`TopBar back`) và sau khi lưu form dùng `useGoBack` (`src/useGoBack.ts`): về đúng màn trước như nút Back của máy;
