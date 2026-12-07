@@ -8,6 +8,7 @@ import { copyWrites, planSpan, type CopySource } from '../lib/copyTrip'
 import { useTemplate } from '../data/templates'
 import { useShareChoice } from '../data/profile'
 import { ShareChoices } from './ProfileShare'
+import { OriginField } from './OriginField'
 import { addDays, daysBetween, today } from '../lib/dates'
 import { templateDays, type TemplateDoc } from '../lib/templates'
 import { Card, Field, SaveBar, TopBar, inputCls } from '../ui'
@@ -119,14 +120,10 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
           </Field>
         </div>
         {days < 1 && <p className="m-0 text-[13px] text-danger">Ngày về phải sau ngày đi.</p>}
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Xuất phát">
-            <input className={inputCls} value={origin} maxLength={80} onChange={(e) => setOrigin(e.target.value)} placeholder="Hà Nội" />
-          </Field>
-          <Field label="Nơi đến (không bắt buộc)">
-            <input className={inputCls} value={destination} maxLength={80} onChange={(e) => setDestination(e.target.value)} placeholder="Hà Giang" />
-          </Field>
-        </div>
+        <OriginField value={origin} onChange={setOrigin} />
+        <Field label="Nơi đến (không bắt buộc)">
+          <input className={inputCls} value={destination} maxLength={80} onChange={(e) => setDestination(e.target.value)} placeholder="Hà Giang" />
+        </Field>
         <Field label="Tên bạn trong đoàn">
           <input className={inputCls} value={myName} onChange={(e) => setMyName(e.target.value)} placeholder="Minh" />
         </Field>

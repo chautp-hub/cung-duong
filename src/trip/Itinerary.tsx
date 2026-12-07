@@ -338,11 +338,15 @@ function StopForm({ day, dayLabel, stop, near, onDone }: { day: number; dayLabel
       >
         <section className="flex flex-col gap-2.5">
           <Field label="Làm gì">
-            <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nghỉ ăn trưa, ngắm cảnh…" autoFocus={!stop} enterKeyHint="next" />
+            <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ăn trưa, ngắm cảnh…" autoFocus={!stop} enterKeyHint="next" />
           </Field>
-          <div className="flex flex-wrap gap-1.5" aria-label="Gợi ý">
+          {/* Lưới 3 cột kín bề ngang; hàng cuối thiếu thì các ô giãn ra cho đủ hàng. */}
+          <div
+            className="grid grid-cols-6 gap-1.5 [&>*]:col-span-2 [&>*:nth-child(3n+1):last-child]:col-span-6 [&>*:nth-child(3n+1):nth-last-child(2)]:col-span-3 [&>*:nth-child(3n+2):last-child]:col-span-3"
+            aria-label="Gợi ý"
+          >
             {STOP_PRESETS.map((p) => (
-              <Chip key={p.label} active={name.trim() === p.label} onClick={() => setName(p.label)}>
+              <Chip key={p.label} block active={name.trim() === p.label} onClick={() => setName(p.label)}>
                 {p.label}
               </Chip>
             ))}

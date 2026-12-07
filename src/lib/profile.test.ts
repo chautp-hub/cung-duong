@@ -4,6 +4,7 @@ import { completeness, licenseDue, medicalText, memberFields, prefSummary, readP
 describe('readProfile', () => {
   it('hồ sơ trống, hồ sơ cũ chỉ có SĐT người thân', () => {
     expect(readProfile(undefined)).toEqual(EMPTY_PROFILE)
+    expect(readProfile({ profile: { home: '  12 Láng Hạ ', work: 5 } })).toMatchObject({ home: '12 Láng Hạ', work: '' })
     expect(readProfile({ emergencyPhone: '0912345678' }).contacts).toEqual([{ name: '', relation: 'Người thân', phone: '0912345678' }])
   })
 
