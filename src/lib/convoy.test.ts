@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ago, distance, shouldSend, smsHref, sosText, strays, type LivePos } from './convoy'
+import { ago, coordText, helpText, distance, shouldSend, smsHref, sosText, strays, type LivePos } from './convoy'
 
 const hn = { lat: 21.0285, lng: 105.8542 }
 const hg = { lat: 22.8233, lng: 104.9836 }
@@ -59,5 +59,18 @@ describe('SOS', () => {
   it('link SMS theo kiểu iOS và Android', () => {
     expect(smsHref('0912 345 678', 'a b', true)).toBe('sms:0912345678&body=a%20b')
     expect(smsHref('+84912345678', 'a', false)).toBe('sms:+84912345678?body=a')
+  })
+})
+
+describe('helpText', () => {
+  it('không dấu, vừa một SMS', () => {
+    const t = helpText(' Đặng Minh ', { lat: 21.0234567, lng: 105.8412345, acc: 12.4 })
+    expect(t).toBe('Dang Minh can giup do! Vi tri: https://maps.google.com/?q=21.023457,105.841234 (sai so ~12 m)')
+    expect(t.length).toBeLessThanOrEqual(160)
+    expect(/^[\x20-\x7e]*$/.test(t)).toBe(true)
+  })
+  it('chưa có tên, chưa có vị trí', () => {
+    expect(helpText('', null)).toBe('Minh can giup do! Chua lay duoc vi tri, goi lai cho minh.')
+    expect(coordText({ lat: -1, lng: 2 })).toBe('-1.00000, 2.00000')
   })
 })

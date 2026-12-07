@@ -78,3 +78,18 @@ export function smsHref(phone: string, body: string, ios: boolean): string {
   const num = phone.replace(/[^\d+]/g, '')
   return `sms:${num}${ios ? '&' : '?'}body=${encodeURIComponent(body)}`
 }
+
+/** Toạ độ đọc qua điện thoại cho tổng đài: "21.02345, 105.84123". */
+export const coordText = (p: LatLng) => `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`
+
+/**
+ * Tin nhắn cần giúp đỡ khi không ở trong chuyến nào (màn Khẩn cấp). Viết không dấu cho vừa một SMS
+ * (có dấu chỉ 70 ký tự một tin), dễ đi qua khi sóng yếu.
+ */
+export function helpText(name: string, p: (LatLng & { acc?: number }) | null): string {
+  const n = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\s+/g, ' ').trim()
+  const who = `${n || 'Minh'} can giup do!`
+  if (!p) return `${who} Chua lay duoc vi tri, goi lai cho minh.`
+  const acc = p.acc && p.acc > 0 ? ` (sai so ~${Math.round(p.acc)} m)` : ''
+  return `${who} Vi tri: ${mapsLink(p)}${acc}`
+}
