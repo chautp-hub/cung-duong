@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useDocData } from '../data/hooks'
-import { forgetTrip } from '../data/ops'
+import { forgetTripIfGone } from '../data/ops'
 import type { Trip } from '../data/types'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { dateRange, today } from '../lib/dates'
@@ -73,7 +73,7 @@ export function Home() {
 }
 
 /** Đọc (theo dõi) mọi chuyến của mình cùng lúc, để xếp nhóm theo trạng thái. */
-function useTripDocs(ids: string[]): { trips: Trip[]; denied: string[]; loading: boolean } {
+function useTripDocs(ids: string[], retry = 0): { trips: Trip[]; denied: string[]; loading: boolean } {
   const key = ids.join(',')
   const [state, setState] = useState<{ key: string; docs: Record<string, Trip | null>; denied: string[] }>({ key: '', docs: {}, denied: [] })
   useEffect(() => {
@@ -93,7 +93,7 @@ function useTripDocs(ids: string[]): { trips: Trip[]; denied: string[]; loading:
       ),
     )
     return () => unsubs.forEach((u) => u())
-  }, [key])
+  }, [key, retry])
   const docs = state.key === key ? state.docs : {}
   return {
     trips: ids.map((id) => docs[id]).filter((t): t is Trip => Boolean(t) && t!.status !== 'deleting'),
@@ -105,12 +105,21 @@ function useTripDocs(ids: string[]): { trips: Trip[]; denied: string[]; loading:
 function TripList({ uid }: { uid: string }) {
   const userDoc = useDocData<{ tripIds?: string[] }>(`users/${uid}`)
   const ids = userDoc.data?.tripIds ?? []
-  const { trips, denied, loading } = useTripDocs(ids)
-  // Bị bỏ khỏi chuyến hoặc chuyến đã bị xoá: máy chủ từ chối đọc, nên bỏ chuyến khỏi danh sách của mình.
+  const [retry, setRetry] = useState(0)
+  const { trips, denied, loading } = useTripDocs(ids, retry)
+  // Bị bỏ khỏi chuyến hoặc chuyến đã bị xoá: máy chủ từ chối đọc, nên bỏ chuyến khỏi danh sách của mình,
+  // nhưng chỉ sau khi hỏi lại máy chủ bằng mã đăng nhập mới (forgetTripIfGone). Đọc lại được thì theo dõi lại.
   // Mất mạng thì không có lỗi quyền, nên không xoá nhầm.
   const deniedKey = denied.join(',')
   useEffect(() => {
-    if (deniedKey) deniedKey.split(',').forEach((id) => forgetTrip(uid, id))
+    if (!deniedKey) return
+    let alive = true
+    Promise.all(deniedKey.split(',').map((id) => forgetTripIfGone(uid, id))).then((kept) => {
+      if (alive && kept.some(Boolean)) setRetry((n) => Math.min(n + 1, 3))
+    })
+    return () => {
+      alive = false
+    }
   }, [deniedKey, uid])
   if (userDoc.loading) return null
   if (ids.length === 0) {

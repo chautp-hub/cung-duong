@@ -5,6 +5,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocsFromServer,
   increment,
   serverTimestamp,
@@ -13,7 +14,7 @@ import {
   writeBatch,
   type DocumentData,
 } from 'firebase/firestore'
-import { db } from '../lib/firebase'
+import { auth, db } from '../lib/firebase'
 import type { Trip } from './types'
 import { stopsFromTemplate, type TemplateDoc, type TemplateStop } from '../lib/templates'
 
@@ -140,9 +141,24 @@ export async function leaveTrip(tripId: string, uid: string) {
   await b.commit()
 }
 
-/** Bỏ khỏi trang chủ một chuyến mình không còn xem được (đã bị xoá khỏi chuyến hoặc chuyến đã bị xoá). */
-export function forgetTrip(uid: string, tripId: string) {
-  fire(setDoc(doc(fs(), 'users', uid), { tripIds: arrayRemove(tripId) }, { merge: true }))
+/**
+ * Bỏ khỏi trang chủ một chuyến mình không còn xem được (đã bị xoá khỏi chuyến hoặc chuyến đã bị xoá).
+ * Một lần bị từ chối chưa đủ: lúc đăng nhập, đăng xuất, đổi tài khoản, Firestore có thể đọc bằng quyền cũ và bị từ chối nhầm.
+ * Nên làm mới mã đăng nhập, hỏi lại máy chủ; chỉ khi vẫn đúng người đó và vẫn bị từ chối mới bỏ.
+ * Trả về `true` nếu chuyến vẫn đọc được (đọc lại danh sách), `false` nếu đã bỏ hoặc chưa rõ (mất mạng).
+ */
+export async function forgetTripIfGone(uid: string, tripId: string): Promise<boolean> {
+  const u = auth?.currentUser
+  if (!u || u.uid !== uid) return false
+  try {
+    await u.getIdToken(true)
+    await getDocFromServer(doc(fs(), 'trips', tripId))
+    return true
+  } catch (e) {
+    if ((e as { code?: string }).code !== 'permission-denied' || auth?.currentUser?.uid !== uid) return false
+    fire(setDoc(doc(fs(), 'users', uid), { tripIds: arrayRemove(tripId) }, { merge: true }))
+    return false
+  }
 }
 
 /** Đăng (hoặc đăng lại) lịch trình của chuyến lên Khám phá. Đăng lại giữ nguyên lượt chép. */
