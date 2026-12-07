@@ -13,7 +13,7 @@ export function SharePlan({ stops, saved, day, weather }: { stops: Stop[]; saved
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="-mr-2 flex h-11 shrink-0 items-center gap-1.5 px-2 text-[15px] font-semibold text-sign"
+        className="-mr-2 flex h-11 shrink-0 items-center gap-1.5 px-2 text-[0.8824rem] font-semibold text-sign"
         aria-label="Gửi lịch trình qua Zalo, Messenger"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -51,7 +51,7 @@ function ShareSheet({ stops, saved, day, weather, onClose }: { stops: Stop[]; sa
   }
 
   const toggle = (label: string, on: boolean, set: (v: boolean) => void) => (
-    <label className="flex items-center justify-between gap-3 py-1 text-[15px]">
+    <label className="flex items-center justify-between gap-3 py-1 text-[0.8824rem]">
       {label}
       <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className="size-5.5 shrink-0 accent-road" />
     </label>
@@ -60,12 +60,12 @@ function ShareSheet({ stops, saved, day, weather, onClose }: { stops: Stop[]; sa
   return (
     <BottomSheet title="Gửi lịch trình" onClose={onClose}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="display m-0 text-[24px] font-bold">Gửi lịch trình</h2>
-        <button type="button" onClick={onClose} className="-mr-2 h-11 px-2 text-[15px] font-semibold text-muted">
+        <h2 className="display m-0 text-[1.4118rem] font-bold">Gửi lịch trình</h2>
+        <button type="button" onClick={onClose} className="-mr-2 h-11 px-2 text-[0.8824rem] font-semibold text-muted">
           Đóng
         </button>
       </div>
-      <p className="m-0 -mt-2 text-[14px] text-muted">Dán vào nhóm Zalo, Messenger để cả đoàn xem, kể cả người chưa dùng app.</p>
+      <p className="m-0 -mt-2 text-[0.8235rem] text-muted">Dán vào nhóm Zalo, Messenger để cả đoàn xem, kể cả người chưa dùng app.</p>
       <div className="flex gap-2" role="group" aria-label="Phạm vi">
         <Chip active={!one} onClick={() => setOne(false)}>
           Cả chuyến
@@ -82,12 +82,12 @@ function ShareSheet({ stops, saved, day, weather, onClose }: { stops: Stop[]; sa
       <pre
         tabIndex={0}
         aria-label="Nội dung sẽ gửi"
-        className="m-0 max-h-[38dvh] overflow-y-auto rounded-md border border-edge bg-paper p-3 font-[inherit] text-[13.5px] leading-snug break-words whitespace-pre-wrap select-text"
+        className="m-0 max-h-[38dvh] overflow-y-auto rounded-md border border-edge bg-paper p-3 font-[inherit] text-[0.7941rem] leading-snug break-words whitespace-pre-wrap select-text"
       >
         {text}
       </pre>
       {done && (
-        <p className="m-0 text-[14px] font-semibold text-go" role="status">
+        <p className="m-0 text-[0.8235rem] font-semibold text-go" role="status">
           {done}
         </p>
       )}

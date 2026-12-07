@@ -18,7 +18,7 @@ function useShouldOfferInstall() {
  * Nút nhỏ mời cài app, nổi ở cuối màn hình. Ẩn khi đang chạy như app, hoặc người dùng
  * vừa tắt trong 7 ngày. `bottom` để tránh đè thanh điều hướng.
  */
-export function InstallPill({ bottom = 'max(env(safe-area-inset-bottom),1rem)', inline = false }: { bottom?: string; inline?: boolean }) {
+export function InstallPill({ bottom = 'max(env(safe-area-inset-bottom),0.9412rem)', inline = false }: { bottom?: string; inline?: boolean }) {
   const offer = useShouldOfferInstall()
   const [hidden, setHidden] = useState(dismissedRecently)
   const [open, setOpen] = useState(false)
@@ -28,7 +28,7 @@ export function InstallPill({ bottom = 'max(env(safe-area-inset-bottom),1rem)', 
     <>
       <div className={inline ? 'flex' : 'pointer-events-none fixed inset-x-0 z-20 mx-auto flex max-w-md px-4'} style={inline ? undefined : { bottom }}>
         <div className={`pointer-events-auto flex items-center gap-1 rounded-lg bg-road py-1.5 pr-1.5 pl-2 text-white ${inline ? 'w-full ring-1 ring-white/15' : 'shadow-[0_6px_20px_rgba(0,0,0,.28)]'}`}>
-          <InstallButton className="flex flex-1 items-center gap-2.5 py-1 pr-2 text-left text-[16px] font-semibold" onGuide={() => setOpen(true)}>
+          <InstallButton className="flex flex-1 items-center gap-2.5 py-1 pr-2 text-left text-[0.9412rem] font-semibold" onGuide={() => setOpen(true)}>
             <Logo size={30} />
             Cài app lên màn hình chính
           </InstallButton>
@@ -59,10 +59,10 @@ export function InstallRow() {
   if (!offer) return null
   return (
     <>
-      <InstallButton className="flex min-h-[60px] w-full items-center gap-3 border-b border-hairline px-4 py-2 text-left" onGuide={() => setOpen(true)}>
+      <InstallButton className="flex min-h-[3.5294rem] w-full items-center gap-3 border-b border-hairline px-4 py-2 text-left" onGuide={() => setOpen(true)}>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[16px] font-semibold">Cài app lên màn hình chính</span>
-          <span className="text-[13.5px] text-muted">Mở nhanh như app thật, dùng được khi mất sóng</span>
+          <span className="text-[0.9412rem] font-semibold">Cài app lên màn hình chính</span>
+          <span className="text-[0.7941rem] text-muted">Mở nhanh như app thật, dùng được khi mất sóng</span>
         </span>
         <span className="text-muted">›</span>
       </InstallButton>
@@ -98,8 +98,8 @@ function Steps({ items }: { items: ReactNode[] }) {
   return (
     <ol className="m-0 flex list-none flex-col gap-3 p-0">
       {items.map((it, i) => (
-        <li key={i} className="flex gap-3 text-[16px] leading-snug">
-          <span aria-hidden="true" className="display flex size-7 shrink-0 items-center justify-center rounded-full bg-road text-[15px] font-semibold text-white">
+        <li key={i} className="flex gap-3 text-[0.9412rem] leading-snug">
+          <span aria-hidden="true" className="display flex size-7 shrink-0 items-center justify-center rounded-full bg-road text-[0.8824rem] font-semibold text-white">
             {i + 1}
           </span>
           <span className="pt-0.5">{it}</span>
@@ -176,13 +176,13 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
         aria-labelledby="install-title"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-md flex-col gap-4 overflow-hidden rounded-t-xl bg-card px-5 text-ink pt-0 pb-[max(env(safe-area-inset-bottom),1.25rem)] outline-none"
+        className="flex w-full max-w-md flex-col gap-4 overflow-hidden rounded-t-xl bg-card px-5 text-ink pt-0 pb-[max(env(safe-area-inset-bottom),1.1765rem)] outline-none"
       >
         <div className="road-line -mx-5" />
         <div className="flex items-start gap-3 pt-1">
           <Logo size={44} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 id="install-title" className="display m-0 text-[24px] leading-tight font-bold">
+            <h2 id="install-title" className="display m-0 text-[1.4118rem] leading-tight font-bold">
               {title}
             </h2>
           </div>
@@ -192,7 +192,7 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
             </svg>
           </button>
         </div>
-        <p className="m-0 text-[15px] text-muted">{intro}</p>
+        <p className="m-0 text-[0.8824rem] text-muted">{intro}</p>
         <Steps items={steps} />
         <div className="flex gap-2 pt-1">
           {env === 'in-app' && (
@@ -213,7 +213,7 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
             Đã hiểu
           </button>
         </div>
-        {env === 'in-app' && copied && <p className="m-0 -mt-2 text-[14px] text-muted">Mở {ios ? 'Safari' : 'Chrome'}, dán link vào thanh địa chỉ.</p>}
+        {env === 'in-app' && copied && <p className="m-0 -mt-2 text-[0.8235rem] text-muted">Mở {ios ? 'Safari' : 'Chrome'}, dán link vào thanh địa chỉ.</p>}
       </div>
     </div>
   )

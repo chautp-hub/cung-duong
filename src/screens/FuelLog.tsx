@@ -46,7 +46,7 @@ export function FuelPanel({ car, entries }: { car: Car; entries: FuelEntry[] }) 
             <Stat label={`Tháng ${Number(months[0].month.slice(5))}`} value={formatDong(months[0].amount)} sub={`${vi(months[0].liters)} lít`} />
           </dl>
           {avg != null && car.fuel != null && Math.abs(avg - car.fuel) >= 0.5 && (
-            <p className="m-0 text-[14px] text-muted">
+            <p className="m-0 text-[0.8235rem] text-muted">
               Bạn khai {vi(car.fuel)} lít/100 km; thực tế {avg > car.fuel ? 'tốn hơn' : 'tiết kiệm hơn'}. Ước tính xăng cho chuyến đi dùng số thực tế.
             </p>
           )}
@@ -57,18 +57,18 @@ export function FuelPanel({ car, entries }: { car: Car; entries: FuelEntry[] }) 
               return (
                 <Link key={e.id} to={`do-xang/sua/${e.id}`} relative="path" className="flex items-center gap-3 border-b border-hairline px-4 py-3 last:border-b-0">
                   <span className="flex w-12 shrink-0 flex-col items-center rounded-md bg-road-soft py-1 text-center leading-tight">
-                    <span className="display text-[18px] font-bold">{dm(e.date)}</span>
-                    <span className="text-[12px] text-muted">{e.date.slice(0, 4)}</span>
+                    <span className="display text-[1.0588rem] font-bold">{dm(e.date)}</span>
+                    <span className="text-[0.7059rem] text-muted">{e.date.slice(0, 4)}</span>
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-[16px] font-semibold">
+                    <span className="text-[0.9412rem] font-semibold">
                       {vi(e.liters)} lít{e.full ? '' : ', chưa đầy'}
                     </span>
-                    <span className="truncate text-[14px] text-muted">{[formatKm(e.odo), `${formatDong(pricePerLiter(e))}/lít`, e.station].filter(Boolean).join(' · ')}</span>
+                    <span className="truncate text-[0.8235rem] text-muted">{[formatKm(e.odo), `${formatDong(pricePerLiter(e))}/lít`, e.station].filter(Boolean).join(' · ')}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end">
-                    <span className="text-[15px] font-semibold">{formatDong(e.amount)}</span>
-                    {r != null && <span className="text-[13px] font-semibold text-sign">{vi(r)} l/100 km</span>}
+                    <span className="text-[0.8824rem] font-semibold">{formatDong(e.amount)}</span>
+                    {r != null && <span className="text-[0.7647rem] font-semibold text-sign">{vi(r)} l/100 km</span>}
                   </span>
                 </Link>
               )
@@ -83,9 +83,9 @@ export function FuelPanel({ car, entries }: { car: Car; entries: FuelEntry[] }) 
 function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div className="flex flex-col gap-0.5 border-r border-hairline px-4 py-3 last:border-r-0">
-      <dt className="text-[13.5px] text-muted">{label}</dt>
-      <dd className="display m-0 text-[19px] leading-tight font-semibold">{value}</dd>
-      <dd className="m-0 text-[12.5px] text-muted">{sub}</dd>
+      <dt className="text-[0.7941rem] text-muted">{label}</dt>
+      <dd className="display m-0 text-[1.1176rem] leading-tight font-semibold">{value}</dd>
+      <dd className="m-0 text-[0.7353rem] text-muted">{sub}</dd>
     </div>
   )
 }
@@ -155,10 +155,10 @@ function FuelFormInner({ base, car, entries, odoNow, existing }: { base: string;
             <input className={inputCls} inputMode="decimal" value={liters} onChange={(e) => setLiters(e.target.value)} placeholder="48,5" />
           </Field>
         </div>
-        <label className="flex min-h-[52px] items-center justify-between gap-3 rounded-lg border border-edge bg-card px-4 py-2">
+        <label className="flex min-h-[3.0588rem] items-center justify-between gap-3 rounded-lg border border-edge bg-card px-4 py-2">
           <span className="flex flex-col">
-            <span className="text-[15px] font-semibold">Đổ đầy bình</span>
-            <span className="text-[13px] text-muted">Đổ đầy mỗi lần thì mức tiêu hao thực tế chính xác nhất.</span>
+            <span className="text-[0.8824rem] font-semibold">Đổ đầy bình</span>
+            <span className="text-[0.7647rem] text-muted">Đổ đầy mỗi lần thì mức tiêu hao thực tế chính xác nhất.</span>
           </span>
           <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} className="size-5.5 shrink-0 accent-road" />
         </label>

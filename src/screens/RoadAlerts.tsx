@@ -31,7 +31,7 @@ export function RoadAlerts() {
   return (
     <Screen>
       <TopBar title="Cảnh báo đường" back="/tien-ich" />
-      <p className="m-0 -mt-2 text-[15px] text-muted">
+      <p className="m-0 -mt-2 text-[0.8824rem] text-muted">
         Người đi đường báo sạt lở, ngập, tắc, sương mù. Mỗi cảnh báo tự hết hạn; ai đi qua bấm "Vẫn còn" để giữ lại.
         {me === null && ' Chưa lấy được vị trí của bạn nên đang hiện tất cả cảnh báo, mới nhất trước.'}
       </p>

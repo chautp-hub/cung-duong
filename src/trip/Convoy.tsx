@@ -66,19 +66,19 @@ export function Convoy() {
 
   return (
     <>
-      <TopBar title="Đoàn xe" back={tabBack} right={<span className="text-[14px] text-muted">{onRoad ? `${onRoad} người đang chia sẻ` : 'Chưa ai chia sẻ'}</span>} />
+      <TopBar title="Đoàn xe" back={tabBack} right={<span className="text-[0.8235rem] text-muted">{onRoad ? `${onRoad} người đang chia sẻ` : 'Chưa ai chia sẻ'}</span>} />
 
       {cars.length > 0 ? (
         <div className="relative">
           <ConvoyMap cars={cars} fitKey={fitKey} reports={reports} onReport={setOpenReport} />
-          <button type="button" onClick={() => setFitKey((k) => k + 1)} className="absolute bottom-3 left-3 h-10 rounded-md bg-card px-3.5 text-[14px] font-semibold text-sign shadow-md">
+          <button type="button" onClick={() => setFitKey((k) => k + 1)} className="absolute bottom-3 left-3 h-10 rounded-md bg-card px-3.5 text-[0.8235rem] font-semibold text-sign shadow-md">
             Xem cả đoàn
           </button>
         </div>
       ) : (
         <Card className="flex flex-col gap-1 p-4">
-          <span className="display text-[20px] font-semibold">Bản đồ đoàn xe</span>
-          <span className="text-[15px] text-muted">Khi lên đường, mỗi người bật chia sẻ vị trí để cả đoàn thấy nhau trên bản đồ và biết xe nào tụt lại.</span>
+          <span className="display text-[1.1765rem] font-semibold">Bản đồ đoàn xe</span>
+          <span className="text-[0.8824rem] text-muted">Khi lên đường, mỗi người bật chia sẻ vị trí để cả đoàn thấy nhau trên bản đồ và biết xe nào tụt lại.</span>
         </Card>
       )}
 
@@ -91,13 +91,13 @@ export function Convoy() {
 
       {!can.live && me && (
         phase === 'planned' ? (
-          <p className="m-0 text-[14px] text-muted">Chia sẻ vị trí và nút SOS bật khi chuyến bắt đầu.</p>
+          <p className="m-0 text-[0.8235rem] text-muted">Chia sẻ vị trí và nút SOS bật khi chuyến bắt đầu.</p>
         ) : (
           <LockNote cant="chia sẻ vị trí, gửi SOS" />
         )
       )}
       {can.live && (
-        <Link to="/quanh-day" className="-mb-1 self-start text-[14px] font-semibold text-sign">
+        <Link to="/quanh-day" className="-mb-1 self-start text-[0.8235rem] font-semibold text-sign">
           Tìm cây xăng, sửa xe, bệnh viện quanh đây ›
         </Link>
       )}
@@ -110,12 +110,12 @@ export function Convoy() {
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-go opacity-60" />
                   <span className="relative inline-flex size-3 rounded-full bg-go" />
                 </span>
-                <span className="flex-1 text-[16px] font-semibold">Đang chia sẻ vị trí của bạn</span>
-                <button type="button" onClick={stopSharing} className="h-10 rounded-md border border-edge-strong px-3.5 text-[14px] font-semibold">
+                <span className="flex-1 text-[0.9412rem] font-semibold">Đang chia sẻ vị trí của bạn</span>
+                <button type="button" onClick={stopSharing} className="h-10 rounded-md border border-edge-strong px-3.5 text-[0.8235rem] font-semibold">
                   Dừng
                 </button>
               </div>
-              <p className="m-0 text-[14px] text-muted">
+              <p className="m-0 text-[0.8235rem] text-muted">
                 {share.error ?? (share.last ? `Sai số khoảng ${share.last.acc ?? '?'} m. ` : 'Đang tìm vị trí… ')}
                 Để app mở trên màn hình khi lái; tắt màn hình hoặc chuyển app là ngừng gửi. Đường đi được ghi vào{' '}
                 <Link to="../nhat-ky" relative="path" className="font-semibold text-sign">
@@ -129,7 +129,7 @@ export function Convoy() {
               <button type="button" className="btn-primary" onClick={() => startSharing(path(), me.id, { name: me.name, vehicleId: me.vehicleId ?? null })}>
                 Chia sẻ vị trí của bạn
               </button>
-              <p className="m-0 text-[14px] text-muted">
+              <p className="m-0 text-[0.8235rem] text-muted">
                 {share.error ?? 'Chỉ người trong chuyến thấy. Vị trí tự xoá khi bạn bấm dừng.'}
               </p>
             </>
@@ -151,21 +151,21 @@ export function Convoy() {
             parts.push(fresh ? ago(now - p.t) : `Mất tín hiệu, ${ago(now - p.t)}`)
           }
           return (
-            <div key={m.id} className="flex min-h-[60px] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
+            <div key={m.id} className="flex min-h-[3.5294rem] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
               <span className={fresh ? '' : 'opacity-45'}>
                 <Avatar name={m.name} id={m.id} look={m.avatar} size={36} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[16px] font-semibold">
+                <span className="truncate text-[0.9412rem] font-semibold">
                   {m.name}
                   {m.id === me?.id ? ' (bạn)' : ''}
                   {v ? <span className="font-normal text-muted"> · {v.name}</span> : null}
                 </span>
-                <span className="text-[13.5px] text-muted">{parts.join(' · ')}</span>
+                <span className="text-[0.7941rem] text-muted">{parts.join(' · ')}</span>
                 {sosBy.has(m.id) ? (
-                  <span className="text-[13.5px] font-semibold text-km">Đang báo SOS</span>
+                  <span className="text-[0.7941rem] font-semibold text-km">Đang báo SOS</span>
                 ) : gap ? (
-                  <span className="text-[13.5px] font-semibold text-amber-ink">Cách đoàn {formatDistance(gap)}</span>
+                  <span className="text-[0.7941rem] font-semibold text-amber-ink">Cách đoàn {formatDistance(gap)}</span>
                 ) : null}
               </span>
               {m.phone && m.id !== me?.id && (

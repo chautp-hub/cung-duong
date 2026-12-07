@@ -76,7 +76,7 @@ export function Overview() {
 
   return (
     <>
-      <header className="-mx-5 -mt-[max(env(safe-area-inset-top),1.25rem)] flex flex-col bg-road pt-[max(env(safe-area-inset-top),0.75rem)] text-white">
+      <header className="-mx-5 -mt-[max(env(safe-area-inset-top),1.1765rem)] flex flex-col bg-road pt-[max(env(safe-area-inset-top),0.7059rem)] text-white">
         <div className="flex items-center justify-between px-3">
           <Link to="/" aria-label="Danh sách chuyến" className="flex size-11 items-center justify-center text-white/80">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -85,29 +85,29 @@ export function Overview() {
           </Link>
           <span className="flex gap-2">
             {isLeader && can.manage && (
-              <Link to="thong-tin" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
+              <Link to="thong-tin" className="flex h-11 items-center rounded-md border border-white/30 px-3.5 text-[0.8235rem] font-semibold text-white">
                 Sửa
               </Link>
             )}
             {can.invite && (
-              <Link to="thanh-vien" className="flex h-9 items-center rounded-md border border-white/30 px-3.5 text-[14px] font-semibold text-white">
+              <Link to="thanh-vien" className="flex h-11 items-center rounded-md border border-white/30 px-3.5 text-[0.8235rem] font-semibold text-white">
                 Mời bạn
               </Link>
             )}
           </span>
         </div>
         <div className="flex flex-col gap-1 px-5 pt-1">
-          <h1 className="display m-0 text-[36px] leading-[1.05] font-bold">{trip.name}</h1>
-          <p className="m-0 text-[15px] text-white/70">{status}</p>
+          <h1 className="display m-0 text-[2.1176rem] leading-[1.05] font-bold">{trip.name}</h1>
+          <p className="m-0 text-[0.8824rem] text-white/70">{status}</p>
         </div>
         <Link to="lich-trinh" {...FROM_LINK} className="mt-5 flex items-end gap-4 px-5 pb-5">
           <KmPost value={totalKm > 0 ? Math.round(totalKm / 1000) : days.length} cap={totalKm > 0 ? 'Km' : 'Ngày'} size={72} />
           <span className="flex min-w-0 flex-col gap-0.5 pb-1">
-            <span className="text-[14px] text-white/70">{current ? `Hôm nay, ngày ${shown.n}` : `Ngày ${shown.n}`}</span>
-            <span className="display text-[21px] leading-tight font-semibold">
+            <span className="text-[0.8235rem] text-white/70">{current ? `Hôm nay, ngày ${shown.n}` : `Ngày ${shown.n}`}</span>
+            <span className="display text-[1.2353rem] leading-tight font-semibold">
               {ends ? `${placeName(ends[0])} đến ${placeName(ends[1])}` : dayStops.length > 0 ? placeName(dayStops[0]) : 'Chưa có điểm dừng'}
             </span>
-            <span className="text-[14px] text-white/70">
+            <span className="text-[0.8235rem] text-white/70">
               {shownRoute ? `${formatDistance(shownRoute.distanceMeters)}, khoảng ${formatDuration(shownRoute.durationSec)} lái` : `${members.length} người, ${vehicles.length} xe`}
             </span>
           </span>
@@ -126,7 +126,7 @@ export function Overview() {
       {can.weather && (wx || weather.availableFrom) && (
         // Không bọc trong Link: dòng dự báo có link nguồn Open-Meteo.
         <section className="flex flex-col gap-1.5 rounded-lg border border-edge bg-card px-4 py-3" aria-label="Thời tiết">
-          <span className="text-[13.5px] text-muted">Thời tiết {current ? 'hôm nay' : `ngày ${shown.n}`}</span>
+          <span className="text-[0.7941rem] text-muted">Thời tiết {current ? 'hôm nay' : `ngày ${shown.n}`}</span>
           <WeatherLine wx={wx} availableFrom={weather.availableFrom} />
         </section>
       )}
@@ -134,11 +134,11 @@ export function Overview() {
       {next && (
         <Link to="lich-trinh" {...FROM_LINK} className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[14px] text-muted">Điểm dừng tiếp theo{next.time ? `, ${next.time}` : ''}</span>
-            <span className="display truncate text-[21px] leading-tight font-semibold">{next.name}</span>
-            {placeName(next) !== next.name && <span className="truncate text-[14.5px] text-muted">{placeName(next)}</span>}
+            <span className="text-[0.8235rem] text-muted">Điểm dừng tiếp theo{next.time ? `, ${next.time}` : ''}</span>
+            <span className="display truncate text-[1.2353rem] leading-tight font-semibold">{next.name}</span>
+            {placeName(next) !== next.name && <span className="truncate text-[0.8529rem] text-muted">{placeName(next)}</span>}
           </span>
-          <span className="text-[15px] font-semibold text-sign">Xem ›</span>
+          <span className="text-[0.8824rem] font-semibold text-sign">Xem ›</span>
         </Link>
       )}
       {phase === 'ongoing' && (
@@ -154,23 +154,23 @@ export function Overview() {
       {phase === 'planned' && (
         <Link to="checklist" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="display text-[20px] leading-tight font-semibold">Checklist đồ mang theo</span>
-            <span className="text-[14px] text-muted">{checklist.data.length ? `Đã chuẩn bị ${ready}/${checklist.data.length} món` : 'Chưa có món nào. Dùng mẫu hoặc nhờ trợ lý AI gợi ý.'}</span>
+            <span className="display text-[1.1765rem] leading-tight font-semibold">Checklist đồ mang theo</span>
+            <span className="text-[0.8235rem] text-muted">{checklist.data.length ? `Đã chuẩn bị ${ready}/${checklist.data.length} món` : 'Chưa có món nào. Dùng mẫu hoặc nhờ trợ lý AI gợi ý.'}</span>
           </span>
-          <span className="text-[15px] font-semibold text-sign">Mở ›</span>
+          <span className="text-[0.8824rem] font-semibold text-sign">Mở ›</span>
         </Link>
       )}
 
       {can.weather && onRoute.length > 0 && (
         <Link to="lich-trinh" {...FROM_LINK} className="flex items-center gap-3 rounded-lg border border-amber bg-amber-soft px-4 py-3">
-          <span className="display flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-ink text-[17px] font-bold text-white" aria-hidden="true">
+          <span className="display flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-ink text-[1rem] font-bold text-white" aria-hidden="true">
             !
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-semibold text-ink">
+            <span className="text-[0.8824rem] font-semibold text-ink">
               {onRoute.length} cảnh báo trên đường {current ? 'hôm nay' : `ngày ${shown.n}`}
             </span>
-            <span className="truncate text-[13.5px] text-amber-ink">Người đi đường vừa báo: sạt lở, ngập, đường xấu… Xem trong Lịch trình.</span>
+            <span className="truncate text-[0.7941rem] text-amber-ink">Người đi đường vừa báo: sạt lở, ngập, đường xấu… Xem trong Lịch trình.</span>
           </span>
           <span className="text-amber-ink">›</span>
         </Link>
@@ -179,10 +179,10 @@ export function Overview() {
       {phase === 'done' && (
         <Link to="tom-tat" className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3.5">
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="display text-[20px] leading-tight font-semibold">Xem tóm tắt chuyến đi</span>
-            <span className="text-[14px] text-muted">Tổng km, chi phí và ảnh để khoe lên mạng</span>
+            <span className="display text-[1.1765rem] leading-tight font-semibold">Xem tóm tắt chuyến đi</span>
+            <span className="text-[0.8235rem] text-muted">Tổng km, chi phí và ảnh để khoe lên mạng</span>
           </span>
-          <span className="text-[15px] font-semibold text-sign">Xem ›</span>
+          <span className="text-[0.8824rem] font-semibold text-sign">Xem ›</span>
         </Link>
       )}
 
@@ -191,10 +191,10 @@ export function Overview() {
       <Card className="overflow-hidden">
         <Link to="tat-toan" className="flex items-center justify-between gap-3 px-4 py-3.5">
           <span className="flex min-w-0 flex-col">
-            <span className="text-[15px] text-muted">{myBalance > 0 ? 'Bạn được nhận lại' : myBalance < 0 ? 'Bạn cần trả thêm' : 'Bạn không nợ ai'}</span>
-            <span className={`display text-[34px] leading-tight font-bold ${myBalance > 0 ? 'text-go' : myBalance < 0 ? 'text-amber-ink' : ''}`}>{formatDong(Math.abs(myBalance))}</span>
+            <span className="text-[0.8824rem] text-muted">{myBalance > 0 ? 'Bạn được nhận lại' : myBalance < 0 ? 'Bạn cần trả thêm' : 'Bạn không nợ ai'}</span>
+            <span className={`display text-[2rem] leading-tight font-bold ${myBalance > 0 ? 'text-go' : myBalance < 0 ? 'text-amber-ink' : ''}`}>{formatDong(Math.abs(myBalance))}</span>
           </span>
-          <span className="shrink-0 text-[15px] font-semibold text-sign">Tất toán ›</span>
+          <span className="shrink-0 text-[0.8824rem] font-semibold text-sign">Tất toán ›</span>
         </Link>
         <dl className="m-0 grid grid-cols-3 border-t border-hairline">
           <Stat label="Đã chi" value={formatDong(money.totalSpent)} to="chi-phi" />
@@ -208,24 +208,24 @@ export function Overview() {
       {phase !== 'cancelled' && (
       <section className="flex flex-col gap-3 rounded-lg border border-edge bg-card px-4 py-3.5" aria-label="Ngân sách">
         <div className="flex items-baseline justify-between">
-          <h2 className="display m-0 text-[22px] font-semibold">Ngân sách</h2>
-          <Link to="ngan-sach" className="text-[14px] font-semibold text-sign">
+          <h2 className="display m-0 text-[1.2941rem] font-semibold">Ngân sách</h2>
+          <Link to="ngan-sach" className="text-[0.8235rem] font-semibold text-sign">
             {budgetTotal ? `Đã dùng ${Math.round((money.totalSpent / budgetTotal) * 100)}%` : 'Đặt ngân sách'}
           </Link>
         </div>
         {totalKm > 0 && liters > 0 && (
-          <p className="m-0 text-[15px] text-muted">
+          <p className="m-0 text-[0.8824rem] text-muted">
             Xăng ước tính khoảng <b className="text-ink">{liters} lít</b> cho {fueled.length > 1 ? `${fueled.length} xe` : fueled[0].name} chạy {formatDistance(totalKm)}.
           </p>
         )}
-        {budgetTotal === 0 && expenses.length === 0 && <p className="m-0 text-[15px] text-muted">Chưa có khoản chi nào. Trưởng đoàn đặt ngân sách cho từng hạng mục để cả đoàn theo dõi.</p>}
+        {budgetTotal === 0 && expenses.length === 0 && <p className="m-0 text-[0.8824rem] text-muted">Chưa có khoản chi nào. Trưởng đoàn đặt ngân sách cho từng hạng mục để cả đoàn theo dõi.</p>}
         {CATEGORIES.map((c) => {
           const spent = expenses.filter((e) => e.category === c.id).reduce((s, e) => s + e.amount, 0)
           const plan = budget.find((b) => b.id === c.id)?.amount ?? 0
           if (!plan && !spent) return null
           return (
             <div key={c.id} className="flex flex-col gap-1.5">
-              <div className="flex justify-between text-[15px]">
+              <div className="flex justify-between text-[0.8824rem]">
                 <span className="font-medium">{c.label}</span>
                 <span className="text-muted">
                   {formatDong(spent)}
@@ -247,7 +247,7 @@ export function Overview() {
 function Stat({ label, value, to }: { label: string; value: string; to: string }) {
   return (
     <Link to={to} {...FROM_LINK} className="flex min-w-0 flex-col gap-0.5 border-r border-hairline px-3 py-3 first:pl-4 last:border-r-0">
-      <dt className="text-[13.5px] whitespace-nowrap text-muted">{label}</dt>
+      <dt className="text-[0.7941rem] whitespace-nowrap text-muted">{label}</dt>
       <dd className="display m-0 text-[clamp(15px,4.6vw,18px)] leading-tight font-semibold whitespace-nowrap">{value}</dd>
     </Link>
   )
@@ -263,8 +263,8 @@ function PhaseCard({ trip, phase, actions, locked, onAct }: { trip: Trip; phase:
   if (phase === 'cancelled') {
     return (
       <section className="flex flex-col gap-2 border-l-4 border-danger bg-card px-4 py-3.5" aria-label="Chuyến đã huỷ">
-        <span className="display text-[21px] leading-tight font-semibold text-danger">Chuyến đã huỷ</span>
-        <span className="text-[14.5px] text-muted">
+        <span className="display text-[1.2353rem] leading-tight font-semibold text-danger">Chuyến đã huỷ</span>
+        <span className="text-[0.8529rem] text-muted">
           {trip.cancelReason ? `Lý do: ${trip.cancelReason}. ` : ''}Lịch trình chỉ còn xem; có khoản chi (tiền cọc) thì vẫn chia tiền, tất toán được.
         </span>
       </section>
@@ -273,21 +273,21 @@ function PhaseCard({ trip, phase, actions, locked, onAct }: { trip: Trip; phase:
   const cancel = actions.find((a) => a.to === 'cancelled')
   return (
     <section className="flex flex-col gap-2" aria-label="Trạng thái chuyến">
-      <p className="m-0 flex items-baseline justify-between gap-3 text-[14.5px] text-muted">
+      <p className="m-0 flex items-baseline justify-between gap-3 text-[0.8529rem] text-muted">
         <span>
           Trạng thái: <b className="text-ink">{phaseLabel(phase)}</b>
         </span>
-        <span className="text-[12.5px]">{locked ? 'Đã chốt sổ' : trip.phase ? 'Trưởng đoàn đã chuyển' : 'Tự theo ngày đi, về'}</span>
+        <span className="text-[0.7353rem]">{locked ? 'Đã chốt sổ' : trip.phase ? 'Trưởng đoàn đã chuyển' : 'Tự theo ngày đi, về'}</span>
       </p>
       {cancel && !cancelling && (
-        <button type="button" onClick={() => setCancelling(true)} className="self-start px-0.5 text-[14px] font-semibold text-danger">
+        <button type="button" onClick={() => setCancelling(true)} className="self-start px-0.5 text-[0.8235rem] font-semibold text-danger">
           {cancel.label}
         </button>
       )}
       {cancel && cancelling && (
         <div className="flex flex-col gap-2 rounded-lg border border-edge bg-card p-3.5">
-          <span className="text-[15px] font-semibold">Huỷ chuyến này?</span>
-          <span className="text-[13.5px] text-muted">Cả đoàn thấy chuyến đã huỷ. Lịch trình, chi phí vẫn giữ; khôi phục lại được.</span>
+          <span className="text-[0.8824rem] font-semibold">Huỷ chuyến này?</span>
+          <span className="text-[0.7941rem] text-muted">Cả đoàn thấy chuyến đã huỷ. Lịch trình, chi phí vẫn giữ; khôi phục lại được.</span>
           <input className={inputCls} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="Lý do (không bắt buộc), ví dụ bão về" aria-label="Lý do huỷ" />
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setCancelling(false)} className="btn-secondary">

@@ -68,6 +68,6 @@ export function PickMap({ value, near, onPick, height = 240 }: { value: LatLng |
     if (!m.getBounds().contains([lng, lat])) m.easeTo({ center: [lng, lat], zoom: Math.max(m.getZoom(), 13) })
   }, [ready, lat, lng])
 
-  if (error) return <div className="rounded-xl border border-edge bg-card p-3 text-[13px] text-muted">Không tải được bản đồ. Kiểm tra mạng rồi thử lại.</div>
+  if (error) return <div className="rounded-xl border border-edge bg-card p-3 text-[0.7647rem] text-muted">Không tải được bản đồ. Kiểm tra mạng rồi thử lại.</div>
   return <div ref={el} role="region" aria-label="Bản đồ chọn vị trí" className="relative overflow-hidden rounded-xl border border-edge bg-hairline" style={{ height }} />
 }

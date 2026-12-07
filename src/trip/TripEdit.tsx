@@ -82,17 +82,17 @@ export function TripEdit() {
           </Field>
         </div>
         {can.manage && can.editDates !== 'both' && (
-          <p className="m-0 -mt-2 text-[13px] text-muted">
+          <p className="m-0 -mt-2 text-[0.7647rem] text-muted">
             {can.editDates === 'end' ? 'Chuyến đang đi: không đổi ngày đi (lịch trình sẽ lệch), chỉ kéo dài hoặc rút ngày về.' : 'Chuyến đã đi xong hoặc đã huỷ: không đổi ngày.'}
           </p>
         )}
-        {days < 1 && <p className="m-0 -mt-2 text-[13px] text-danger">Ngày về phải sau ngày đi.</p>}
-        {days > 60 && <p className="m-0 -mt-2 text-[13px] text-danger">Chuyến dài tối đa 60 ngày.</p>}
+        {days < 1 && <p className="m-0 -mt-2 text-[0.7647rem] text-danger">Ngày về phải sau ngày đi.</p>}
+        {days > 60 && <p className="m-0 -mt-2 text-[0.7647rem] text-danger">Chuyến dài tối đa 60 ngày.</p>}
         {startDate !== trip.startDate && days >= 1 && (
-          <p className="m-0 -mt-2 text-[13px] text-muted">Lịch trình dời theo: điểm dừng của Ngày 1 sẽ là ngày đi mới.</p>
+          <p className="m-0 -mt-2 text-[0.7647rem] text-muted">Lịch trình dời theo: điểm dừng của Ngày 1 sẽ là ngày đi mới.</p>
         )}
         {hidden > 0 && days >= 1 && (
-          <p className="m-0 -mt-2 text-[13px] font-semibold text-amber-ink">
+          <p className="m-0 -mt-2 text-[0.7647rem] font-semibold text-amber-ink">
             {hidden} điểm dừng sau ngày {days} sẽ bị ẩn (không mất), kéo dài chuyến lại là hiện.
           </p>
         )}
@@ -102,15 +102,15 @@ export function TripEdit() {
         </Field>
         <label className="flex items-center justify-between gap-3 rounded-lg border border-edge bg-card px-4 py-3">
           <span className="flex flex-col">
-            <span className="text-[15px] font-semibold">Dùng quỹ chung</span>
-            <span className="text-[12.5px] text-muted">{hasFund ? 'Đã có người góp quỹ nên không tắt được.' : 'Mọi người góp trước, chi từ quỹ.'}</span>
+            <span className="text-[0.8824rem] font-semibold">Dùng quỹ chung</span>
+            <span className="text-[0.7353rem] text-muted">{hasFund ? 'Đã có người góp quỹ nên không tắt được.' : 'Mọi người góp trước, chi từ quỹ.'}</span>
           </span>
           <input type="checkbox" checked={useFund || hasFund} disabled={hasFund} onChange={(e) => setUseFund(e.target.checked)} className="size-5.5 shrink-0 accent-road" />
         </label>
         <label className="flex items-center justify-between gap-3 rounded-lg border border-edge bg-card px-4 py-3">
           <span className="flex flex-col">
-            <span className="text-[15px] font-semibold">Thành viên sửa lịch trình</span>
-            <span className="text-[12.5px] text-muted">{membersCanEditPlan ? 'Ai cũng thêm, sửa điểm dừng' : 'Chỉ trưởng đoàn sửa'}</span>
+            <span className="text-[0.8824rem] font-semibold">Thành viên sửa lịch trình</span>
+            <span className="text-[0.7353rem] text-muted">{membersCanEditPlan ? 'Ai cũng thêm, sửa điểm dừng' : 'Chỉ trưởng đoàn sửa'}</span>
           </span>
           <input type="checkbox" checked={membersCanEditPlan} onChange={(e) => setMembersEdit(e.target.checked)} className="size-5.5 shrink-0 accent-road" />
         </label>

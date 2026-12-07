@@ -33,8 +33,8 @@ export function TripLayout() {
           <Logo />
           {state === 'denied' && (
             <>
-              <p className="m-0 text-[16px] font-semibold">Không mở được chuyến này</p>
-              <p className="m-0 text-[14px] text-muted">Bạn chưa tham gia chuyến hoặc chuyến đã bị xoá. Hỏi trưởng đoàn link mời nhé.</p>
+              <p className="m-0 text-[0.9412rem] font-semibold">Không mở được chuyến này</p>
+              <p className="m-0 text-[0.8235rem] text-muted">Bạn chưa tham gia chuyến hoặc chuyến đã bị xoá. Hỏi trưởng đoàn link mời nhé.</p>
             </>
           )}
         </main>
@@ -43,19 +43,19 @@ export function TripLayout() {
       <ResumeShare />
       <SosAlerts />
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
-        <main className={`flex flex-1 flex-col gap-3.5 px-5 pt-[max(env(safe-area-inset-top),1.25rem)] ${isForm ? 'pb-[max(env(safe-area-inset-bottom),1.25rem)]' : 'pb-24'}`}>
+        <main className={`flex flex-1 flex-col gap-3.5 px-5 pt-[max(env(safe-area-inset-top),1.1765rem)] ${isForm ? 'pb-[max(env(safe-area-inset-bottom),1.1765rem)]' : 'pb-24'}`}>
           <Outlet />
         </main>
-        {/^\/t\/[^/]+\/?$/.test(pathname) && <InstallPill bottom="calc(max(env(safe-area-inset-bottom),0.4rem) + 4.75rem)" />}
+        {/^\/t\/[^/]+\/?$/.test(pathname) && <InstallPill bottom="calc(max(env(safe-area-inset-bottom),6.4px) + 76px)" />}
         {!isForm && (
-          <nav aria-label="Điều hướng chuyến" className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-card pb-[max(env(safe-area-inset-bottom),0.4rem)]">
+          <nav aria-label="Điều hướng chuyến" className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-card pb-[max(env(safe-area-inset-bottom),6.4px)]">
             <div className="mx-auto grid max-w-md grid-cols-5 px-1">
               {TABS.map((t) => (
                 <NavLink
                   key={t.to}
                   to={t.to ? `/t/${tripId}/${t.to}` : `/t/${tripId}`}
                   end={!t.to}
-                  className={({ isActive }) => `-mt-px flex flex-col items-center gap-0.5 border-t-[3px] pt-2 pb-1 text-[12.5px] ${isActive ? 'border-km font-semibold text-ink' : 'border-transparent font-medium text-muted'}`}
+                  className={({ isActive }) => `-mt-px flex flex-col items-center gap-[2px] border-t-[3px] pt-[8px] pb-[4px] text-[12.5px] leading-[1.5] whitespace-nowrap ${isActive ? 'border-km font-semibold text-ink' : 'border-transparent font-medium text-muted'}`}
                 >
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {t.icon}

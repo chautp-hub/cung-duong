@@ -86,8 +86,8 @@ export function ReportSheet({ onClose }: { onClose: () => void }) {
   return (
     <BottomSheet title="Báo tình trạng đường" onClose={onClose}>
       <div className="flex flex-col gap-1">
-        <h2 className="display m-0 text-[26px] leading-tight font-bold">Báo tình trạng đường</h2>
-        <p className={`m-0 text-[14px] ${loc === null ? 'font-medium text-danger' : 'text-muted'}`}>
+        <h2 className="display m-0 text-[1.5294rem] leading-tight font-bold">Báo tình trạng đường</h2>
+        <p className={`m-0 text-[0.8235rem] ${loc === null ? 'font-medium text-danger' : 'text-muted'}`}>
           {loc === 'wait' ? 'Đang lấy vị trí của bạn…' : loc ? `Tại vị trí của bạn${loc.acc ? `, sai số khoảng ${loc.acc} m` : ''}. Ai dùng Cung đường cũng thấy.` : 'Không lấy được vị trí. Bật định vị cho trình duyệt rồi thử lại.'}
         </p>
       </div>
@@ -99,7 +99,7 @@ export function ReportSheet({ onClose }: { onClose: () => void }) {
             role="radio"
             aria-checked={kind === x.id}
             onClick={() => setKind(x.id)}
-            className={`flex min-h-[64px] items-center gap-2.5 rounded-lg border-2 px-3 text-left ${kind === x.id ? 'border-ink bg-paper' : 'border-edge'}`}
+            className={`flex min-h-[3.7647rem] items-center gap-2.5 rounded-lg border-2 px-3 text-left ${kind === x.id ? 'border-ink bg-paper' : 'border-edge'}`}
           >
             <svg width="28" height="26" viewBox="0 0 34 31" aria-hidden="true" className="shrink-0">
               <path d="M17 2 L32 28 H2 Z" fill={x.color} stroke="#fff" strokeWidth="2.5" strokeLinejoin="round" />
@@ -108,14 +108,14 @@ export function ReportSheet({ onClose }: { onClose: () => void }) {
               </text>
             </svg>
             <span className="flex min-w-0 flex-col">
-              <span className="text-[15px] leading-tight font-semibold">{x.label}</span>
-              <span className="text-[12.5px] leading-tight text-muted">{x.hint}</span>
+              <span className="text-[0.8824rem] leading-tight font-semibold">{x.label}</span>
+              <span className="text-[0.7353rem] leading-tight text-muted">{x.hint}</span>
             </span>
           </button>
         ))}
       </div>
       <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="Ghi chú: chỉ đi được một làn, chờ 30 phút…" aria-label="Ghi chú" />
-      {k && <p className="m-0 -mt-2 text-[13px] text-muted">Tự hết sau {k.ttlH} giờ. Người đi sau bấm "Vẫn còn" thì gia hạn thêm.</p>}
+      {k && <p className="m-0 -mt-2 text-[0.7647rem] text-muted">Tự hết sau {k.ttlH} giờ. Người đi sau bấm "Vẫn còn" thì gia hạn thêm.</p>}
       <div className="flex gap-2">
         <button type="button" className="btn-secondary flex-1" onClick={onClose}>
           Huỷ
@@ -155,14 +155,14 @@ export function ReportDetail({ report: r, onClose }: { report: RoadReport; onClo
           </text>
         </svg>
         <span className="flex min-w-0 flex-col">
-          <span className="display text-[26px] leading-tight font-bold">{k.label}</span>
-          <span className="text-[14px] text-muted">
+          <span className="display text-[1.5294rem] leading-tight font-bold">{k.label}</span>
+          <span className="text-[0.8235rem] text-muted">
             {mine ? 'Bạn' : r.byName} báo {ago(now - r.at)} · còn hiệu lực {left < 1 ? 'dưới 1 giờ' : `${left} giờ`}
           </span>
         </span>
       </div>
-      {r.note && <p className="m-0 rounded-md bg-paper px-3 py-2.5 text-[15px]">{r.note}</p>}
-      <p className="m-0 text-[14px] text-muted">
+      {r.note && <p className="m-0 rounded-md bg-paper px-3 py-2.5 text-[0.8824rem]">{r.note}</p>}
+      <p className="m-0 text-[0.8235rem] text-muted">
         {r.still.length} người xác nhận vẫn còn · {r.gone.length} người báo đã hết
       </p>
       {mine ? (
@@ -188,7 +188,7 @@ export function ReportDetail({ report: r, onClose }: { report: RoadReport; onClo
           </div>
         )
       )}
-      <a href={googleMapsPlaceUrl(r)} target="_blank" rel="noreferrer" className="text-center text-[15px] font-semibold text-sign">
+      <a href={googleMapsPlaceUrl(r)} target="_blank" rel="noreferrer" className="text-center text-[0.8824rem] font-semibold text-sign">
         Xem chỗ này trên Google Maps ↗
       </a>
     </BottomSheet>
@@ -201,7 +201,7 @@ export function ReportList({ title, items, onOpen }: { title: string; items: { r
   if (items.length === 0) return null
   return (
     <section className="flex flex-col overflow-hidden rounded-lg border-2 border-amber bg-amber-soft" aria-label={title}>
-      <h2 className="m-0 border-b border-amber/40 px-4 py-2.5 text-[15px] font-semibold text-ink">{title}</h2>
+      <h2 className="m-0 border-b border-amber/40 px-4 py-2.5 text-[0.8824rem] font-semibold text-ink">{title}</h2>
       {items.map(({ report: r, where }) => {
         const k = kindOf(r.kind)
         return (
@@ -213,11 +213,11 @@ export function ReportList({ title, items, onOpen }: { title: string; items: { r
               </text>
             </svg>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[15px] font-semibold text-ink">
+              <span className="truncate text-[0.8824rem] font-semibold text-ink">
                 {k.label}
                 {r.note ? `: ${r.note}` : ''}
               </span>
-              <span className="truncate text-[13px] text-amber-ink">
+              <span className="truncate text-[0.7647rem] text-amber-ink">
                 {where} · {ago(now - r.at)}
                 {r.still.length ? ` · ${r.still.length} người xác nhận` : ''}
               </span>

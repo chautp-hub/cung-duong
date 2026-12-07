@@ -29,11 +29,11 @@ export function RemoveMemberButton({ m, onDone }: { m: Member; onDone: () => voi
           removeMember(trip.id, m.id)
           onDone()
         }}
-        className="h-11 rounded-lg text-[15px] font-semibold text-danger"
+        className="h-11 rounded-lg text-[0.8824rem] font-semibold text-danger"
       >
         Xoá {m.name} khỏi chuyến
       </button>
-      {why && block && <p className="m-0 rounded-md bg-amber-soft px-3 py-2 text-[13.5px] text-amber-ink">{block}</p>}
+      {why && block && <p className="m-0 rounded-md bg-amber-soft px-3 py-2 text-[0.7941rem] text-amber-ink">{block}</p>}
     </div>
   )
 }
@@ -58,11 +58,11 @@ export function TripDanger() {
               .then(() => navigate('/', { replace: true }))
               .catch(() => alert('Chưa rời được chuyến. Kiểm tra mạng rồi thử lại.'))
           }}
-          className="flex min-h-[52px] w-full items-center px-4 text-left text-[15px] font-semibold text-danger"
+          className="flex min-h-[3.0588rem] w-full items-center px-4 text-left text-[0.8824rem] font-semibold text-danger"
         >
           Rời chuyến
         </button>
-        {why && block && <p className="m-0 border-t border-hairline bg-amber-soft px-4 py-2.5 text-[13.5px] text-amber-ink">{block.replace('bỏ Bạn ra', 'bỏ bạn ra')} Nhờ người ghi khoản chi hoặc trưởng đoàn sửa giúp.</p>}
+        {why && block && <p className="m-0 border-t border-hairline bg-amber-soft px-4 py-2.5 text-[0.7941rem] text-amber-ink">{block.replace('bỏ Bạn ra', 'bỏ bạn ra')} Nhờ người ghi khoản chi hoặc trưởng đoàn sửa giúp.</p>}
       </Card>
     )
   }
@@ -70,9 +70,9 @@ export function TripDanger() {
   return (
     <>
       <Card className="overflow-hidden">
-        <button onClick={() => setSheet(true)} className="flex min-h-[56px] w-full flex-col justify-center px-4 py-2 text-left">
-          <span className="text-[15px] font-semibold text-danger">{trip.status === 'deleting' ? 'Xoá tiếp chuyến đi' : 'Xoá chuyến đi'}</span>
-          <span className="text-[12.5px] text-muted">{trip.status === 'deleting' ? 'Lần xoá trước chưa xong.' : 'Xoá vĩnh viễn cho cả đoàn, không khôi phục được.'}</span>
+        <button onClick={() => setSheet(true)} className="flex min-h-[3.2941rem] w-full flex-col justify-center px-4 py-2 text-left">
+          <span className="text-[0.8824rem] font-semibold text-danger">{trip.status === 'deleting' ? 'Xoá tiếp chuyến đi' : 'Xoá chuyến đi'}</span>
+          <span className="text-[0.7353rem] text-muted">{trip.status === 'deleting' ? 'Lần xoá trước chưa xong.' : 'Xoá vĩnh viễn cho cả đoàn, không khôi phục được.'}</span>
         </button>
       </Card>
       {sheet && <DeleteTripSheet onClose={() => setSheet(false)} />}
@@ -109,26 +109,26 @@ function DeleteTripSheet({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-labelledby="del-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-md flex-col gap-4 rounded-t-xl bg-card px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-ink"
+        className="flex w-full max-w-md flex-col gap-4 rounded-t-xl bg-card px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.1765rem)] text-ink"
       >
-        <h2 id="del-title" className="display m-0 text-[26px] leading-tight font-bold">
+        <h2 id="del-title" className="display m-0 text-[1.5294rem] leading-tight font-bold">
           Xoá chuyến "{trip.name}"?
         </h2>
-        <ul className="m-0 flex flex-col gap-1.5 pl-5 text-[15px]">
+        <ul className="m-0 flex flex-col gap-1.5 pl-5 text-[0.8824rem]">
           <li>Lịch trình, {expenses.length} khoản chi, quỹ, tất toán, đường đi và ảnh nhật ký bị xoá hẳn.</li>
           {others > 0 && <li>{others} thành viên khác không còn thấy chuyến này.</li>}
           <li>Không khôi phục được. Muốn giữ lại số liệu thì chụp màn hình Chi phí và Tất toán trước.</li>
         </ul>
         <label className="flex items-center gap-3 rounded-lg border border-edge bg-paper px-4 py-3">
           <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} disabled={busy} className="size-5.5 shrink-0 accent-danger" />
-          <span className="text-[15px] font-semibold">Tôi hiểu, xoá vĩnh viễn</span>
+          <span className="text-[0.8824rem] font-semibold">Tôi hiểu, xoá vĩnh viễn</span>
         </label>
         {busy && (
-          <p className="m-0 text-[14px] text-muted" role="status">
+          <p className="m-0 text-[0.8235rem] text-muted" role="status">
             Đang xoá{progress.total ? ` ${progress.done}/${progress.total}` : ''}… Đừng đóng app.
           </p>
         )}
-        {error && <p className="m-0 rounded-md bg-amber-soft px-3 py-2 text-[14px] text-amber-ink">{error}</p>}
+        {error && <p className="m-0 rounded-md bg-amber-soft px-3 py-2 text-[0.8235rem] text-amber-ink">{error}</p>}
         <div className="flex gap-2">
           <button type="button" className="btn-secondary flex-1" onClick={onClose} disabled={busy}>
             Huỷ

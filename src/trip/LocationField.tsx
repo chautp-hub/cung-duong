@@ -73,21 +73,21 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[14px] font-medium text-muted">Ở đâu</span>
+      <span className="text-[0.8235rem] font-medium text-muted">Ở đâu</span>
 
       {place && !editing && (
         <div className="flex items-start gap-3 rounded-xl border border-edge-strong bg-card px-3.5 py-2.5">
           <span aria-hidden="true" className="mt-0.5 text-sign">●</span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[14.5px] font-semibold">{place.name || place.address || 'Vị trí đã ghim'}</span>
-            {place.name && place.address && <span className="truncate text-[12px] text-muted">{place.address}</span>}
+            <span className="text-[0.8529rem] font-semibold">{place.name || place.address || 'Vị trí đã ghim'}</span>
+            {place.name && place.address && <span className="truncate text-[0.7059rem] text-muted">{place.address}</span>}
             {openUrl && (
-              <a href={openUrl} target="_blank" rel="noreferrer" className="mt-0.5 text-[12.5px] font-semibold text-sign">
+              <a href={openUrl} target="_blank" rel="noreferrer" className="mt-0.5 text-[0.7353rem] font-semibold text-sign">
                 Xem trên Google Maps ↗
               </a>
             )}
           </span>
-          <button type="button" onClick={() => setEditing(true)} className="shrink-0 text-[13px] font-semibold text-sign">
+          <button type="button" onClick={() => setEditing(true)} className="shrink-0 text-[0.7647rem] font-semibold text-sign">
             Đổi
           </button>
         </div>
@@ -128,7 +128,7 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
           {mode === 'map' && (
             <>
               <PickMap value={place} near={near} onPick={(loc) => setLoc(loc, 'pin', null, link)} />
-              <span className="text-[12px] text-muted">{place ? `Đã ghim: ${place.name ?? ''}. Kéo ghim hoặc chạm chỗ khác để sửa.` : 'Chạm vào bản đồ để ghim vị trí.'}</span>
+              <span className="text-[0.7059rem] text-muted">{place ? `Đã ghim: ${place.name ?? ''}. Kéo ghim hoặc chạm chỗ khác để sửa.` : 'Chạm vào bản đồ để ghim vị trí.'}</span>
               {place && (
                 <button type="button" onClick={() => setEditing(false)} className="btn-secondary h-10!">
                   Xong
@@ -136,9 +136,9 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
               )}
             </>
           )}
-          {linkMsg && <span className="text-[12px] text-muted">{linkMsg}</span>}
+          {linkMsg && <span className="text-[0.7059rem] text-muted">{linkMsg}</span>}
           {link && !place && (
-            <span className="text-[12px] text-sign">
+            <span className="text-[0.7059rem] text-sign">
               ✓ Đã lưu link Google Maps.{' '}
               <a href={link} target="_blank" rel="noreferrer" className="font-semibold underline">
                 Mở thử ↗
@@ -148,7 +148,7 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
           {(place || link) && (
             <div className="flex justify-between gap-3">
               {place ? (
-                <button type="button" onClick={() => setEditing(false)} className="text-[13px] font-semibold text-sign">
+                <button type="button" onClick={() => setEditing(false)} className="text-[0.7647rem] font-semibold text-sign">
                   ← Giữ vị trí đang có
                 </button>
               ) : (
@@ -162,7 +162,7 @@ export function LocationField({ value, onChange, near }: { value: LocationValue;
                   setLinkText('')
                   setLinkMsg(null)
                 }}
-                className="text-[13px] font-semibold text-danger"
+                className="text-[0.7647rem] font-semibold text-danger"
               >
                 Bỏ vị trí
               </button>

@@ -23,10 +23,10 @@ function AiRow({ title, hint, onClick }: { title: string; hint: string; onClick:
         </svg>
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[16px] font-semibold">{title}</span>
-        <span className="text-[13.5px] text-muted">{hint}</span>
+        <span className="text-[0.9412rem] font-semibold">{title}</span>
+        <span className="text-[0.7941rem] text-muted">{hint}</span>
       </span>
-      <span className="text-[20px] text-muted" aria-hidden="true">
+      <span className="text-[1.1765rem] text-muted" aria-hidden="true">
         ›
       </span>
     </button>
@@ -35,7 +35,7 @@ function AiRow({ title, hint, onClick }: { title: string; hint: string; onClick:
 
 function Status({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'danger' }) {
   return (
-    <p role="status" className={`m-0 text-[14.5px] ${tone === 'danger' ? 'font-semibold text-danger' : 'text-muted'}`}>
+    <p role="status" className={`m-0 text-[0.8529rem] ${tone === 'danger' ? 'font-semibold text-danger' : 'text-muted'}`}>
       {children}
     </p>
   )
@@ -115,6 +115,8 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
   }
 
   async function add() {
+    // Thay lịch cũ xoá hẳn điểm dừng, không hoàn tác được: hỏi lại một lần.
+    if (merged.remove.length && !confirm(`Thay lịch cũ sẽ xoá ${merged.remove.length} điểm dừng chưa qua và thêm ${merged.add.length} điểm mới. Không hoàn tác được.`)) return
     setState('adding')
     skip.current = false
     const chosen = merged.add
@@ -144,8 +146,8 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
   const removing = merged.remove.length
 
   return (
-    <BottomSheet title="Gợi ý lịch trình" onClose={state === 'adding' ? () => {} : onClose}>
-      <h2 className="display m-0 text-[24px] font-semibold">Gợi ý lịch trình</h2>
+    <BottomSheet title="Gợi ý lịch trình" onClose={state === 'adding' ? undefined : onClose}>
+      <h2 className="display m-0 text-[1.4118rem] font-semibold">Gợi ý lịch trình</h2>
       {state === 'ask' || state === 'loading' ? (
         <>
           <Field label="Đoàn muốn đi thế nào?" hint="Nơi đến, kiểu đi, món muốn ăn, chỗ muốn ngủ…">
@@ -162,7 +164,7 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
           </Field>
           {busy.size > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[14px] font-medium text-muted">Ngày đã có điểm dừng</span>
+              <span className="text-[0.8235rem] font-medium text-muted">Ngày đã có điểm dừng</span>
               <Segmented
                 value={scope}
                 onChange={setScope}
@@ -173,7 +175,7 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
               />
             </div>
           )}
-          <p className="m-0 text-[13px] text-muted">
+          <p className="m-0 text-[0.7647rem] text-muted">
             {days.length} ngày từ {shortDate(trip.startDate)}, {people} người{prefs ? ` (${prefs})` : ''}.
             {busy.size ? (redo ? ' Ngày đã có lịch: xem gợi ý rồi chọn thay lịch cũ hay chỉ thêm điểm mới.' : ' Ngày đã có điểm dừng được giữ nguyên.') : ''}
           </p>
@@ -181,11 +183,11 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
           <button type="button" className="btn-primary" disabled={state === 'loading' || (!wish.trim() && !origin.trim())} onClick={ask}>
             {state === 'loading' ? 'AI đang soạn… (khoảng 10–30 giây)' : 'Gợi ý cho tôi'}
           </button>
-          <p className="m-0 text-[12.5px] text-muted">{DISCLAIMER}</p>
+          <p className="m-0 text-[0.7353rem] text-muted">{DISCLAIMER}</p>
         </>
       ) : (
         <>
-          <p className="m-0 text-[13.5px] text-muted">Chọn ngày muốn thêm. Điểm dừng tự ghim vị trí nếu tìm thấy; sửa lại được như điểm dừng thường.</p>
+          <p className="m-0 text-[0.7941rem] text-muted">Chọn ngày muốn thêm. Điểm dừng tự ghim vị trí nếu tìm thấy; sửa lại được như điểm dừng thường.</p>
           {byDay.map((d) => (
             <section key={d.n} className="flex flex-col gap-1.5" aria-label={`Ngày ${d.n}`}>
               <label className="flex items-center gap-2.5">
@@ -196,8 +198,8 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
                   disabled={state === 'adding'}
                   onChange={(e) => setPicked((p) => (e.target.checked ? new Set(p).add(d.n) : new Set([...p].filter((x) => x !== d.n))))}
                 />
-                <span className="display text-[20px] font-semibold">Ngày {d.n}</span>
-                <span className="text-[13.5px] text-muted">
+                <span className="display text-[1.1765rem] font-semibold">Ngày {d.n}</span>
+                <span className="text-[0.7941rem] text-muted">
                   {shortDate(d.date)}
                   {busy.has(d.n) ? ' · đã có điểm dừng' : ''}
                 </span>
@@ -213,29 +215,29 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
               <ol className={`m-0 flex list-none flex-col border-l-2 pl-3 ${picked.has(d.n) ? 'border-sign' : 'border-edge opacity-60'}`}>
                 {d.stops.map((s, i) => (
                   <li key={i} className="flex flex-col py-1">
-                    <span className="text-[15px]">
+                    <span className="text-[0.8824rem]">
                       {s.time && <span className="mr-1.5 font-semibold tabular-nums">{s.time}</span>}
                       <span className="font-semibold">{s.name}</span>
                       {s.place && <span className="text-muted"> · {s.place}</span>}
                     </span>
-                    {s.note && <span className="text-[13px] text-muted">{s.note}</span>}
+                    {s.note && <span className="text-[0.7647rem] text-muted">{s.note}</span>}
                   </li>
                 ))}
               </ol>
             </section>
           ))}
-          <p className="m-0 text-[12.5px] text-muted">{DISCLAIMER}</p>
-          <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-col gap-2 border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+          <p className="m-0 text-[0.7353rem] text-muted">{DISCLAIMER}</p>
+          <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-col gap-2 border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),1.1765rem)]">
             {state === 'adding' && (
               <div className="flex items-center justify-between gap-3">
                 <Status>{progress}</Status>
-                <button type="button" className="shrink-0 text-[14.5px] font-semibold text-sign" onClick={() => (skip.current = true)}>
+                <button type="button" className="shrink-0 text-[0.8529rem] font-semibold text-sign" onClick={() => (skip.current = true)}>
                   Bỏ qua, thêm ngay
                 </button>
               </div>
             )}
             {(merged.skipped > 0 || removing > 0) && (
-              <p className="m-0 text-[13px] text-muted">
+              <p className="m-0 text-[0.7647rem] text-muted">
                 {[removing ? `Xoá ${removing} điểm dừng cũ` : '', merged.skipped ? `bỏ ${merged.skipped} điểm trùng với lịch đang có` : ''].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase())}.
               </p>
             )}
@@ -266,7 +268,7 @@ function DayMode({ mode, onChange, old, disabled }: { mode: MergeMode; onChange:
           { value: 'append', label: 'Chỉ thêm điểm mới', disabled },
         ]}
       />
-      <span className="text-[13px] text-muted">
+      <span className="text-[0.7647rem] text-muted">
         {mode === 'replace'
           ? `Xoá ${gone} điểm dừng cũ${passed ? `, giữ ${passed} điểm đã qua` : ''}.`
           : `Giữ ${old.length} điểm dừng cũ, bỏ điểm trùng.`}
@@ -317,7 +319,7 @@ export function AiChecklist({ items, stops }: { items: ChecklistItem[]; stops: S
       <AiRow title="Nhờ AI gợi ý đồ cần mang" hint="Theo nơi đến, mùa, số ngày; không lặp món đã có." onClick={() => setOpen(true)} />
       {open && (
         <BottomSheet title="Gợi ý đồ cần mang" onClose={() => setOpen(false)}>
-          <h2 className="display m-0 text-[24px] font-semibold">Gợi ý đồ cần mang</h2>
+          <h2 className="display m-0 text-[1.4118rem] font-semibold">Gợi ý đồ cần mang</h2>
           {state !== 'result' ? (
             <>
               <Field label="Ghi thêm (không bắt buộc)" hint={stops.length ? 'AI đã biết lịch trình và ngày đi.' : 'Chưa có lịch trình: ghi nơi đến để gợi ý sát hơn.'}>
@@ -327,7 +329,7 @@ export function AiChecklist({ items, stops }: { items: ChecklistItem[]; stops: S
               <button type="button" className="btn-primary" disabled={state === 'loading'} onClick={ask}>
                 {state === 'loading' ? 'AI đang soạn…' : 'Gợi ý cho tôi'}
               </button>
-              <p className="m-0 text-[12.5px] text-muted">{DISCLAIMER}</p>
+              <p className="m-0 text-[0.7353rem] text-muted">{DISCLAIMER}</p>
             </>
           ) : (
             <>
@@ -342,14 +344,14 @@ export function AiChecklist({ items, stops }: { items: ChecklistItem[]; stops: S
                         onChange={(e) => setPicked((p) => (e.target.checked ? new Set(p).add(i) : new Set([...p].filter((x) => x !== i))))}
                       />
                       <span className="flex flex-col">
-                        <span className="text-[15px] font-semibold">{it.text}</span>
-                        {it.why && <span className="text-[13px] text-muted">{it.why}</span>}
+                        <span className="text-[0.8824rem] font-semibold">{it.text}</span>
+                        {it.why && <span className="text-[0.7647rem] text-muted">{it.why}</span>}
                       </span>
                     </label>
                   </li>
                 ))}
               </ul>
-              <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-col gap-2 border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+              <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-col gap-2 border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),1.1765rem)]">
                 <button type="button" className="btn-primary" disabled={!picked.size} onClick={add}>
                   {picked.size ? `Thêm ${picked.size} món` : 'Chọn ít nhất một món'}
                 </button>

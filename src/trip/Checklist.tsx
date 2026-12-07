@@ -21,7 +21,7 @@ export function Checklist() {
 
   return (
     <>
-      <TopBar title="Checklist" back=".." right={<span className="text-[13px] text-muted">{list.length ? `${done}/${list.length} xong` : ''}</span>} />
+      <TopBar title="Checklist" back=".." right={<span className="text-[0.7647rem] text-muted">{list.length ? `${done}/${list.length} xong` : ''}</span>} />
       {!can.checklist && <LockNote cant="thêm, đánh dấu đồ mang theo" />}
       {can.checklist && list.length === 0 && !items.loading && (
         <button className="btn-secondary" onClick={() => TEMPLATE.forEach((t, i) => add(t, Date.now() + i))}>
@@ -30,11 +30,11 @@ export function Checklist() {
       )}
       <Card className="overflow-hidden">
         {list.map((i) => (
-          <div key={i.id} className="flex min-h-[50px] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
+          <div key={i.id} className="flex min-h-[2.9412rem] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
             <input type="checkbox" checked={i.done} disabled={!can.checklist} onChange={(e) => update(path(`checklist/${i.id}`), { done: e.target.checked })} className="size-5 accent-road" aria-label={i.text} />
-            <span className={`flex-1 text-[14.5px] ${i.done ? 'text-muted line-through' : ''}`}>{i.text}</span>
+            <span className={`flex-1 text-[0.8529rem] ${i.done ? 'text-muted line-through' : ''}`}>{i.text}</span>
             {can.checklist && (
-              <button aria-label={`Xoá ${i.text}`} className="px-1 text-[18px] text-muted" onClick={() => remove(path(`checklist/${i.id}`))}>
+              <button aria-label={`Xoá ${i.text}`} className="px-1 text-[1.0588rem] text-muted" onClick={() => remove(path(`checklist/${i.id}`))}>
                 ×
               </button>
             )}

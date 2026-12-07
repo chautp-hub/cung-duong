@@ -75,7 +75,7 @@ export function Journal() {
       ) : (
         <>
           {(lines.length > 0 || pics.length > 0) && <JournalMap lines={lines} pics={pics} onOpen={open} />}
-          <p className="m-0 text-[15px] text-muted">
+          <p className="m-0 text-[0.8824rem] text-muted">
             {km > 0 ? (
               <>
                 Đã đi <b className="text-ink">{formatDistance(km)}</b>,{' '}
@@ -113,7 +113,7 @@ export function Journal() {
             <li key={p.id}>
               <button type="button" onClick={() => setViewing(p.id)} className="relative block aspect-square w-full overflow-hidden rounded-md bg-hairline" aria-label={`Ảnh của ${memberName(p.by)} lúc ${clockOf(p.t)}`}>
                 <img src={p.thumb} alt="" className="size-full object-cover" loading="lazy" />
-                {p.lat == null && <span className="absolute right-1 bottom-1 rounded bg-black/60 px-1.5 text-[11px] font-semibold text-white">Chưa có vị trí</span>}
+                {p.lat == null && <span className="absolute right-1 bottom-1 rounded bg-black/60 px-1.5 text-[0.6471rem] font-semibold text-white">Chưa có vị trí</span>}
               </button>
             </li>
           ))}
@@ -138,7 +138,7 @@ function Viewer({ p, onClose }: { p: PhotoDoc; onClose: () => void }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Xem ảnh" className="fixed inset-0 z-30 flex flex-col bg-black text-white">
-      <div className="flex items-center justify-between px-2 pt-[max(env(safe-area-inset-top),0.5rem)]">
+      <div className="flex items-center justify-between px-2 pt-[max(env(safe-area-inset-top),0.4706rem)]">
         <button type="button" onClick={onClose} aria-label="Đóng" className="flex size-12 items-center justify-center">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
@@ -147,7 +147,7 @@ function Viewer({ p, onClose }: { p: PhotoDoc; onClose: () => void }) {
         {canDelete && (
           <button
             type="button"
-            className="h-10 px-4 text-[15px] font-semibold text-white/80"
+            className="h-10 px-4 text-[0.8824rem] font-semibold text-white/80"
             onClick={() => {
               if (!confirm('Xoá ảnh này khỏi nhật ký?')) return
               remove(path(`photos/${p.id}`))
@@ -162,19 +162,19 @@ function Viewer({ p, onClose }: { p: PhotoDoc; onClose: () => void }) {
       <div className="flex min-h-0 flex-1 items-center justify-center" onClick={onClose}>
         <img src={full.data?.data ?? p.thumb} alt="" className="max-h-full max-w-full object-contain" style={{ aspectRatio: `${p.w} / ${p.h}` }} />
       </div>
-      <div className="flex flex-col gap-1 px-5 pt-3 pb-[max(env(safe-area-inset-bottom),1rem)]">
-        <span className="text-[16px] font-semibold">
+      <div className="flex flex-col gap-1 px-5 pt-3 pb-[max(env(safe-area-inset-bottom),0.9412rem)]">
+        <span className="text-[0.9412rem] font-semibold">
           {memberName(p.by)} · {clockOf(p.t)}, {shortDate(dateOf(p.t))}
         </span>
         {p.lat != null && p.lng != null ? (
-          <span className="text-[14px] text-white/70">
+          <span className="text-[0.8235rem] text-white/70">
             Gắn {SOURCE[p.source ?? ''] ?? 'vị trí'} ·{' '}
             <a className="font-semibold text-white underline" href={googleMapsPlaceUrl({ lat: p.lat, lng: p.lng })} target="_blank" rel="noreferrer">
               Mở Google Maps
             </a>
           </span>
         ) : (
-          <span className="text-[14px] text-white/70">Ảnh không có vị trí và lúc chụp không có đường đã đi.</span>
+          <span className="text-[0.8235rem] text-white/70">Ảnh không có vị trí và lúc chụp không có đường đã đi.</span>
         )}
       </div>
     </div>

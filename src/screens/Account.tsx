@@ -33,17 +33,17 @@ export function Account() {
         <span className="flex items-center gap-3.5">
           <Avatar name={name} id={user.uid} size={56} look={profile.avatar} />
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="display truncate text-[24px] leading-tight font-semibold">{name}</span>
-            <span className="truncate text-[14px] text-muted">{guest ? 'Tài khoản khách trên máy này' : (user.email ?? 'Tài khoản Google')}</span>
+            <span className="display truncate text-[1.4118rem] leading-tight font-semibold">{name}</span>
+            <span className="truncate text-[0.8235rem] text-muted">{guest ? 'Tài khoản khách trên máy này' : (user.email ?? 'Tài khoản Google')}</span>
           </span>
-          <span className="text-[14px] font-semibold text-sign">Sửa</span>
+          <span className="text-[0.8235rem] font-semibold text-sign">Sửa</span>
         </span>
         {c.done < c.total && (
           <span className="flex flex-col gap-1.5">
             <span className="h-1.5 overflow-hidden rounded-full bg-hairline" aria-hidden="true">
               <span className="block h-full rounded-full bg-go" style={{ width: `${(c.done / c.total) * 100}%` }} />
             </span>
-            <span className="text-[13.5px] text-muted">
+            <span className="text-[0.7941rem] text-muted">
               Hồ sơ {c.done}/{c.total} · còn thiếu {c.missing.join(', ')}
             </span>
           </span>
@@ -52,8 +52,8 @@ export function Account() {
 
       {guest && (
         <div className="flex flex-col gap-2 rounded-lg border-2 border-amber bg-amber-soft px-4 py-3.5">
-          <span className="text-[15px] font-semibold text-ink">Lưu tài khoản bằng Google</span>
-          <span className="text-[14px] text-amber-ink">Tài khoản khách chỉ nằm trên máy này. Liên kết Google để không mất các chuyến khi đổi máy hay xoá dữ liệu trình duyệt.</span>
+          <span className="text-[0.8824rem] font-semibold text-ink">Lưu tài khoản bằng Google</span>
+          <span className="text-[0.8235rem] text-amber-ink">Tài khoản khách chỉ nằm trên máy này. Liên kết Google để không mất các chuyến khi đổi máy hay xoá dữ liệu trình duyệt.</span>
           <button type="button" onClick={() => void signInWithGoogle().catch(() => {})} className="btn-primary mt-1 h-11!">
             Liên kết Google
           </button>
@@ -62,12 +62,12 @@ export function Account() {
 
       {licenseLeft != null && (
         <Link to="/ca-nhan/ho-so" className="flex items-center gap-3 rounded-lg border-2 border-amber bg-amber-soft px-4 py-2.5">
-          <span className={`display flex size-9 shrink-0 items-center justify-center rounded-full text-[17px] font-bold text-white ${licenseLeft < 0 ? 'bg-danger' : 'bg-amber-ink'}`} aria-hidden="true">
+          <span className={`display flex size-9 shrink-0 items-center justify-center rounded-full text-[1rem] font-bold text-white ${licenseLeft < 0 ? 'bg-danger' : 'bg-amber-ink'}`} aria-hidden="true">
             !
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-semibold text-ink">Bằng lái {dueText(licenseLeft)}</span>
-            <span className="text-[13.5px] text-amber-ink">Hạng {profile.license?.cls}</span>
+            <span className="text-[0.8824rem] font-semibold text-ink">Bằng lái {dueText(licenseLeft)}</span>
+            <span className="text-[0.7941rem] text-amber-ink">Hạng {profile.license?.cls}</span>
           </span>
           <span className="text-amber-ink">›</span>
         </Link>
@@ -109,10 +109,10 @@ function BigRow({ to, title, sub, icon }: { to: string; title: string; sub: stri
         </svg>
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[17px] font-semibold">{title}</span>
-        <span className="text-[13.5px] text-muted">{sub}</span>
+        <span className="text-[1rem] font-semibold">{title}</span>
+        <span className="text-[0.7941rem] text-muted">{sub}</span>
       </span>
-      <span className="text-[20px] text-muted" aria-hidden="true">›</span>
+      <span className="text-[1.1765rem] text-muted" aria-hidden="true">›</span>
     </Link>
   )
 }

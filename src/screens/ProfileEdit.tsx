@@ -13,8 +13,8 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <section className="flex flex-col gap-3 border-t border-edge pt-4" aria-label={title}>
       <div className="flex flex-col">
-        <h2 className="display m-0 text-[22px] font-semibold">{title}</h2>
-        {hint && <p className="m-0 text-[13.5px] text-muted">{hint}</p>}
+        <h2 className="display m-0 text-[1.2941rem] font-semibold">{title}</h2>
+        {hint && <p className="m-0 text-[0.7941rem] text-muted">{hint}</p>}
       </div>
       {children}
     </section>
@@ -62,7 +62,7 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
   return (
     <Screen>
       <TopBar title="Hồ sơ của bạn" back="/ca-nhan" />
-      <p className="m-0 -mt-2 text-[14.5px] text-muted">
+      <p className="m-0 -mt-2 text-[0.8529rem] text-muted">
         Chỉ bạn xem được hồ sơ này. Khi tạo hay vào chuyến, bạn chọn phần nào chép sang để cả đoàn thấy. Mục nào cũng không bắt buộc.
       </p>
 
@@ -94,8 +94,8 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
       <Section title="Người thân khẩn cấp" hint="Khi bấm SOS, app soạn sẵn tin nhắn kèm vị trí gửi những người này (đi được cả khi mất 3G/4G).">
         {contacts.map((c, i) => (
           <div key={i} className="flex flex-col gap-2 rounded-lg border border-edge bg-card p-3">
-            <span className="text-[13px] font-semibold text-muted">Người thứ {i + 1}</span>
-            <div className="grid grid-cols-[1fr_8rem] gap-2">
+            <span className="text-[0.7647rem] font-semibold text-muted">Người thứ {i + 1}</span>
+            <div className="grid grid-cols-[1fr_7.5294rem] gap-2">
               <input className={inputCls} value={c.name} maxLength={60} onChange={(e) => setContact(i, { name: e.target.value })} placeholder="Tên" aria-label={`Tên người thân ${i + 1}`} />
               <input className={inputCls} value={c.relation} maxLength={30} onChange={(e) => setContact(i, { relation: e.target.value })} placeholder="Vợ, bố…" aria-label={`Quan hệ người thân ${i + 1}`} />
             </div>
@@ -106,7 +106,7 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
 
       <Section title="Thông tin y tế" hint="Để người cứu biết mà xử lý. Chỉ gửi đi khi bạn bật ô bên dưới và bấm SOS.">
         <div className="flex flex-col gap-1.5">
-          <span className="text-[14px] font-medium text-muted">Nhóm máu</span>
+          <span className="text-[0.8235rem] font-medium text-muted">Nhóm máu</span>
           <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Nhóm máu">
             {BLOOD_TYPES.map((b) => (
               <Chip key={b} block active={medical.blood === b} onClick={() => setMedical({ blood: b })}>
@@ -132,8 +132,8 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
         <label className="flex items-start gap-3 rounded-lg border border-edge bg-card px-4 py-3">
           <input type="checkbox" checked={medical.withSos} onChange={(e) => setMedical({ withSos: e.target.checked })} className="mt-0.5 size-5.5 shrink-0 accent-road" />
           <span className="flex flex-col">
-            <span className="text-[15px] font-semibold">Gửi kèm khi tôi bấm SOS</span>
-            <span className="text-[13px] text-muted">Người cùng chuyến thấy thông tin này trong băng SOS. Ngoài lúc đó không ai thấy.</span>
+            <span className="text-[0.8824rem] font-semibold">Gửi kèm khi tôi bấm SOS</span>
+            <span className="text-[0.7647rem] text-muted">Người cùng chuyến thấy thông tin này trong băng SOS. Ngoài lúc đó không ai thấy.</span>
           </span>
         </label>
       </Section>
@@ -157,7 +157,7 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
       <Section title="Sở thích" hint="Trưởng đoàn thấy tóm tắt cả đoàn (ví dụ: 2 người ăn chay) để chọn quán, xếp phòng, xếp ghế.">
         {PREF_GROUPS.map((g) => (
           <div key={g.id} className="flex flex-col gap-2">
-            <span className="text-[14px] font-semibold">{g.label}</span>
+            <span className="text-[0.8235rem] font-semibold">{g.label}</span>
             <div className="grid grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2">
               {g.items.map((i) => (
                 <Chip key={i.id} block active={p.prefs.includes(i.id)} onClick={() => togglePref(i.id)}>
@@ -168,7 +168,7 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
             </div>
           </div>
         ))}
-        <p className="m-0 text-[13px] text-muted">🔒 Riêng tư: chỉ chia sẻ khi bạn tự chọn lúc vào chuyến.</p>
+        <p className="m-0 text-[0.7647rem] text-muted">🔒 Riêng tư: chỉ chia sẻ khi bạn tự chọn lúc vào chuyến.</p>
         <Field label="Ghi thêm">
           <input className={inputCls} value={p.prefNote} maxLength={200} onChange={(e) => set('prefNote', e.target.value)} placeholder="Ví dụ: không ăn được hành, thích quán vỉa hè" />
         </Field>

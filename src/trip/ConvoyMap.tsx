@@ -106,7 +106,7 @@ export function ConvoyMap({ cars, fitKey, height = 300, reports, onReport }: { c
   }, [ready, reports, onReport])
 
   if (error) {
-    return <div className="flex items-center justify-center rounded-lg border border-edge bg-card p-4 text-[14px] text-muted">Không tải được bản đồ. Danh sách bên dưới vẫn cập nhật.</div>
+    return <div className="flex items-center justify-center rounded-lg border border-edge bg-card p-4 text-[0.8235rem] text-muted">Không tải được bản đồ. Danh sách bên dưới vẫn cập nhật.</div>
   }
   return <div ref={el} role="region" aria-label="Bản đồ đoàn xe" className="relative overflow-hidden rounded-lg border border-edge bg-hairline" style={{ height }} />
 }

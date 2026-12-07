@@ -77,10 +77,10 @@ export function SosButton() {
         className="relative flex h-16 w-full touch-none items-center justify-center overflow-hidden rounded-lg bg-km text-white select-none"
       >
         <span className="absolute inset-y-0 left-0 bg-black/25" style={{ width: `${progress * 100}%` }} aria-hidden="true" />
-        <span className="display relative text-[24px] font-bold">SOS</span>
-        <span className="relative ml-2 text-[15px] font-medium text-white/85">{progress > 0 ? 'Giữ tiếp…' : 'Giữ 1,5 giây'}</span>
+        <span className="display relative text-[1.4118rem] font-bold">SOS</span>
+        <span className="relative ml-2 text-[0.8824rem] font-medium text-white/85">{progress > 0 ? 'Giữ tiếp…' : 'Giữ 1,5 giây'}</span>
       </button>
-      <span className={`text-[13.5px] ${hint ? 'font-semibold text-km' : 'text-muted'}`}>
+      <span className={`text-[0.7941rem] ${hint ? 'font-semibold text-km' : 'text-muted'}`}>
         {hint ? 'Giữ nút đến khi thanh chạy hết để gửi.' : 'Báo cả đoàn vị trí của bạn khi gặp sự cố.'}
       </span>
     </div>
@@ -135,16 +135,16 @@ function OtherAlert({ a }: { a: AlertDoc }) {
   const far = loc && mineLoc ? formatDistance(distance(loc, mineLoc)) : null
   const coming = (a.coming ?? []).map((id) => members.find((m) => m.id === id)?.name).filter(Boolean)
   const iAmComing = me && a.coming?.includes(me.id)
-  const btn = 'flex h-10 items-center justify-center rounded-md px-3 text-[14px] font-semibold'
+  const btn = 'flex h-10 items-center justify-center rounded-md px-3 text-[0.8235rem] font-semibold'
   return (
     <div className="mx-auto w-full max-w-md bg-km px-4 pt-3 pb-3 text-white">
-      <p className="m-0 display text-[22px] leading-tight font-bold">SOS: {a.name} cần giúp</p>
-      <p className="m-0 text-[14px] text-white/85">
+      <p className="m-0 display text-[1.2941rem] leading-tight font-bold">SOS: {a.name} cần giúp</p>
+      <p className="m-0 text-[0.8235rem] text-white/85">
         {far ? `Cách bạn ${far}, ` : loc ? '' : 'Chưa có vị trí, '}
         {ago(now - a.t)}
         {coming.length ? `. ${coming.join(', ')} đang tới` : ''}
       </p>
-      {a.medical && <p className="m-0 mt-1.5 rounded-md bg-white/15 px-2.5 py-1.5 text-[14px] font-semibold">Y tế: {a.medical}</p>}
+      {a.medical && <p className="m-0 mt-1.5 rounded-md bg-white/15 px-2.5 py-1.5 text-[0.8235rem] font-semibold">Y tế: {a.medical}</p>}
       <div className="mt-2.5 flex flex-wrap gap-2">
         {loc && (
           <a className={`${btn} bg-white text-km`} href={`https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}`} target="_blank" rel="noreferrer">
@@ -192,7 +192,7 @@ function MySos({ a }: { a: AlertDoc }) {
   const body = sosText(a.name, loc, trip.name)
   const contacts = profile.contacts
   const coming = (a.coming ?? []).map((id) => members.find((m) => m.id === id)?.name).filter(Boolean)
-  const big = 'flex h-14 w-full items-center justify-center rounded-lg text-[17px] font-semibold'
+  const big = 'flex h-14 w-full items-center justify-center rounded-lg text-[1rem] font-semibold'
   const [open, setOpen] = useState(true)
 
   if (!open) {
@@ -200,10 +200,10 @@ function MySos({ a }: { a: AlertDoc }) {
       <button type="button" onClick={() => setOpen(true)} className="sticky top-0 z-20 w-full bg-km pt-[env(safe-area-inset-top)] text-white shadow-lg">
         <span className="mx-auto flex max-w-md items-center justify-between px-4 py-3 text-left">
           <span className="flex flex-col">
-            <span className="display text-[20px] leading-tight font-bold">Bạn đang báo SOS</span>
-            <span className="text-[14px] text-white/85">{coming.length ? `${coming.join(', ')} đang tới` : 'Cả đoàn đang thấy vị trí của bạn'}</span>
+            <span className="display text-[1.1765rem] leading-tight font-bold">Bạn đang báo SOS</span>
+            <span className="text-[0.8235rem] text-white/85">{coming.length ? `${coming.join(', ')} đang tới` : 'Cả đoàn đang thấy vị trí của bạn'}</span>
           </span>
-          <span className="text-[15px] font-semibold">Mở</span>
+          <span className="text-[0.8824rem] font-semibold">Mở</span>
         </span>
       </button>
     )
@@ -211,11 +211,11 @@ function MySos({ a }: { a: AlertDoc }) {
 
   return (
     <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/55">
-      <div role="dialog" aria-modal="true" aria-labelledby="sos-title" className="flex max-h-dvh w-full max-w-md flex-col gap-3 overflow-y-auto rounded-t-xl bg-card px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-ink">
-        <h2 id="sos-title" className="display m-0 text-[28px] leading-tight font-bold text-km">
+      <div role="dialog" aria-modal="true" aria-labelledby="sos-title" className="flex max-h-dvh w-full max-w-md flex-col gap-3 overflow-y-auto rounded-t-xl bg-card px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.1765rem)] text-ink">
+        <h2 id="sos-title" className="display m-0 text-[1.6471rem] leading-tight font-bold text-km">
           {online ? 'Đã báo SOS cho cả đoàn' : 'Đang mất mạng'}
         </h2>
-        <p className="m-0 text-[15px] text-muted">
+        <p className="m-0 text-[0.8824rem] text-muted">
           {online
             ? coming.length
               ? `${coming.join(', ')} đang tới chỗ bạn.`
@@ -257,7 +257,7 @@ function MySos({ a }: { a: AlertDoc }) {
           Nhắn SMS vị trí cho người khác
         </a>
         {loc && (
-          <a className="text-center text-[14px] font-semibold text-sign" href={mapsLink(loc)} target="_blank" rel="noreferrer">
+          <a className="text-center text-[0.8235rem] font-semibold text-sign" href={mapsLink(loc)} target="_blank" rel="noreferrer">
             Xem vị trí của bạn trên Google Maps
           </a>
         )}

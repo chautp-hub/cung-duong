@@ -102,7 +102,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
         right={
           canDelete && (
             <button
-              className="text-[14px] font-semibold text-danger"
+              className="text-[0.8235rem] font-semibold text-danger"
               onClick={() => {
                 if (!confirm('Xoá khoản chi này?')) return
                 remove(path(`expenses/${existing.id}`))
@@ -125,13 +125,13 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
             value={showNum(amount)}
             onChange={(e) => setAmount(digits(e.target.value))}
             placeholder="0"
-            className="min-w-0 flex-1 bg-transparent text-[34px] font-bold outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[2rem] font-bold outline-none"
           />
-          <span className="text-[20px] font-semibold text-muted">đ</span>
+          <span className="text-[1.1765rem] font-semibold text-muted">đ</span>
         </label>
 
-        {/* Hạng mục xếp một hàng, giãn đều theo độ dài nhãn, giống hệt hàng lọc ở màn Chi phí. */}
-        <div className="flex gap-1.5" role="group" aria-label="Hạng mục">
+        {/* Hạng mục xếp một hàng (chữ to thì xuống hàng), giãn đều theo độ dài nhãn, giống hệt hàng lọc ở màn Chi phí. */}
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Hạng mục">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -139,7 +139,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
               onClick={() => setCategory(c.id)}
               aria-pressed={category === c.id}
               aria-label={c.label}
-              className={`h-9 min-w-0 flex-auto rounded-md border px-1.5 text-[13.5px] font-semibold whitespace-nowrap ${category === c.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+              className={`h-11 min-w-0 flex-auto rounded-md border px-1.5 text-[0.7941rem] font-semibold whitespace-nowrap ${category === c.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
             >
               {c.short}
             </button>
@@ -167,7 +167,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           />
         </Field>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[14px] font-medium text-muted">Ngày</span>
+          <span className="text-[0.8235rem] font-medium text-muted">Ngày</span>
           <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${dateCols}, minmax(0, 1fr))` }} role="group" aria-label="Ngày">
             {dateOptions.map((d) => (
               <button
@@ -177,14 +177,14 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
                 onClick={() => setDate(d.date)}
                 className={`flex h-12 min-w-0 flex-col items-center justify-center rounded-md border leading-tight ${date === d.date ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
               >
-                <span className="text-[14px] font-bold">{d.n ? `Ngày ${d.n}` : 'Ngày khác'}</span>
-                <span className={`text-[12px] ${date === d.date ? 'text-white/80' : 'text-muted'}`}>{shortDate(d.date)}</span>
+                <span className="text-[0.8235rem] font-bold">{d.n ? `Ngày ${d.n}` : 'Ngày khác'}</span>
+                <span className={`text-[0.7059rem] ${date === d.date ? 'text-white/80' : 'text-muted'}`}>{shortDate(d.date)}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <span className="display text-[20px] font-semibold text-ink">Cách chia</span>
+        <span className="display text-[1.1765rem] font-semibold text-ink">Cách chia</span>
         <Segmented<Mode>
           value={mode}
           onChange={setMode}
@@ -207,7 +207,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
         )}
 
         <Card className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-hairline px-4 py-2.5 text-[12.5px]">
+          <div className="flex items-center justify-between border-b border-hairline px-4 py-2.5 text-[0.7353rem]">
             <span className="text-muted">
               {mode === 'equal' && (
                 <>
@@ -232,7 +232,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
             const inVehicle = mode !== 'vehicle' || vehicleRiders[vehicleId]?.includes(m.id)
             if (!inVehicle) return null
             return (
-              <div key={m.id} className="flex min-h-[50px] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
+              <div key={m.id} className="flex min-h-[2.9412rem] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
                 {mode === 'equal' && (
                   <input
                     type="checkbox"
@@ -243,7 +243,7 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
                   />
                 )}
                 <Avatar name={m.name} id={m.id} look={m.avatar} size={28} />
-                <span className="flex-1 text-[14px] font-medium">{m.name}</span>
+                <span className="flex-1 text-[0.8235rem] font-medium">{m.name}</span>
                 {mode === 'exact' ? (
                   <input
                     inputMode="numeric"
@@ -251,27 +251,27 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
                     value={showNum(exact[m.id] ?? 0)}
                     onChange={(e) => setExact({ ...exact, [m.id]: digits(e.target.value) })}
                     placeholder="0"
-                    className="h-10 w-32 rounded-lg border border-edge px-2.5 text-right text-[15px] outline-none focus:border-road"
+                    className="h-10 w-32 rounded-lg border border-edge px-2.5 text-right text-[0.8824rem] outline-none focus:border-road"
                   />
                 ) : mode === 'shares' ? (
                   <span className="flex items-center gap-2">
-                    <span className="w-20 text-right text-[13px] text-muted">{share ? formatDong(share) : ''}</span>
-                    <button type="button" aria-label={`Bớt phần của ${m.name}`} onClick={() => setWeights({ ...weights, [m.id]: Math.max(0, (weights[m.id] ?? 0) - 1) })} className="size-8 rounded-lg border border-edge text-[16px]">
+                    <span className="w-20 text-right text-[0.7647rem] text-muted">{share ? formatDong(share) : ''}</span>
+                    <button type="button" aria-label={`Bớt phần của ${m.name}`} onClick={() => setWeights({ ...weights, [m.id]: Math.max(0, (weights[m.id] ?? 0) - 1) })} className="size-8 rounded-lg border border-edge text-[0.9412rem]">
                       −
                     </button>
-                    <span className="w-5 text-center text-[15px] font-bold">{weights[m.id] ?? 0}</span>
-                    <button type="button" aria-label={`Thêm phần của ${m.name}`} onClick={() => setWeights({ ...weights, [m.id]: (weights[m.id] ?? 0) + 1 })} className="size-8 rounded-lg border border-edge text-[16px]">
+                    <span className="w-5 text-center text-[0.8824rem] font-bold">{weights[m.id] ?? 0}</span>
+                    <button type="button" aria-label={`Thêm phần của ${m.name}`} onClick={() => setWeights({ ...weights, [m.id]: (weights[m.id] ?? 0) + 1 })} className="size-8 rounded-lg border border-edge text-[0.9412rem]">
                       +
                     </button>
                   </span>
                 ) : (
-                  <span className={`text-[14px] font-semibold ${share ? '' : 'text-muted'}`}>{share ? formatDong(share) : '—'}</span>
+                  <span className={`text-[0.8235rem] font-semibold ${share ? '' : 'text-muted'}`}>{share ? formatDong(share) : '—'}</span>
                 )}
               </div>
             )
           })}
         </Card>
-        <p className="m-0 text-[12px] text-muted">Mỗi phần làm tròn đến 1.000 đ, phần lẻ tính cho người trả.</p>
+        <p className="m-0 text-[0.7059rem] text-muted">Mỗi phần làm tròn đến 1.000 đ, phần lẻ tính cho người trả.</p>
 
         {!readOnly && (
           <SaveBar>

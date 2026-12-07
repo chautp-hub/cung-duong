@@ -7,10 +7,10 @@ export function ThemeRow() {
   const name = THEMES.find((t) => t.id === currentTheme())?.name
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="flex min-h-[56px] w-full items-center gap-3 border-b border-hairline px-4 py-2 text-left">
+      <button type="button" onClick={() => setOpen(true)} className="flex min-h-[3.2941rem] w-full items-center gap-3 border-b border-hairline px-4 py-2 text-left">
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[15px] font-semibold">Giao diện</span>
-          <span className="text-[12.5px] text-muted">{name}</span>
+          <span className="text-[0.8824rem] font-semibold">Giao diện</span>
+          <span className="text-[0.7353rem] text-muted">{name}</span>
         </span>
         <span className="text-muted">›</span>
       </button>
@@ -28,9 +28,9 @@ export function ThemeSheet({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-labelledby="theme-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-md flex-col gap-4 rounded-t-xl bg-card px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-ink"
+        className="flex w-full max-w-md flex-col gap-4 rounded-t-xl bg-card px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.1765rem)] text-ink"
       >
-        <h2 id="theme-title" className="display m-0 text-[26px] leading-tight font-bold">
+        <h2 id="theme-title" className="display m-0 text-[1.5294rem] leading-tight font-bold">
           Giao diện
         </h2>
         <div role="radiogroup" aria-label="Chọn giao diện" className="grid grid-cols-2 gap-3">
@@ -52,7 +52,7 @@ export function ThemeSheet({ onClose }: { onClose: () => void }) {
                 <ThemePreview id={t.id} bg={bg} km={km} line={line} sign={sign} />
                 <span className="flex flex-col gap-0.5 px-3 py-2.5">
                   <span className="flex items-center justify-between gap-2">
-                    <span className="display text-[19px] leading-tight font-semibold">{t.name}</span>
+                    <span className="display text-[1.1176rem] leading-tight font-semibold">{t.name}</span>
                     <span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? 'border-ink bg-ink text-white' : 'border-edge-strong'}`}>
                       {on && (
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
@@ -61,7 +61,7 @@ export function ThemeSheet({ onClose }: { onClose: () => void }) {
                       )}
                     </span>
                   </span>
-                  <span className="text-[12.5px] leading-snug text-muted">{t.desc}</span>
+                  <span className="text-[0.7353rem] leading-snug text-muted">{t.desc}</span>
                 </span>
               </button>
             )

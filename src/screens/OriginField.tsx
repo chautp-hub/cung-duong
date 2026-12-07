@@ -19,7 +19,7 @@ export function OriginField({ value, onChange }: { value: string; onChange: (v: 
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[14px] font-medium text-muted">Xuất phát</span>
+      <span className="text-[0.8235rem] font-medium text-muted">Xuất phát</span>
       {quick.length > 0 && (
         <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${quick.length + 1}, minmax(0, 1fr))` }} aria-label="Chọn nhanh nơi xuất phát">
           {quick.map((q) => (
