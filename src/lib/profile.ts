@@ -66,10 +66,11 @@ export const PREF_GROUPS: { id: string; label: string; items: { id: string; labe
     label: 'Trên xe',
     items: [
       { id: 'carsick', label: 'Hay say xe', count: 'say xe' },
-      { id: 'nosmoke', label: 'Không chịu được mùi thuốc lá', count: 'sợ mùi thuốc lá' },
       { id: 'smoker', label: 'Hút thuốc', count: 'hút thuốc' },
       { id: 'music', label: 'Thích bật nhạc' },
       { id: 'quiet', label: 'Thích yên tĩnh' },
+      // Chữ dài nhất để cuối: nhóm lẻ nên ô cuối kín hàng, không phải xuống dòng.
+      { id: 'nosmoke', label: 'Không chịu được mùi thuốc lá', count: 'sợ mùi thuốc lá' },
     ],
   },
   {
