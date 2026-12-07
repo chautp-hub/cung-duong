@@ -74,7 +74,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Link và `TopBar back` dùng đường dẫn tương đối theo URL (`relative="path"`).
 
 ## Xe của tôi
-- `users/{uid}/cars/{id}` (`src/lib/cars.ts`, màn `/xe`): biển số, lít/100 km, hạn đăng kiểm, bảo hiểm TNDS, thân vỏ.
+- `users/{uid}/cars/{id}` (`src/lib/cars.ts`, màn `/xe`): biển số, loại xe (`BODY_TYPES`), màu (`CAR_COLORS`), công suất (mã lực), lít/100 km, hạn đăng kiểm, bảo hiểm TNDS, thân vỏ.
+  Sửa, thêm xe là màn riêng `/xe?sua=<id|moi>` (quay lại về danh sách); sửa xe dùng `update` để giữ `odo`, `upcoming`, `fuelReal`.
   Trang Cá nhân nhắc hạn trong 30 ngày hoặc đã quá (số việc hiện trên tab Cá nhân). Không có máy chủ gửi thông báo (gói Spark), nên nhắc thật bằng tệp
   `.ics` thêm vào Lịch của máy (báo trước 30 và 7 ngày).
 - Trưởng đoàn thêm xe vào chuyến từ "Xe của tôi" (`Vehicle.carId`, `Vehicle.fuel`); Tổng quan ước tính số lít xăng theo km.

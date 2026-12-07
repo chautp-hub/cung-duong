@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carCalendar, dueText, fuelLiters, reminders, reminderText, type Car } from './cars'
+import { carCalendar, dueText, fuelLiters, reminders, reminderText, type Car, carSpecs } from './cars'
 
 const fortuner: Car = { id: 'c1', name: 'Fortuner', plate: '30G-415.82', inspection: '2027-02-10', insurance: '2027-06-01', bodyInsurance: null }
 const vf8: Car = { id: 'c2', name: 'VF8', insurance: '2027-01-05' }
@@ -61,5 +61,12 @@ describe('carCalendar', () => {
 
   it('thoát dấu phẩy, chấm phẩy trong tên', () => {
     expect(carCalendar({ id: 'x', name: 'Xe A, B; C', inspection: '2027-03-01' }, new Date(0))).toContain('SUMMARY:Hết hạn đăng kiểm: Xe A\\, B\\; C')
+  })
+})
+
+describe('carSpecs', () => {
+  it('ghép kiểu xe, màu, công suất; thiếu thì bỏ', () => {
+    expect(carSpecs({ body: 'SUV', color: 'white', power: 170 })).toBe('SUV · Trắng · 170 mã lực')
+    expect(carSpecs({ color: 'lạ' })).toBe('')
   })
 })

@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useCollectionData } from '../data/hooks'
-import { newId, remove, setAt } from '../data/ops'
-import { carCalendar, DEADLINES, dueText, reminders, reminderText, REMIND_DAYS, type Car, type Reminder } from '../lib/cars'
+import { newId, remove, setAt, update } from '../data/ops'
+import { BODY_TYPES, CAR_COLORS, carCalendar, carColor, carSpecs, DEADLINES, dueText, reminders, reminderText, REMIND_DAYS, type Car, type Reminder } from '../lib/cars'
 import { formatKm } from '../lib/service'
 import { daysBetween, today } from '../lib/dates'
-import { Card, Empty, Field, SaveBar, TopBar, inputCls } from '../ui'
+import { Card, Chip, Empty, Field, SaveBar, TopBar, inputCls } from '../ui'
 import { Screen } from './Home'
+import { useGoBack } from '../useGoBack'
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useMyCars(uid: string | undefined) {
@@ -24,29 +25,41 @@ export function Plate({ plate }: { plate: string }) {
 export function Garage() {
   const { user } = useAuth()
   const cars = useMyCars(user?.uid)
-  const [editing, setEditing] = useState<string | null>(null)
+  // Đang sửa xe nào nằm trên URL (`?sua=<id>` hoặc `?sua=moi`), để nút quay lại (và Back của máy) đóng form, về danh sách xe.
+  const [params, setParams] = useSearchParams()
+  const sua = params.get('sua')
+  const editing = sua === 'moi' ? 'new' : sua
+  const setEditing = (id: string) => setParams({ sua: id === 'new' ? 'moi' : id })
+  const goBack = useGoBack()
+  const done = () => goBack('/xe')
   if (!user) return null
   const list = [...cars.data].sort((a, b) => a.name.localeCompare(b.name, 'vi'))
   return (
     <Screen>
-      <TopBar title="Xe của tôi" back="/ca-nhan" />
-      <p className="-mt-2 m-0 text-[15px] text-muted">
-        Lưu hạn đăng kiểm, bảo hiểm để app nhắc trước {REMIND_DAYS} ngày. Khi tạo chuyến, chọn xe ở đây cho nhanh.
-      </p>
-      {!cars.loading && list.length === 0 && editing !== 'new' && <Empty title="Chưa có xe nào">Thêm xe để không lỡ hạn đăng kiểm.</Empty>}
-      {list.map((car) =>
-        editing === car.id ? (
-          <CarForm key={car.id} uid={user.uid} car={car} onDone={() => setEditing(null)} />
-        ) : (
-          <CarCard key={car.id} car={car} onEdit={() => setEditing(car.id)} />
-        ),
-      )}
-      {editing === 'new' ? (
-        <CarForm uid={user.uid} onDone={() => setEditing(null)} />
+      {editing ? (
+        <>
+          {/* Đang sửa, thêm xe: chỉ còn form, nút quay lại về danh sách xe. */}
+          <TopBar title={editing === 'new' ? 'Thêm xe' : 'Sửa xe'} back="/xe" />
+          {editing === 'new' ? (
+            <CarForm uid={user.uid} onDone={done} />
+          ) : (
+            list.filter((c) => c.id === editing).map((car) => <CarForm key={car.id} uid={user.uid} car={car} onDone={done} />)
+          )}
+        </>
       ) : (
-        <button type="button" className="btn-secondary" onClick={() => setEditing('new')}>
-          + Thêm xe
-        </button>
+        <>
+          <TopBar title="Xe của tôi" back="/ca-nhan" />
+          <p className="-mt-2 m-0 text-[15px] text-muted">
+            Lưu hạn đăng kiểm, bảo hiểm để app nhắc trước {REMIND_DAYS} ngày. Khi tạo chuyến, chọn xe ở đây cho nhanh.
+          </p>
+          {!cars.loading && list.length === 0 && <Empty title="Chưa có xe nào">Thêm xe để không lỡ hạn đăng kiểm.</Empty>}
+          {list.map((car) => (
+            <CarCard key={car.id} car={car} onEdit={() => setEditing(car.id)} />
+          ))}
+          <button type="button" className="btn-secondary" onClick={() => setEditing('new')}>
+            + Thêm xe
+          </button>
+        </>
       )}
     </Screen>
   )
@@ -60,11 +73,17 @@ function CarCard({ car, onEdit }: { car: Car; onEdit: () => void }) {
       <div className="flex items-center gap-3 px-4 pt-3 pb-2">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="display truncate text-[22px] leading-tight font-semibold">{car.name}</span>
-          {car.fuelReal || car.fuel ? (
+          {(carSpecs(car) || car.fuelReal || car.fuel) && (
             <span className="text-[13.5px] text-muted">
-              {car.fuelReal ? `Thực tế ${car.fuelReal.toLocaleString('vi-VN')}` : car.fuel!.toLocaleString('vi-VN')} lít/100 km
+              {carColor(car.color)?.hex && <ColorDot hex={carColor(car.color)!.hex} className="mr-1.5 align-[-2px]" />}
+              {[
+                carSpecs(car),
+                car.fuelReal ? `thực tế ${car.fuelReal.toLocaleString('vi-VN')} lít/100 km` : car.fuel ? `${car.fuel.toLocaleString('vi-VN')} lít/100 km` : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </span>
-          ) : null}
+          )}
         </span>
         {car.plate && <Plate plate={car.plate} />}
       </div>
@@ -119,9 +138,16 @@ async function addToCalendar(car: Car) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
+const ColorDot = ({ hex, className = '' }: { hex: string; className?: string }) => (
+  <span className={`inline-block size-3.5 shrink-0 rounded-full border border-edge-strong ${className}`} style={{ background: hex }} aria-hidden="true" />
+)
+
 function CarForm({ uid, car, onDone }: { uid: string; car?: Car; onDone: () => void }) {
   const [name, setName] = useState(car?.name ?? '')
   const [plate, setPlate] = useState(car?.plate ?? '')
+  const [body, setBody] = useState(car?.body ?? '')
+  const [color, setColor] = useState(car?.color ?? '')
+  const [power, setPower] = useState(car?.power ? String(car.power) : '')
   const [fuel, setFuel] = useState(car?.fuel ? car.fuel.toLocaleString('vi-VN') : '')
   const [dates, setDates] = useState({
     inspection: car?.inspection ?? '',
@@ -130,62 +156,113 @@ function CarForm({ uid, car, onDone }: { uid: string; car?: Car; onDone: () => v
   })
   const fuelNum = Number(fuel.replace(',', '.'))
   const fuelOk = !fuel || (fuelNum > 0 && fuelNum < 100)
+  const powerNum = Number(power.replace(/\D/g, ''))
+  const powerOk = !power || (powerNum > 0 && powerNum < 2000)
+  const ok = Boolean(name.trim()) && fuelOk && powerOk
 
   return (
-    <Card className="p-4">
-      <form
-        className="flex flex-col gap-3"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!name.trim() || !fuelOk) return
-          const id = car?.id ?? newId(`users/${uid}/cars`)
-          setAt(`users/${uid}/cars/${id}`, {
-            name: name.trim(),
-            plate: plate.trim().toUpperCase(),
-            fuel: fuel ? Math.round(fuelNum * 10) / 10 : null,
-            inspection: dates.inspection || null,
-            insurance: dates.insurance || null,
-            bodyInsurance: dates.bodyInsurance || null,
-          })
-          onDone()
-        }}
-      >
-        <div className="grid grid-cols-2 gap-2">
-          <Field label="Tên xe">
-            <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Fortuner" autoFocus={!car} />
-          </Field>
-          <Field label="Biển số">
-            <input className={inputCls} value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="30G-415.82" />
-          </Field>
+    <form
+      className="flex flex-1 flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!ok) return
+        const data = {
+          name: name.trim(),
+          plate: plate.trim().toUpperCase(),
+          body: body || null,
+          color: color || null,
+          power: power ? powerNum : null,
+          fuel: fuel ? Math.round(fuelNum * 10) / 10 : null,
+          inspection: dates.inspection || null,
+          insurance: dates.insurance || null,
+          bodyInsurance: dates.bodyInsurance || null,
+        }
+        // Sửa thì chỉ ghi đè các ô của form, giữ số km, mốc bảo dưỡng, tiêu hao thực tế đã tính.
+        if (car) update(`users/${uid}/cars/${car.id}`, data)
+        else setAt(`users/${uid}/cars/${newId(`users/${uid}/cars`)}`, data)
+        onDone()
+      }}
+    >
+      <div className="grid grid-cols-2 gap-2.5">
+        <Field label="Tên xe">
+          <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Fortuner" autoFocus={!car} />
+        </Field>
+        <Field label="Biển số">
+          <input className={inputCls} value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="30G-415.82" />
+        </Field>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[14px] font-medium text-muted">Loại xe</span>
+        <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Loại xe">
+          {BODY_TYPES.map((b) => (
+            <Chip key={b} block active={body === b} onClick={() => setBody(body === b ? '' : b)}>
+              {b}
+            </Chip>
+          ))}
         </div>
-        <Field label="Mức tiêu hao (lít/100 km)" hint={fuelOk ? 'Để ước tính tiền xăng cho chuyến đi.' : 'Nhập số từ 1 đến 99.'}>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[14px] font-medium text-muted">Màu xe</span>
+        <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Màu xe">
+          {CAR_COLORS.map((c) => (
+            <Chip key={c.id} block active={color === c.id} onClick={() => setColor(color === c.id ? '' : c.id)}>
+              <span className="flex items-center gap-1.5">
+                {c.hex && <ColorDot hex={c.hex} />}
+                {c.label}
+              </span>
+            </Chip>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        <Field label="Công suất (mã lực)" hint={powerOk ? undefined : 'Số từ 1 đến 1999.'}>
+          <input className={inputCls} inputMode="numeric" value={power} onChange={(e) => setPower(e.target.value)} placeholder="170" />
+        </Field>
+        <Field label="Tiêu hao (lít/100 km)" hint={fuelOk ? undefined : 'Số từ 1 đến 99.'}>
           <input className={inputCls} inputMode="decimal" value={fuel} onChange={(e) => setFuel(e.target.value)} placeholder="9,5" />
         </Field>
-        {DEADLINES.map((d) => (
-          <Field key={d.key} label={`${d.label} hết hạn`}>
-            <input type="date" className={inputCls} value={dates[d.key]} onChange={(e) => setDates({ ...dates, [d.key]: e.target.value })} />
-          </Field>
-        ))}
-        <SaveBar inCard>
-          {car && (
-            <button
-              type="button"
-              className="btn-secondary w-24! shrink-0 text-danger!"
-              onClick={() => {
-                if (!confirm(`Xoá xe ${car.name}?`)) return
-                remove(`users/${uid}/cars/${car.id}`)
-                onDone()
-              }}
-            >
-              Xoá
-            </button>
-          )}
-          <button className="btn-primary flex-1" disabled={!name.trim() || !fuelOk}>
-            Lưu
+      </div>
+
+      <section className="flex flex-col gap-1.5" aria-label="Hạn giấy tờ">
+        <span className="text-[14px] font-medium text-muted">Ngày hết hạn (app nhắc trước {REMIND_DAYS} ngày)</span>
+        <Card className="overflow-hidden">
+          {DEADLINES.map((d) => (
+            <label key={d.key} className="grid min-h-[54px] grid-cols-[minmax(0,1fr)_9rem] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
+              <span className="text-[15px] font-medium">{d.label}</span>
+              <input
+                type="date"
+                className="h-10 w-full min-w-0 rounded-lg border border-edge-strong bg-card px-2.5 text-[15px] text-ink outline-none focus:border-road"
+                value={dates[d.key]}
+                onChange={(e) => setDates({ ...dates, [d.key]: e.target.value })}
+                aria-label={`${d.label} hết hạn`}
+              />
+            </label>
+          ))}
+        </Card>
+      </section>
+
+      <SaveBar>
+        {car && (
+          <button
+            type="button"
+            className="btn-secondary w-24! shrink-0 text-danger!"
+            onClick={() => {
+              if (!confirm(`Xoá xe ${car.name}?`)) return
+              remove(`users/${uid}/cars/${car.id}`)
+              onDone()
+            }}
+          >
+            Xoá
           </button>
-        </SaveBar>
-      </form>
-    </Card>
+        )}
+        <button className="btn-primary flex-1" disabled={!ok}>
+          Lưu
+        </button>
+      </SaveBar>
+    </form>
   )
 }
 
