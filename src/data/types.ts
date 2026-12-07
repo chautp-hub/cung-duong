@@ -108,7 +108,7 @@ export const STOP_PRESETS: { label: string; kind: (typeof STOP_KINDS)[number] }[
   { label: 'Xuất phát', kind: 'Khác' },
   { label: 'Đổ xăng', kind: 'Đổ xăng' },
   { label: 'Ăn sáng', kind: 'Ăn' },
-  { label: 'Nghỉ ăn trưa', kind: 'Ăn' },
+  { label: 'Ăn trưa', kind: 'Ăn' },
   { label: 'Ăn tối', kind: 'Ăn' },
   { label: 'Cà phê', kind: 'Nghỉ' },
   { label: 'Nghỉ chân', kind: 'Nghỉ' },
