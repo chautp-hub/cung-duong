@@ -8,6 +8,13 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Deploy tự động qua GitHub Actions khi code vào `main` (secret `FIREBASE_SERVICE_ACCOUNT`)
 - `npm run emulators` (cần firebase-tools và Java) rồi đặt `VITE_USE_EMULATORS=true` trong `.env.local`
 
+## Quy trình PR
+- Chủ dự án tự merge; không merge qua API.
+- Mỗi lúc chỉ có **một** PR đang mở. Trước khi làm việc mới, xem PR đang mở
+  (`gh api "repos/chautp-hub/cung-duong/pulls?state=open"`): còn PR chưa merge thì làm tiếp trên nhánh đó
+  (gộp `main` mới nhất vào), đẩy thêm commit, sửa tiêu đề và mô tả PR để liệt kê đủ mọi thay đổi. Chỉ mở PR mới khi
+  không còn PR nào đang mở. Không để nhiều PR nối tiếp nhau dễ quên, bỏ sót.
+
 ## Kiến trúc
 - React 19 + TypeScript + Vite, Tailwind v4 (màu ở `@theme` trong `src/index.css`), react-router.
 - Firebase gói Spark: Hosting, Auth (Google + ẩn danh cho khách, nâng cấp bằng `linkWithPopup`),
