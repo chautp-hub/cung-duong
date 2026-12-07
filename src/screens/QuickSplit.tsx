@@ -195,15 +195,15 @@ export function QuickSplit() {
             <div className="mt-1 flex w-full flex-col gap-1.5 border-t border-edge pt-3 text-left">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <span className="flex min-w-[8.2353rem] flex-1 flex-col">
-                  <span className="text-[0.8824rem] font-semibold">Người chuyển trả cho</span>
+                  <span className="text-[0.8824rem] font-semibold">Chuyển trả cho mấy người?</span>
                   <span className="text-[0.7647rem] text-muted">Cả phần người khác thì tăng lên</span>
                 </span>
                 <span className="flex items-center gap-2">
                   <button type="button" aria-label="Bớt một phần" disabled={k <= 1} onClick={() => setCover(k - 1)} className="btn-secondary h-11! w-11! shrink-0 p-0! text-[1.2941rem]">
                     −
                   </button>
-                  <span className="min-w-12 text-center" aria-live="polite">
-                    <span className="display text-[1.4118rem] font-bold">{k}</span> <span className="text-[0.8235rem] font-semibold text-muted">người</span>
+                  <span className="display min-w-10 text-center text-[1.4118rem] font-bold" aria-live="polite" aria-label={`${k} người`}>
+                    {k}
                   </span>
                   <button type="button" aria-label="Thêm một phần" disabled={k >= r.payers} onClick={() => setCover(k + 1)} className="btn-secondary h-11! w-11! shrink-0 p-0! text-[1.2941rem]">
                     +
