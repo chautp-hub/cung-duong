@@ -255,6 +255,7 @@ export function SaveBar({ children, inCard, aboveTabs }: { children: ReactNode; 
     // Màn có thanh tab: ghim cố định ngay trên thanh tab, kèm khoảng trống để không che dòng cuối.
     return (
       <>
+        <div className="h-16 shrink-0" aria-hidden="true" />
         <div className="fixed inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),0.4rem)+3.6rem)] z-10 border-t border-edge bg-paper">
           <div className="mx-auto flex max-w-md gap-2 px-5 py-3">{children}</div>
         </div>

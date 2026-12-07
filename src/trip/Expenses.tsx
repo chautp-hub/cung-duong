@@ -119,7 +119,6 @@ export function Expenses() {
           </Link>
         </SaveBar>
       )}
-      <div className="h-16" />
     </>
   )
 }

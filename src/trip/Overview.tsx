@@ -7,7 +7,7 @@ import { fuelLiters } from '../lib/cars'
 import { placeName, planDay, routeFor } from './dayRoute'
 import { dateOf, dayMonth, daysBetween, shortDate, today, tripDays } from '../lib/dates'
 import { formatDong } from '../lib/format'
-import { Bar, Card, inputCls, KmPost } from '../ui'
+import { Bar, Card, inputCls, KmPost, SaveBar } from '../ui'
 import { useTrip } from './TripContext'
 import { FROM_LINK } from '../useGoBack'
 import { useRoadReports } from './RoadReports'
@@ -72,6 +72,7 @@ export function Overview() {
     update(path(), phasePatch(a.to, trip, today(), Date.now(), reason))
     if (a.to === 'done') navigate('tat-toan')
   }
+  const phaseActs = isLeader ? phaseActions(phase, { locked, startsToday: today() >= trip.startDate }) : []
 
   return (
     <>
@@ -117,7 +118,7 @@ export function Overview() {
       <PhaseCard
         trip={trip}
         phase={phase}
-        actions={isLeader ? phaseActions(phase, { locked, startsToday: today() >= trip.startDate }) : []}
+        actions={phaseActs}
         locked={locked}
         onAct={act}
       />
@@ -142,10 +143,10 @@ export function Overview() {
       )}
       {phase === 'ongoing' && (
         <div className="grid grid-cols-2 gap-2">
-          <Link to="chi-phi/moi" className="btn-secondary">
+          <Link to="chi-phi/moi" className="btn-primary">
             + Thêm chi phí
           </Link>
-          <Link to="doan-xe" {...FROM_LINK} className="btn-secondary">
+          <Link to="doan-xe" {...FROM_LINK} className="btn-primary bg-km!">
             Vị trí, SOS
           </Link>
         </div>
@@ -237,6 +238,8 @@ export function Overview() {
         })}
       </section>
       )}
+      {/* Nút chuyển trạng thái ghim ở đáy (huỷ chuyến là link đỏ ở mục trạng thái phía trên). */}
+      <PhaseButtons actions={phaseActs.filter((a) => a.to !== 'cancelled')} onAct={act} />
     </>
   )
 }
@@ -264,16 +267,10 @@ function PhaseCard({ trip, phase, actions, locked, onAct }: { trip: Trip; phase:
         <span className="text-[14.5px] text-muted">
           {trip.cancelReason ? `Lý do: ${trip.cancelReason}. ` : ''}Lịch trình chỉ còn xem; có khoản chi (tiền cọc) thì vẫn chia tiền, tất toán được.
         </span>
-        {actions.map((a) => (
-          <button key={a.to} type="button" onClick={() => onAct(a)} className="btn-secondary">
-            {a.label}
-          </button>
-        ))}
       </section>
     )
   }
   const cancel = actions.find((a) => a.to === 'cancelled')
-  const others = actions.filter((a) => a.to !== 'cancelled')
   return (
     <section className="flex flex-col gap-2" aria-label="Trạng thái chuyến">
       <p className="m-0 flex items-baseline justify-between gap-3 text-[14.5px] text-muted">
@@ -282,11 +279,6 @@ function PhaseCard({ trip, phase, actions, locked, onAct }: { trip: Trip; phase:
         </span>
         <span className="text-[12.5px]">{locked ? 'Đã chốt sổ' : trip.phase ? 'Trưởng đoàn đã chuyển' : 'Tự theo ngày đi, về'}</span>
       </p>
-      {others.map((a) => (
-        <button key={a.to} type="button" onClick={() => onAct(a)} className={a.primary ? 'btn-primary' : 'btn-secondary'}>
-          {a.label}
-        </button>
-      ))}
       {cancel && !cancelling && (
         <button type="button" onClick={() => setCancelling(true)} className="self-start px-0.5 text-[14px] font-semibold text-danger">
           {cancel.label}
@@ -308,5 +300,19 @@ function PhaseCard({ trip, phase, actions, locked, onAct }: { trip: Trip; phase:
         </div>
       )}
     </section>
+  )
+}
+
+/** Nút chuyển trạng thái ghim ở đáy màn, ngay trên thanh tab, cùng kiểu thanh nút Lưu của các form. */
+function PhaseButtons({ actions, onAct }: { actions: PhaseAction[]; onAct: (a: PhaseAction) => void }) {
+  if (actions.length === 0) return null
+  return (
+    <SaveBar aboveTabs>
+      {actions.map((a) => (
+        <button key={a.to} type="button" onClick={() => onAct(a)} className={`${a.primary || actions.length === 1 ? 'btn-primary' : 'btn-secondary'} flex-1`}>
+          {a.label}
+        </button>
+      ))}
+    </SaveBar>
   )
 }
