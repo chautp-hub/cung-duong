@@ -231,12 +231,7 @@ export function Picker({ title, value, options, onChange, placeholder = 'Chọn'
       {open &&
         createPortal(
           <BottomSheet title={title} onClose={close}>
-            <div className="flex items-center justify-between">
-              <span className="display text-[1.2941rem] font-semibold">{title}</span>
-              <button type="button" onClick={close} aria-label="Đóng" className="text-[1.2941rem] text-muted">
-                ×
-              </button>
-            </div>
+            <span className="display text-[1.2941rem] font-semibold">{title}</span>
             {options.length > 7 && (
               <input className={`${inputCls} shrink-0`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm…" aria-label={`Tìm ${title.toLowerCase()}`} />
             )}

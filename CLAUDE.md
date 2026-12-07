@@ -138,6 +138,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Khoảng cách theo đường chim bay; "Chỉ đường" mở Google Maps. Đoàn xe (đang đi) có link sang đây.
   Máy chạy thử của Claude không gọi được Overpass: kiểm tra bằng `page.route` giả kết quả.
 
+## Chia tiền nhanh
+- `/chia-nhanh` (`src/screens/QuickSplit.tsx`, phần thuần `src/lib/quickSplit.ts` có test): chia đều một hoá đơn ngoài chuyến đi
+  (tổng tiền, số người, "Tôi cùng chia / Tôi chỉ trả hộ"), ra một mã VietQR có sẵn số tiền mỗi người và nội dung `CHIA <khoản>`.
+- Mỗi phần làm tròn 1.000 đ; cùng chia thì phần lẻ mình chịu, chỉ trả hộ thì làm tròn lên để không hụt. Không lưu gì lên Firestore;
+  chưa có tài khoản nhận tiền trong hồ sơ thì nhập tại chỗ, có nút lưu vào hồ sơ. Gửi: ảnh QR kèm chữ qua `navigator.share` (máy không gửi được tệp thì chỉ chữ).
+
 ## Khám phá (chia sẻ, chép lịch trình)
 - Collection gốc `templates/{tripId}` (`src/lib/templates.ts`, `src/data/templates.ts`): id = id chuyến gốc, nên mỗi chuyến
   một bản, chỉ trưởng đoàn chuyến đó đăng được, đăng lại là ghi đè (giữ `copies`). Ai đăng nhập cũng đọc; người khác chỉ tăng `copies` thêm 1.
@@ -157,7 +163,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 ## Ba nhóm chức năng
 - Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với ba nhóm, không trộn lẫn:
   - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
-  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Tìm quanh đây (`/quanh-day`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
+  - **Tiện ích** `/tien-ich` (`Tools.tsx`): Tìm quanh đây (`/quanh-day`), Chia tiền nhanh (`/chia-nhanh`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
   - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
     và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), liên kết Google, giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.

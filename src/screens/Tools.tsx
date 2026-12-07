@@ -38,6 +38,12 @@ export function Tools() {
         icon={<><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>}
       />
       <Tool
+        to="/chia-nhanh"
+        title="Chia tiền nhanh"
+        sub="Đi ăn, cà phê: nhập tổng tiền, gửi mã VietQR cho mọi người chuyển lại"
+        icon={<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></>}
+      />
+      <Tool
         to="/kham-pha"
         title="Khám phá cung đường"
         sub="Lịch trình các đoàn đã đi, chép về làm chuyến của mình"
