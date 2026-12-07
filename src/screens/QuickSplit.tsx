@@ -26,6 +26,9 @@ export function QuickSplit() {
   const { profile, loading } = useProfile(user?.uid)
   const [total, setTotal] = useState(0)
   const [people, setPeople] = useState(2)
+  // Ô số người gõ được: giữ chữ đang gõ, ra khỏi ô thì chuẩn hoá về số hợp lệ.
+  const [peopleText, setPeopleText] = useState<string | null>(null)
+  const [cover, setCover] = useState(1)
   const [mode, setMode] = useState<'with' | 'for'>('with')
   const [note, setNote] = useState('')
   const [draft, setDraft] = useState<BankInfo>({ bin: '', account: '', holder: '' })
@@ -38,11 +41,14 @@ export function QuickSplit() {
 
   const draftOk = Boolean(draft.bin && /^[0-9A-Za-z]{1,19}$/.test(draft.account.replace(/\s/g, '')))
   const bank: BankInfo | null = profile.bank ?? (draftOk ? { bin: draft.bin, account: draft.account.replace(/\s/g, ''), holder: draft.holder.trim().toUpperCase() } : null)
-  const message = splitMessage(note)
+  // Một người chuyển trả cho bao nhiêu phần (trả hộ người khác).
+  const k = r ? Math.min(Math.max(cover, 1), r.payers) : 1
+  const amount = r ? r.each * k : 0
+  const message = splitMessage(note, k)
 
   let payload: string | null = null
   try {
-    if (bank && r) payload = vietQrPayload({ bin: bank.bin, account: bank.account, amount: r.each, message })
+    if (bank && r) payload = vietQrPayload({ bin: bank.bin, account: bank.account, amount, message })
   } catch {
     payload = null
   }
@@ -69,6 +75,10 @@ export function QuickSplit() {
       `Chia tiền${note ? ` ${note.toLowerCase()}` : ''}: ${formatDong(total)}, ${n} người`,
       `Mỗi người chuyển ${formatDong(r.each)}`,
     ]
+    if (r.payers > 1) {
+      const ex = [2, 3].filter((x) => x <= r.payers).map((x) => `${x} người ${formatDong(r.each * x)}`)
+      lines.push(`Trả hộ thì cộng thêm ${formatDong(r.each)} mỗi người (${ex.join(', ')})`)
+    }
     if (bank) lines.push(`${bankName(bank.bin)} · ${bank.account}${bank.holder ? ` · ${bank.holder}` : ''}`, `Nội dung: ${message}`)
     return lines.join('\n')
   }
@@ -139,9 +149,19 @@ export function QuickSplit() {
         <button type="button" aria-label="Bớt một người" disabled={n <= minPeople} onClick={() => setPeople(n - 1)} className="btn-secondary h-11! w-11! shrink-0 p-0! text-[1.2941rem]">
           −
         </button>
-        <span className="display w-10 text-center text-[1.5294rem] font-bold" aria-live="polite">
-          {n}
-        </span>
+        <input
+          inputMode="numeric"
+          aria-label="Số người chia"
+          value={peopleText ?? String(n)}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            const t = e.target.value.replace(/\D/g, '').slice(0, 2)
+            setPeopleText(t)
+            if (t) setPeople(Math.min(50, Math.max(minPeople, Number(t))))
+          }}
+          onBlur={() => setPeopleText(null)}
+          className="display h-11 w-14 rounded-lg border border-field bg-card text-center text-[1.4118rem] font-bold outline-none focus:border-road"
+        />
         <button type="button" aria-label="Thêm một người" disabled={n >= 50} onClick={() => setPeople(n + 1)} className="btn-secondary h-11! w-11! shrink-0 p-0! text-[1.2941rem]">
           +
         </button>
@@ -171,9 +191,34 @@ export function QuickSplit() {
           <span className="display text-[2.1176rem] leading-none font-bold">{formatDong(r.each)}</span>
           {includeMe && <span className="text-[0.7647rem] text-muted">Phần của bạn: {formatDong(r.mine)}{r.rounded ? ' (đã làm tròn tới 1.000 đ, phần lẻ bạn chịu)' : ''}</span>}
           {!includeMe && r.rounded && <span className="text-[0.7647rem] text-muted">Làm tròn lên 1.000 đ, dư {formatDong(r.each * r.payers - total)}.</span>}
+          {r.payers > 1 && (
+            <div className="mt-1 flex w-full flex-col gap-1.5 border-t border-edge pt-3 text-left">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="flex min-w-[8.2353rem] flex-1 flex-col">
+                  <span className="text-[0.8824rem] font-semibold">Người chuyển trả cho</span>
+                  <span className="text-[0.7647rem] text-muted">Cả phần người khác thì tăng lên</span>
+                </span>
+                <span className="flex items-center gap-2">
+                  <button type="button" aria-label="Bớt một phần" disabled={k <= 1} onClick={() => setCover(k - 1)} className="btn-secondary h-11! w-11! shrink-0 p-0! text-[1.2941rem]">
+                    −
+                  </button>
+                  <span className="min-w-12 text-center" aria-live="polite">
+                    <span className="display text-[1.4118rem] font-bold">{k}</span> <span className="text-[0.8235rem] font-semibold text-muted">người</span>
+                  </span>
+                  <button type="button" aria-label="Thêm một phần" disabled={k >= r.payers} onClick={() => setCover(k + 1)} className="btn-secondary h-11! w-11! shrink-0 p-0! text-[1.2941rem]">
+                    +
+                  </button>
+                </span>
+              </div>
+              <span className="text-[0.7647rem] text-muted">
+                {k > 1 ? `Trả cho ${k} người: ${k} × ${formatDong(r.each)}.` : 'Ai trả hộ người khác thì bấm + đến đúng số người, mã QR đổi theo.'}
+              </span>
+            </div>
+          )}
+          {k > 1 && <span className="display text-[1.8824rem] leading-none font-bold text-road">{formatDong(amount)}</span>}
           {bank ? (
             <>
-              {qrUrl && <img src={qrUrl} alt={`Mã VietQR chuyển ${formatDong(r.each)}`} className="size-56 rounded-xl border border-edge" />}
+              {qrUrl && <img src={qrUrl} alt={`Mã VietQR chuyển ${formatDong(amount)}`} className="size-56 rounded-xl border border-edge" />}
               <span className="text-[0.7647rem] text-muted">
                 {bankName(bank.bin)} · {bank.account}
                 {bank.holder ? ` · ${bank.holder}` : ''}
