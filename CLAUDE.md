@@ -18,7 +18,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 ## Kiến trúc
 - React 19 + TypeScript + Vite, Tailwind v4 (màu ở `@theme` trong `src/index.css`), react-router.
 - Firebase gói Spark: Hosting, Auth (Google + ẩn danh cho khách, nâng cấp bằng `linkWithPopup`),
-  Firestore (asia-southeast1) có cache offline. Không dùng Cloud Functions, Cloud Storage cho đến khi lên Blaze:
+  Firestore (asia-southeast1) có cache offline. Bản chạy thật dùng `authDomain` = `cungduong.web.app` (Hosting có sẵn `/__/auth/handler`)
+  để khung đăng nhập Google hiện tên miền của app; OAuth client phải có redirect URI `https://cungduong.web.app/__/auth/handler`. Không dùng Cloud Functions, Cloud Storage cho đến khi lên Blaze:
   mọi tính toán (chia tiền, tất toán, VietQR) chạy trên máy người dùng.
 - `src/lib/money/`: thư viện tiền thuần TypeScript, không phụ thuộc Firebase/React. Mọi thay đổi ở đây phải có test.
 
