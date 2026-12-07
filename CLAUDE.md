@@ -105,7 +105,6 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Người báo có nút gọi 112/115/113 và SMS soạn sẵn link vị trí (đi được khi không có 3G/4G) cho từng người thân trong hồ sơ
   (`profile.contacts`, hồ sơ cũ chỉ có `users/{uid}.emergencyPhone` vẫn đọc được); SĐT thành viên ở `members/{uid}.phone`.
   Bật "gửi kèm khi SOS" trong hồ sơ thì tin SOS có thêm `medical` (nhóm máu, dị ứng…), chỉ hiện trong băng SOS.
-
 - Màn Khẩn cấp `/khan-cap` (`src/screens/Emergency.tsx`, ngoài chuyến, đầu Tiện ích): toạ độ GPS đang theo dõi (`coordText`, đọc cho tổng đài),
   chép, xem bản đồ; gọi 112/113/114/115 (chỉ số quốc gia chắc chắn, không thêm số cứu hộ địa phương); SMS soạn sẵn (`helpText`, có test)
   cho từng người thân trong hồ sơ hoặc người khác. Tin SMS viết không dấu cho vừa một tin (có dấu chỉ 70 ký tự). Không ghi gì lên Firestore.
