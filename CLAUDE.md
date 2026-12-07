@@ -159,6 +159,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 ## Hồ sơ cá nhân
 - `users/{uid}.profile` (`src/lib/profile.ts`, sửa ở `/ca-nhan/ho-so`): tên hay dùng, SĐT, tài khoản nhận tiền, 2 người thân
   khẩn cấp, y tế, bằng lái (nhắc trước 60 ngày), sở thích (`PREF_GROUPS`), ảnh đại diện (màu trong `TINTS` hoặc ảnh 160px data URL).
+  Địa chỉ nhà riêng, công ty (`home`, `work`): ô Xuất phát khi tạo, sửa chuyến (`OriginField`) có nút chọn nhanh Nhà riêng / Công ty / Tự nhập;
+  không chép vào member, chỉ thành `trip.origin` khi người dùng chọn.
   Chỉ chính mình đọc. Luôn đọc qua `readProfile` (lọc dữ liệu lạ, chuyển `emergencyPhone` cũ thành người thân).
 - Khi tạo/vào chuyến hoặc bấm "Lấy thông tin từ hồ sơ" ở Thành viên, người dùng chọn phần nào chép vào `members/{uid}`
   (`shareOptions` → `memberFields`). Sở thích riêng tư (`PRIVATE_PREFS`, ngủ ngáy) mặc định không chép. Y tế không bao giờ chép vào member.

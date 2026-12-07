@@ -7,6 +7,7 @@ import { Empty, Field, SaveBar, TopBar, inputCls } from '../ui'
 import { useGoBack } from '../useGoBack'
 import { useTrip } from './TripContext'
 import { LockNote } from './LockNote'
+import { OriginField } from '../screens/OriginField'
 
 /**
  * Sửa thông tin chuyến (chỉ trưởng đoàn): tên, ngày đi/về, xuất phát, nơi đến, quỹ chung, quyền sửa lịch trình.
@@ -95,14 +96,10 @@ export function TripEdit() {
             {hidden} điểm dừng sau ngày {days} sẽ bị ẩn (không mất), kéo dài chuyến lại là hiện.
           </p>
         )}
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Xuất phát">
-            <input className={inputCls} value={origin} maxLength={80} onChange={(e) => setOrigin(e.target.value)} placeholder="Hà Nội" />
-          </Field>
-          <Field label="Nơi đến (không bắt buộc)">
-            <input className={inputCls} value={destination} maxLength={80} onChange={(e) => setDestination(e.target.value)} placeholder="Hà Giang" />
-          </Field>
-        </div>
+        <OriginField value={origin} onChange={setOrigin} />
+        <Field label="Nơi đến (không bắt buộc)">
+          <input className={inputCls} value={destination} maxLength={80} onChange={(e) => setDestination(e.target.value)} placeholder="Hà Giang" />
+        </Field>
         <label className="flex items-center justify-between gap-3 rounded-lg border border-edge bg-card px-4 py-3">
           <span className="flex flex-col">
             <span className="text-[15px] font-semibold">Dùng quỹ chung</span>

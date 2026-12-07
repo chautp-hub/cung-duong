@@ -52,6 +52,8 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
       medical: medical.blood || medical.allergies.trim() || medical.conditions.trim() || medical.meds.trim() ? { ...medical, allergies: medical.allergies.trim(), conditions: medical.conditions.trim(), meds: medical.meds.trim() } : null,
       license: p.license?.cls ? p.license : null,
       prefNote: p.prefNote.trim(),
+      home: p.home.trim(),
+      work: p.work.trim(),
     }
     saveProfile(uid, clean)
     goBack('/ca-nhan')
@@ -71,6 +73,15 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
         </Field>
         <Field label="Số điện thoại">
           <input className={inputCls} type="tel" inputMode="tel" value={p.phone} maxLength={20} onChange={(e) => set('phone', e.target.value)} placeholder="0912 345 678" />
+        </Field>
+      </Section>
+
+      <Section title="Địa chỉ" hint="Chọn nhanh làm nơi xuất phát khi tạo chuyến; chọn rồi thì cả đoàn thấy địa chỉ đó.">
+        <Field label="Nhà riêng">
+          <input className={inputCls} value={p.home} maxLength={120} onChange={(e) => set('home', e.target.value)} placeholder="12 Láng Hạ, Đống Đa, Hà Nội" autoComplete="street-address" />
+        </Field>
+        <Field label="Công ty">
+          <input className={inputCls} value={p.work} maxLength={120} onChange={(e) => set('work', e.target.value)} placeholder="Toà nhà ABC, Cầu Giấy, Hà Nội" />
         </Field>
       </Section>
 

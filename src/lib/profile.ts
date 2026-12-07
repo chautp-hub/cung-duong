@@ -42,9 +42,12 @@ export interface Profile {
   prefs: string[]
   prefNote: string
   avatar: AvatarLook | null
+  /** Địa chỉ nhà riêng, công ty: chọn nhanh làm nơi xuất phát khi tạo chuyến. Không chép vào member. */
+  home: string
+  work: string
 }
 
-export const EMPTY_PROFILE: Profile = { name: '', phone: '', bank: null, contacts: [], medical: null, license: null, prefs: [], prefNote: '', avatar: null }
+export const EMPTY_PROFILE: Profile = { name: '', phone: '', bank: null, contacts: [], medical: null, license: null, prefs: [], prefNote: '', avatar: null, home: '', work: '' }
 
 /** Sở thích chọn nhanh. `count` là cách gọi trong dòng tóm tắt của đoàn ("2 người ăn chay"); không có thì không đếm. */
 export const PREF_GROUPS: { id: string; label: string; items: { id: string; label: string; count?: string }[] }[] = [
@@ -148,6 +151,8 @@ export function readProfile(user: { profile?: unknown; emergencyPhone?: unknown 
     prefs: Array.isArray(p.prefs) ? (p.prefs as unknown[]).filter((x): x is string => typeof x === 'string' && PREF_INDEX.has(x)) : [],
     prefNote: str(p.prefNote, 200),
     avatar: a ? { color: str(a.color, 9) || null, photo: typeof a.photo === 'string' && a.photo.startsWith('data:image/') && a.photo.length < 40000 ? a.photo : null } : null,
+    home: str(p.home, 120),
+    work: str(p.work, 120),
   }
 }
 
