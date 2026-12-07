@@ -6,6 +6,12 @@ export interface Car {
   id: string
   name: string
   plate?: string
+  /** Kiểu thân xe (`BODY_TYPES`): Sedan, SUV… */
+  body?: string | null
+  /** Màu xe (id trong `CAR_COLORS`). */
+  color?: string | null
+  /** Công suất, mã lực (hp). */
+  power?: number | null
   /** Mức tiêu hao, lít/100 km. */
   fuel?: number | null
   /** Mức tiêu hao thực tế tính từ nhật ký đổ xăng (lít/100 km). */
@@ -20,6 +26,26 @@ export interface Car {
   odo?: number | null
   /** Mốc bảo dưỡng sắp tới, tính lại mỗi khi sửa sổ bảo dưỡng. */
   upcoming?: Upcoming[]
+}
+
+export const BODY_TYPES = ['Sedan', 'Hatchback', 'SUV', 'CUV', 'MPV', 'Bán tải', 'Van', 'Khác']
+
+/** Màu xe phổ biến; `hex` chỉ để vẽ chấm màu, là dữ liệu chứ không phải màu giao diện. */
+export const CAR_COLORS = [
+  { id: 'white', label: 'Trắng', hex: '#F4F4F1' },
+  { id: 'black', label: 'Đen', hex: '#1E1F21' },
+  { id: 'silver', label: 'Bạc', hex: '#BFC4C9' },
+  { id: 'gray', label: 'Xám', hex: '#6C7177' },
+  { id: 'red', label: 'Đỏ', hex: '#B0261C' },
+  { id: 'blue', label: 'Xanh', hex: '#1F4E8C' },
+  { id: 'brown', label: 'Nâu', hex: '#8C6B4A' },
+  { id: 'other', label: 'Khác', hex: '' },
+]
+export const carColor = (id?: string | null) => CAR_COLORS.find((c) => c.id === id) ?? null
+
+/** Dòng mô tả ngắn: "SUV · Trắng · 170 mã lực". */
+export function carSpecs(car: Pick<Car, 'body' | 'color' | 'power'>): string {
+  return [car.body, carColor(car.color)?.label, car.power ? `${car.power} mã lực` : null].filter(Boolean).join(' · ')
 }
 
 export const DEADLINES = [
