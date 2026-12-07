@@ -34,7 +34,7 @@ export function Members() {
 
   return (
     <>
-      <TopBar title="Thành viên" back=".." right={<span className="text-[13px] text-muted">{members.length} người · {vehicles.length} xe</span>} />
+      <TopBar title="Thành viên" back=".." right={<span className="text-[0.7647rem] text-muted">{members.length} người · {vehicles.length} xe</span>} />
 
       {!can.manage && (
         <LockNote
@@ -46,58 +46,58 @@ export function Members() {
       <>
       <Card className="flex items-center gap-2.5 py-2.5 pr-3 pl-4">
         <span className="flex flex-1 flex-col">
-          <span className="text-[12px] text-muted">Mã mời</span>
-          <span className="text-[18px] font-bold tracking-[0.12em]">{trip.inviteCode}</span>
+          <span className="text-[0.7059rem] text-muted">Mã mời</span>
+          <span className="text-[1.0588rem] font-bold tracking-[0.12em]">{trip.inviteCode}</span>
         </span>
         <button
           onClick={() => void navigator.clipboard.writeText(link).then(() => alert('Đã sao chép link mời'))}
-          className="h-10 rounded-[10px] border border-edge-strong bg-card px-3 text-[13px] font-semibold text-sign"
+          className="h-10 rounded-[10px] border border-edge-strong bg-card px-3 text-[0.7647rem] font-semibold text-sign"
         >
           Sao chép
         </button>
-        <button onClick={() => void share()} className="h-10 rounded-[10px] bg-road px-3 text-[13px] font-semibold text-white">
+        <button onClick={() => void share()} className="h-10 rounded-[10px] bg-road px-3 text-[0.7647rem] font-semibold text-white">
           Gửi Zalo
         </button>
       </Card>
-      <p className="-mt-1 m-0 text-[12.5px] text-muted">Người được mời mở link, nhập tên là vào được, không cần đăng ký.</p>
+      <p className="-mt-1 m-0 text-[0.7353rem] text-muted">Người được mời mở link, nhập tên là vào được, không cần đăng ký.</p>
       </>
       )}
 
       {prefSummary(members) && (
         <Card className="flex flex-col gap-0.5 px-4 py-3">
-          <span className="text-[13px] font-semibold text-muted">Cả đoàn lưu ý</span>
-          <span className="text-[15px] font-semibold">{prefSummary(members)}</span>
+          <span className="text-[0.7647rem] font-semibold text-muted">Cả đoàn lưu ý</span>
+          <span className="text-[0.8824rem] font-semibold">{prefSummary(members)}</span>
         </Card>
       )}
 
       {groups.map((g) => (
         <div key={g.key} className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between px-0.5">
-            <span className="display text-[20px] font-semibold text-ink">{g.title}</span>
-            {g.plate && <span className="display rounded-[3px] border-2 border-ink bg-card px-1.5 text-[15px] leading-tight font-semibold">{g.plate}</span>}
+            <span className="display text-[1.1765rem] font-semibold text-ink">{g.title}</span>
+            {g.plate && <span className="display rounded-[3px] border-2 border-ink bg-card px-1.5 text-[0.8824rem] leading-tight font-semibold">{g.plate}</span>}
           </div>
           <Card className="overflow-hidden">
-            {g.people.length === 0 && <p className="m-0 px-4 py-3 text-[13px] text-muted">Chưa có ai trên xe này</p>}
+            {g.people.length === 0 && <p className="m-0 px-4 py-3 text-[0.7647rem] text-muted">Chưa có ai trên xe này</p>}
             {g.people.map((m) => (
               <div key={m.id} className="border-b border-hairline last:border-b-0">
-                <button onClick={() => setEditing(editing === m.id ? null : m.id)} className="flex min-h-[52px] w-full items-center gap-3 px-4 py-1.5 text-left">
+                <button onClick={() => setEditing(editing === m.id ? null : m.id)} className="flex min-h-[3.0588rem] w-full items-center gap-3 px-4 py-1.5 text-left">
                   <Avatar name={m.name} id={m.id} look={m.avatar} />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-[14.5px] font-semibold">
+                    <span className="text-[0.8529rem] font-semibold">
                       {m.name}
                       {m.id === me?.id ? ' (bạn)' : ''}
                     </span>
-                    <span className={`text-[12px] ${m.bank ? 'text-muted' : 'font-medium text-amber-ink'}`}>
+                    <span className={`text-[0.7059rem] ${m.bank ? 'text-muted' : 'font-medium text-amber-ink'}`}>
                       {m.placeholder ? 'Không dùng app · ' : ''}
                       {m.bank ? `${bankName(m.bank.bin)} · ${m.bank.account}` : 'Chưa có TK nhận tiền'}
                     </span>
                     {(m.prefs?.length || m.prefNote) ? (
-                      <span className="text-[12px] text-muted">{[...(m.prefs ?? []).map(prefLabel), m.prefNote].filter(Boolean).join(' · ')}</span>
+                      <span className="text-[0.7059rem] text-muted">{[...(m.prefs ?? []).map(prefLabel), m.prefNote].filter(Boolean).join(' · ')}</span>
                     ) : null}
                   </span>
-                  {m.license && <span className="rounded-full border border-edge-strong px-2 py-0.5 text-[11.5px] font-semibold" title="Hạng bằng lái">Lái {m.license.replace(' (cũ)', '')}</span>}
+                  {m.license && <span className="rounded-full border border-edge-strong px-2 py-0.5 text-[0.6765rem] font-semibold" title="Hạng bằng lái">Lái {m.license.replace(' (cũ)', '')}</span>}
                   {ROLE_LABEL[m.role] && (
-                    <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${m.role === 'leader' ? 'bg-road-soft text-sign' : 'bg-amber-soft text-amber-ink'}`}>
+                    <span className={`rounded-full px-2.5 py-1 text-[0.6765rem] font-semibold ${m.role === 'leader' ? 'bg-road-soft text-sign' : 'bg-amber-soft text-amber-ink'}`}>
                       {ROLE_LABEL[m.role]}
                     </span>
                   )}
@@ -113,10 +113,10 @@ export function Members() {
       <VehicleEditor />
 
       <Card className="flex flex-col">
-        <label className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2">
+        <label className="flex min-h-[3.0588rem] items-center justify-between gap-3 px-4 py-2">
           <span className="flex flex-col">
-            <span className="text-[14px] font-semibold">Thành viên được sửa lịch trình</span>
-            <span className="text-[12px] text-muted">{trip.membersCanEditPlan ? 'Đang bật · ai cũng thêm, sửa điểm dừng' : 'Đang tắt · chỉ trưởng đoàn sửa'}</span>
+            <span className="text-[0.8235rem] font-semibold">Thành viên được sửa lịch trình</span>
+            <span className="text-[0.7059rem] text-muted">{trip.membersCanEditPlan ? 'Đang bật · ai cũng thêm, sửa điểm dừng' : 'Đang tắt · chỉ trưởng đoàn sửa'}</span>
           </span>
           <input
             type="checkbox"
@@ -142,7 +142,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
   const [phone, setPhone] = useState(m.phone ?? '')
 
   if (!canEdit) {
-    return <p className="m-0 px-4 pb-3 text-[13px] text-muted">Chỉ {m.name} hoặc trưởng đoàn sửa được thông tin này.</p>
+    return <p className="m-0 px-4 pb-3 text-[0.7647rem] text-muted">Chỉ {m.name} hoặc trưởng đoàn sửa được thông tin này.</p>
   }
 
   function save() {
@@ -162,7 +162,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
       </Field>
       {vehicles.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[14px] font-medium text-muted">Đi xe</span>
+          <span className="text-[0.8235rem] font-medium text-muted">Đi xe</span>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Đi xe">
             {[{ id: '', name: 'Chưa xếp' }, ...vehicles].map((v) => (
               <Chip key={v.id} active={(m.vehicleId ?? '') === v.id} onClick={() => can.manage && update(path(`members/${m.id}`), { vehicleId: v.id || null })}>
@@ -179,7 +179,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
       <input className={inputCls} placeholder="Tên chủ tài khoản (không dấu)" value={holder} onChange={(e) => setHolder(e.target.value)} aria-label="Tên chủ tài khoản" />
       {isLeader && can.manage && m.role !== 'leader' && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[14px] font-medium text-muted">Vai trò</span>
+          <span className="text-[0.8235rem] font-medium text-muted">Vai trò</span>
           <Segmented<Role>
             value={m.role}
             onChange={(role) => {
@@ -235,15 +235,15 @@ function VehicleEditor() {
   const unused = myCars.data.filter((c) => !vehicles.some((v) => v.carId === c.id))
   return (
     <Card className="flex flex-col gap-2.5 p-4">
-      <span className="text-[15px] font-bold">Xe</span>
-      <span className="-mt-1.5 text-[12.5px] text-muted">Thêm xe để chia tiền xăng, phí đường theo xe. Bấm vào từng người để xếp xe.</span>
+      <span className="text-[0.8824rem] font-bold">Xe</span>
+      <span className="-mt-1.5 text-[0.7353rem] text-muted">Thêm xe để chia tiền xăng, phí đường theo xe. Bấm vào từng người để xếp xe.</span>
       {vehicles.map((v) => (
-        <div key={v.id} className="flex items-center justify-between text-[14px]">
+        <div key={v.id} className="flex items-center justify-between text-[0.8235rem]">
           <span>
             <b>{v.name}</b> {v.plate && <span className="text-muted">· {v.plate}</span>}
             {v.fuel ? <span className="text-muted"> · {v.fuel.toLocaleString('vi-VN')} l/100 km</span> : null}
           </span>
-          <button className="text-[13px] font-semibold text-danger" onClick={() => confirm(`Xoá ${v.name}?`) && remove(path(`vehicles/${v.id}`))}>
+          <button className="text-[0.7647rem] font-semibold text-danger" onClick={() => confirm(`Xoá ${v.name}?`) && remove(path(`vehicles/${v.id}`))}>
             Xoá
           </button>
         </div>
@@ -257,7 +257,7 @@ function VehicleEditor() {
               onClick={() =>
                 setAt(path(`vehicles/${newId(path('vehicles'))}`), { name: c.name, plate: c.plate ?? '', fuel: c.fuelReal ?? c.fuel ?? null, carId: c.id })
               }
-              className="h-10 rounded-full border border-edge-strong bg-card px-3.5 text-[14px] font-semibold text-sign"
+              className="h-10 rounded-full border border-edge-strong bg-card px-3.5 text-[0.8235rem] font-semibold text-sign"
             >
               + {c.name}
               {c.plate ? ` · ${c.plate}` : ''}
@@ -296,7 +296,7 @@ function FromProfile({ onDone }: { onDone: () => void }) {
   if (!me || choice.loading) return null
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="self-start text-[14px] font-semibold text-sign">
+      <button type="button" onClick={() => setOpen(true)} className="self-start text-[0.8235rem] font-semibold text-sign">
         Lấy thông tin từ hồ sơ cá nhân
       </button>
     )

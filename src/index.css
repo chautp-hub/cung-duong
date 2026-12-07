@@ -8,6 +8,19 @@
  * Chữ Barlow vẽ theo biển báo đường cao tốc; bản Condensed cho tiêu đề và con số.
  */
 @theme {
+  /*
+   * Gốc cỡ chữ là 17px (cỡ chữ thân của iOS) để trên iPhone theo được cỡ chữ người dùng chọn trong Cài đặt
+   * (-apple-system-body bên dưới). Mọi cỡ chữ, chiều cao viết bằng rem (= px / 17); khoảng cách của Tailwind
+   * tính lại theo gốc 17 để mặc định vẫn đúng từng px như trước, và giãn theo khi chữ to lên.
+   */
+  --spacing: calc(4rem / 17);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --container-md: 448px;
+  --container-xl: 576px;
   --font-sans: 'Barlow', system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
 
@@ -17,6 +30,8 @@
   --color-muted: #626b73;
   --color-edge: #d6dbdf;
   --color-edge-strong: #bfc7ce;
+  /* Viền ô nhập: ≥ 3:1 trên nền trắng để thấy được ô ngoài nắng (WCAG 1.4.11). */
+  --color-field: #8a949e;
   --color-hairline: #e7eaec;
 
   --color-road: #2b3036;
@@ -50,6 +65,7 @@
   --color-muted: #586a60;
   --color-edge: #cfdbd3;
   --color-edge-strong: #b3c5b9;
+  --color-field: #829589;
   --color-hairline: #e1e9e3;
 
   --color-road: #1e3b2e;
@@ -69,9 +85,20 @@ html {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 17px;
   font-feature-settings: 'tnum' 1;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Chỉ iPhone, iPad: lấy cỡ chữ theo Cài đặt › Màn hình & Độ sáng › Cỡ chữ (và Trợ năng › Chữ lớn hơn). */
+@supports (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+    font-family: var(--font-sans);
+    font-feature-settings: 'tnum' 1;
+  }
 }
 
 body {
@@ -98,10 +125,10 @@ input[type='time']::-webkit-date-and-time-value {
 
 @layer components {
   .btn-primary {
-    @apply flex h-[52px] w-full items-center justify-center rounded-lg border-0 bg-road text-[17px] font-semibold text-white disabled:opacity-45;
+    @apply flex h-[3.0588rem] w-full items-center justify-center rounded-lg border-0 bg-road text-[1rem] font-semibold text-white disabled:opacity-45;
   }
   .btn-secondary {
-    @apply flex h-[52px] w-full items-center justify-center rounded-lg border border-edge-strong bg-card text-[17px] font-semibold text-ink disabled:opacity-45;
+    @apply flex h-[3.0588rem] w-full items-center justify-center rounded-lg border border-edge-strong bg-card text-[1rem] font-semibold text-ink disabled:opacity-45;
   }
   .display {
     font-family: var(--font-display);

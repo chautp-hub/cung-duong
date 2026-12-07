@@ -46,20 +46,20 @@ export function PlaceSearch({ initial = '', near, onPick, autoFocus }: { initial
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
       />
-      {failed && <span className="text-[12px] text-muted">Không tìm được lúc này. Thử dán link Google Maps hoặc chạm trên bản đồ.</span>}
-      {!failed && busy && !shown && <span className="text-[12px] text-muted">Đang tìm…</span>}
-      {!failed && shown && shown.length === 0 && <span className="text-[12px] text-muted">Không thấy. Thử tên khác, dán link Google Maps hoặc chạm trên bản đồ.</span>}
+      {failed && <span className="text-[0.7059rem] text-muted">Không tìm được lúc này. Thử dán link Google Maps hoặc chạm trên bản đồ.</span>}
+      {!failed && busy && !shown && <span className="text-[0.7059rem] text-muted">Đang tìm…</span>}
+      {!failed && shown && shown.length === 0 && <span className="text-[0.7059rem] text-muted">Không thấy. Thử tên khác, dán link Google Maps hoặc chạm trên bản đồ.</span>}
       {shown && shown.length > 0 && (
         <ul role="listbox" aria-label="Gợi ý địa điểm" className="m-0 list-none overflow-hidden rounded-xl border border-edge bg-card p-0">
           {shown.slice(0, 5).map((s) => (
             <li key={s.id} role="option" aria-selected={false}>
               <button type="button" onClick={() => onPick(s)} className="flex w-full flex-col border-b border-hairline px-3.5 py-2.5 text-left">
-                <span className="text-[14.5px] font-semibold">{s.name}</span>
-                {s.address && <span className="truncate text-[12px] text-muted">{s.address}</span>}
+                <span className="text-[0.8529rem] font-semibold">{s.name}</span>
+                {s.address && <span className="truncate text-[0.7059rem] text-muted">{s.address}</span>}
               </button>
             </li>
           ))}
-          <li className="px-3.5 py-1 text-right text-[10.5px] text-muted">© OpenStreetMap</li>
+          <li className="px-3.5 py-1 text-right text-[0.6176rem] text-muted">© OpenStreetMap</li>
         </ul>
       )}
     </div>

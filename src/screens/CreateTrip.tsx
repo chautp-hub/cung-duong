@@ -77,12 +77,12 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
       {source && <CopyCard source={source} pick={pick} setPick={setPick} days={days} />}
       {template && (
         <Card className="flex flex-col gap-0.5 border-sign/40 p-4">
-          <span className="text-[13px] font-semibold tracking-wide text-sign uppercase">Theo lịch trình</span>
-          <span className="display text-[20px] font-semibold">{template.title}</span>
-          <span className="text-[14px] text-muted">
+          <span className="text-[0.7647rem] font-semibold tracking-wide text-sign uppercase">Theo lịch trình</span>
+          <span className="display text-[1.1765rem] font-semibold">{template.title}</span>
+          <span className="text-[0.8235rem] text-muted">
             {template.stops.length} điểm dừng trong {span} ngày được chép vào chuyến. Bạn sửa, thêm, bớt thoải mái sau khi tạo.
           </span>
-          {days < span && days >= 1 && <span className="text-[14px] font-semibold text-amber-ink">Chuyến ngắn hơn lịch trình: điểm dừng sau ngày {days} sẽ không được chép.</span>}
+          {days < span && days >= 1 && <span className="text-[0.8235rem] font-semibold text-amber-ink">Chuyến ngắn hơn lịch trình: điểm dừng sau ngày {days} sẽ không được chép.</span>}
         </Card>
       )}
       <form
@@ -119,7 +119,7 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
             <input type="date" className={inputCls} value={endDate} min={startDate} onChange={(e) => setEnd(e.target.value)} />
           </Field>
         </div>
-        {days < 1 && <p className="m-0 text-[13px] text-danger">Ngày về phải sau ngày đi.</p>}
+        {days < 1 && <p className="m-0 text-[0.7647rem] text-danger">Ngày về phải sau ngày đi.</p>}
         <OriginField value={origin} onChange={setOrigin} />
         <Field label="Nơi đến (không bắt buộc)">
           <input className={inputCls} value={destination} maxLength={80} onChange={(e) => setDestination(e.target.value)} placeholder="Hà Giang" />
@@ -130,8 +130,8 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
         <ShareChoices choice={choice} />
         <label className="flex items-center justify-between gap-3 rounded-2xl border border-edge bg-card px-4 py-3">
           <span className="flex flex-col">
-            <span className="text-[15px] font-semibold">Dùng quỹ chung</span>
-            <span className="text-[12.5px] text-muted">Mọi người góp trước, chi từ quỹ. Bạn giữ quỹ, đổi thủ quỹ sau được.</span>
+            <span className="text-[0.8824rem] font-semibold">Dùng quỹ chung</span>
+            <span className="text-[0.7353rem] text-muted">Mọi người góp trước, chi từ quỹ. Bạn giữ quỹ, đổi thủ quỹ sau được.</span>
           </span>
           <input type="checkbox" checked={useFund} onChange={(e) => setUseFund(e.target.checked)} className="size-5.5 accent-road" />
         </label>
@@ -156,14 +156,14 @@ function CopyCard({ source, pick, setPick, days }: { source: Source; pick: { pla
   ]
   return (
     <Card className="flex flex-col gap-2 border-sign/40 p-4">
-      <span className="text-[13px] font-semibold text-sign">Chép từ chuyến cũ</span>
-      <span className="display text-[20px] leading-tight font-semibold">{source.trip.name}</span>
+      <span className="text-[0.7647rem] font-semibold text-sign">Chép từ chuyến cũ</span>
+      <span className="display text-[1.1765rem] leading-tight font-semibold">{source.trip.name}</span>
       <div className="flex flex-col">
         {rows.map((r) => (
           <label key={r.key} className="flex items-center justify-between gap-3 border-t border-hairline py-2.5 first:border-t-0">
             <span className="flex flex-col">
-              <span className="text-[15px] font-semibold">{r.label}</span>
-              <span className="text-[13px] text-muted">{r.sub}</span>
+              <span className="text-[0.8824rem] font-semibold">{r.label}</span>
+              <span className="text-[0.7647rem] text-muted">{r.sub}</span>
             </span>
             <input
               type="checkbox"
@@ -175,9 +175,9 @@ function CopyCard({ source, pick, setPick, days }: { source: Source; pick: { pla
           </label>
         ))}
       </div>
-      <span className="text-[13px] text-muted">Không chép thành viên, chi phí, quỹ, ảnh. Mã mời mới, mời lại đoàn sau khi tạo.</span>
+      <span className="text-[0.7647rem] text-muted">Không chép thành viên, chi phí, quỹ, ảnh. Mã mời mới, mời lại đoàn sau khi tạo.</span>
       {pick.plan && days >= 1 && days < span && (
-        <span className="text-[14px] font-semibold text-amber-ink">Chuyến mới ngắn hơn: điểm dừng sau ngày {days} sẽ không được chép.</span>
+        <span className="text-[0.8235rem] font-semibold text-amber-ink">Chuyến mới ngắn hơn: điểm dừng sau ngày {days} sẽ không được chép.</span>
       )}
     </Card>
   )

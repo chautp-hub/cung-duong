@@ -44,18 +44,18 @@ export function Join() {
 
   return (
     <Screen>
-      <div className="-mx-5 -mt-[max(env(safe-area-inset-top),2.5rem)] flex flex-1 flex-col bg-road text-white">
-        <div className="flex flex-1 flex-col justify-end gap-3 px-5 pt-[max(env(safe-area-inset-top),2.5rem)] pb-7">
+      <div className="-mx-5 -mt-[max(env(safe-area-inset-top),2.3529rem)] flex flex-1 flex-col bg-road text-white">
+        <div className="flex flex-1 flex-col justify-end gap-3 px-5 pt-[max(env(safe-area-inset-top),2.3529rem)] pb-7">
           <Logo />
-          <p className="m-0 mt-2 text-[17px] text-white/75">Bạn được mời tham gia chuyến đi</p>
+          <p className="m-0 mt-2 text-[1rem] text-white/75">Bạn được mời tham gia chuyến đi</p>
           {invite ? (
             <span className="block rounded-lg bg-sign p-1">
-              <span className="display block rounded-md border-2 border-white px-4 py-3 text-[30px] leading-tight font-semibold">{invite.tripName}</span>
+              <span className="display block rounded-md border-2 border-white px-4 py-3 text-[1.7647rem] leading-tight font-semibold">{invite.tripName}</span>
             </span>
           ) : (
-            <p className="display m-0 text-[34px] font-bold tracking-[0.12em]">{code.toUpperCase()}</p>
+            <p className="display m-0 text-[2rem] font-bold tracking-[0.12em]">{code.toUpperCase()}</p>
           )}
-          {invite === null && <p className="m-0 text-[15px] text-line">Mã mời không đúng hoặc chuyến đã bị xoá. Hỏi lại người mời nhé.</p>}
+          {invite === null && <p className="m-0 text-[0.8824rem] text-line">Mã mời không đúng hoặc chuyến đã bị xoá. Hỏi lại người mời nhé.</p>}
         </div>
         <div className="road-line" />
       </div>
@@ -82,7 +82,7 @@ export function Join() {
               <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Dũng" autoFocus />
             </Field>
             <ShareChoices choice={choice} />
-            {error && <p className="m-0 text-[13px] text-danger">{error}</p>}
+            {error && <p className="m-0 text-[0.7647rem] text-danger">{error}</p>}
             <button className="btn-primary" disabled={!name.trim() || busy}>
               {busy ? 'Đang vào…' : 'Vào chuyến'}
             </button>

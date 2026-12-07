@@ -20,21 +20,21 @@ export function Home() {
   if (!user) {
     return (
       <main className="flex min-h-dvh flex-col bg-road text-white">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-end gap-3 px-6 pt-[max(env(safe-area-inset-top),2.5rem)] pb-8">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-end gap-3 px-6 pt-[max(env(safe-area-inset-top),2.3529rem)] pb-8">
           <Logo size={64} />
-          <h1 className="display m-0 mt-3 text-[56px] leading-[0.95] font-bold">Cung đường</h1>
-          <p className="display m-0 text-[24px] font-medium text-line">Cuộc đời là những chuyến đi</p>
-          <p className="m-0 mt-3 text-[17px] leading-relaxed text-white/75">
+          <h1 className="display m-0 mt-3 text-[3.2941rem] leading-[0.95] font-bold">Cung đường</h1>
+          <p className="display m-0 text-[1.4118rem] font-medium text-line">Cuộc đời là những chuyến đi</p>
+          <p className="m-0 mt-3 text-[1rem] leading-relaxed text-white/75">
             Lên lịch trình, ghi chi tiêu và chia tiền cho cả đoàn. Về nhà là biết ai chuyển cho ai bao nhiêu.
           </p>
         </div>
         <div className="road-line" />
-        <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-6 pt-6 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-6 pt-6 pb-[max(env(safe-area-inset-bottom),1.4118rem)]">
           <InstallPill inline />
           <button onClick={() => void signInWithGoogle()} className="btn-primary bg-white! text-road!">
             Đăng nhập bằng Google
           </button>
-          <p className="m-0 text-center text-[15px] text-white/70">Được bạn mời? Mở link mời để vào thẳng chuyến đi.</p>
+          <p className="m-0 text-center text-[0.8824rem] text-white/70">Được bạn mời? Mở link mời để vào thẳng chuyến đi.</p>
         </div>
       </main>
     )
@@ -43,17 +43,17 @@ export function Home() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="bg-road text-white">
-        <div className="mx-auto flex max-w-md flex-col gap-4 px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-6">
+        <div className="mx-auto flex max-w-md flex-col gap-4 px-5 pt-[max(env(safe-area-inset-top),1.1765rem)] pb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Logo size={34} />
               <span className="flex flex-col">
-                <span className="display text-[22px] leading-tight font-semibold">Cung đường</span>
-                <span className="text-[13px] leading-tight text-line">Cuộc đời là những chuyến đi</span>
+                <span className="display text-[1.2941rem] leading-tight font-semibold">Cung đường</span>
+                <span className="text-[0.7647rem] leading-tight text-line">Cuộc đời là những chuyến đi</span>
               </span>
             </div>
           </div>
-          <h1 className="display m-0 text-[36px] leading-tight font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
+          <h1 className="display m-0 text-[2.1176rem] leading-tight font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
         </div>
         <div className="road-line" />
       </header>
@@ -132,9 +132,9 @@ function TripList({ uid }: { uid: string }) {
     <div className="flex flex-col gap-5">
       {groups.map((g) => (
         <section key={g.phase} className="flex flex-col gap-2.5" aria-label={g.label}>
-          <h2 className="display m-0 flex items-baseline gap-2 text-[22px] font-semibold">
+          <h2 className="display m-0 flex items-baseline gap-2 text-[1.2941rem] font-semibold">
             {g.label}
-            <span className="text-[15px] font-medium text-muted">{g.trips.length}</span>
+            <span className="text-[0.8824rem] font-medium text-muted">{g.trips.length}</span>
           </h2>
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {g.trips.map((t) => (
@@ -160,9 +160,9 @@ function TripSign({ trip: t, phase }: { trip: Trip; phase: TripPhase }) {
       <Link to={`/t/${t.id}`} className={`block rounded-lg p-1 ${bg} ${cancelled ? 'opacity-70' : ''}`}>
         <span className="flex items-center gap-3 rounded-md border-2 border-white px-4 py-3 text-white">
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className={`display truncate text-[24px] leading-tight font-semibold ${cancelled ? 'line-through decoration-2' : ''}`}>{t.name}</span>
-            {route && <span className="truncate text-[15px] text-white/90">{route}</span>}
-            <span className="text-[14.5px] text-white/80">
+            <span className={`display truncate text-[1.4118rem] leading-tight font-semibold ${cancelled ? 'line-through decoration-2' : ''}`}>{t.name}</span>
+            {route && <span className="truncate text-[0.8824rem] text-white/90">{route}</span>}
+            <span className="text-[0.8529rem] text-white/80">
               {dateRange(t.startDate, t.endDate)}
               {cancelled ? ' · đã huỷ' : settled ? ' · đã tất toán' : ''}
             </span>
@@ -204,7 +204,7 @@ function JoinByCode() {
 
 export function Screen({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-[max(env(safe-area-inset-top),2.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-[max(env(safe-area-inset-top),2.3529rem)] pb-[max(env(safe-area-inset-bottom),1.4118rem)]">
       {children}
     </main>
   )
@@ -228,8 +228,8 @@ function SetupNotice() {
   return (
     <Screen>
       <Logo />
-      <h1 className="m-0 text-2xl font-bold">Chưa kết nối Firebase</h1>
-      <p className="m-0 text-[15px] leading-relaxed text-muted">
+      <h1 className="m-0 text-[1.4118rem] font-bold">Chưa kết nối Firebase</h1>
+      <p className="m-0 text-[0.8824rem] leading-relaxed text-muted">
         Sao chép <code>.env.example</code> thành <code>.env.local</code> rồi điền cấu hình từ Firebase Console, hoặc
         đặt <code>VITE_USE_EMULATORS=true</code> và chạy <code>npm run emulators</code>.
       </p>

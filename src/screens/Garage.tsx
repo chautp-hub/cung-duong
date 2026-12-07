@@ -19,7 +19,7 @@ const dmy = (date: string) => date.split('-').reverse().join('/')
 
 /** Biển số kiểu biển thật: viền đen, nền trắng. */
 export function Plate({ plate }: { plate: string }) {
-  return <span className="display shrink-0 rounded-[3px] border-2 border-ink bg-card px-1.5 text-[15px] leading-tight font-semibold text-ink">{plate}</span>
+  return <span className="display shrink-0 rounded-[3px] border-2 border-ink bg-card px-1.5 text-[0.8824rem] leading-tight font-semibold text-ink">{plate}</span>
 }
 
 export function Garage() {
@@ -49,7 +49,7 @@ export function Garage() {
       ) : (
         <>
           <TopBar title="Xe của tôi" back="/ca-nhan" />
-          <p className="-mt-2 m-0 text-[15px] text-muted">
+          <p className="-mt-2 m-0 text-[0.8824rem] text-muted">
             Lưu hạn đăng kiểm, bảo hiểm để app nhắc trước {REMIND_DAYS} ngày. Khi tạo chuyến, chọn xe ở đây cho nhanh.
           </p>
           {!cars.loading && list.length === 0 && <Empty title="Chưa có xe nào">Thêm xe để không lỡ hạn đăng kiểm.</Empty>}
@@ -72,9 +72,9 @@ function CarCard({ car, onEdit }: { car: Car; onEdit: () => void }) {
     <Card className="overflow-hidden">
       <div className="flex items-center gap-3 px-4 pt-3 pb-2">
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="display truncate text-[22px] leading-tight font-semibold">{car.name}</span>
+          <span className="display truncate text-[1.2941rem] leading-tight font-semibold">{car.name}</span>
           {(carSpecs(car) || car.fuelReal || car.fuel) && (
-            <span className="text-[13.5px] text-muted">
+            <span className="text-[0.7941rem] text-muted">
               {carColor(car.color)?.hex && <ColorDot hex={carColor(car.color)!.hex} className="mr-1.5 align-[-2px]" />}
               {[
                 carSpecs(car),
@@ -95,27 +95,27 @@ function CarCard({ car, onEdit }: { car: Car; onEdit: () => void }) {
           const tone = left < 0 ? 'text-danger' : left <= REMIND_DAYS ? 'text-amber-ink' : 'text-muted'
           return (
             <div key={d.key} className="flex items-baseline justify-between gap-3 border-t border-hairline px-4 py-2.5">
-              <dt className="text-[15px]">{d.label}</dt>
-              <dd className="m-0 text-right text-[14px]">
+              <dt className="text-[0.8824rem]">{d.label}</dt>
+              <dd className="m-0 text-right text-[0.8235rem]">
                 <span className="font-semibold">{dmy(date)}</span> <span className={`${tone} ${left <= REMIND_DAYS ? 'font-semibold' : ''}`}>· {dueText(left)}</span>
               </dd>
             </div>
           )
         })}
       </dl>
-      <Link to={`/xe/${car.id}`} className="flex min-h-[52px] items-center gap-3 border-t border-hairline px-4 py-2">
+      <Link to={`/xe/${car.id}`} className="flex min-h-[3.0588rem] items-center gap-3 border-t border-hairline px-4 py-2">
         <span className="flex flex-1 flex-col">
-          <span className="text-[15px] font-semibold">Sổ bảo dưỡng, đổ xăng</span>
-          <span className="text-[13.5px] text-muted">{car.odo ? `Đồng hồ ${formatKm(car.odo)}` : 'Ghi lại các lần bảo dưỡng, sửa chữa, đổ xăng'}</span>
+          <span className="text-[0.8824rem] font-semibold">Sổ bảo dưỡng, đổ xăng</span>
+          <span className="text-[0.7941rem] text-muted">{car.odo ? `Đồng hồ ${formatKm(car.odo)}` : 'Ghi lại các lần bảo dưỡng, sửa chữa, đổ xăng'}</span>
         </span>
         <span className="text-muted">›</span>
       </Link>
       <div className="flex border-t border-hairline">
-        <button type="button" onClick={onEdit} className="h-12 flex-1 text-[15px] font-semibold text-sign">
+        <button type="button" onClick={onEdit} className="h-12 flex-1 text-[0.8824rem] font-semibold text-sign">
           Sửa
         </button>
         {has && (
-          <button type="button" onClick={() => void addToCalendar(car)} className="h-12 flex-1 border-l border-hairline text-[15px] font-semibold text-sign">
+          <button type="button" onClick={() => void addToCalendar(car)} className="h-12 flex-1 border-l border-hairline text-[0.8824rem] font-semibold text-sign">
             Thêm nhắc vào lịch
           </button>
         )}
@@ -193,7 +193,7 @@ function CarForm({ uid, car, onDone }: { uid: string; car?: Car; onDone: () => v
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-medium text-muted">Loại xe</span>
+        <span className="text-[0.8235rem] font-medium text-muted">Loại xe</span>
         <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Loại xe">
           {BODY_TYPES.map((b) => (
             <Chip key={b} block active={body === b} onClick={() => setBody(body === b ? '' : b)}>
@@ -204,7 +204,7 @@ function CarForm({ uid, car, onDone }: { uid: string; car?: Car; onDone: () => v
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-medium text-muted">Màu xe</span>
+        <span className="text-[0.8235rem] font-medium text-muted">Màu xe</span>
         <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Màu xe">
           {CAR_COLORS.map((c) => (
             <Chip key={c.id} block active={color === c.id} onClick={() => setColor(color === c.id ? '' : c.id)}>
@@ -227,14 +227,14 @@ function CarForm({ uid, car, onDone }: { uid: string; car?: Car; onDone: () => v
       </div>
 
       <section className="flex flex-col gap-1.5" aria-label="Hạn giấy tờ">
-        <span className="text-[14px] font-medium text-muted">Ngày hết hạn (app nhắc trước {REMIND_DAYS} ngày)</span>
+        <span className="text-[0.8235rem] font-medium text-muted">Ngày hết hạn (app nhắc trước {REMIND_DAYS} ngày)</span>
         <Card className="overflow-hidden">
           {DEADLINES.map((d) => (
-            <label key={d.key} className="grid min-h-[54px] grid-cols-[minmax(0,1fr)_9rem] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
-              <span className="text-[15px] font-medium">{d.label}</span>
+            <label key={d.key} className="grid min-h-[3.1765rem] grid-cols-[minmax(0,1fr)_8.4706rem] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
+              <span className="text-[0.8824rem] font-medium">{d.label}</span>
               <input
                 type="date"
-                className="h-10 w-full min-w-0 rounded-lg border border-edge-strong bg-card px-2.5 text-[15px] text-ink outline-none focus:border-road"
+                className="h-11 w-full min-w-0 rounded-lg border border-field bg-card px-2.5 text-[0.8824rem] text-ink outline-none focus:border-road"
                 value={dates[d.key]}
                 onChange={(e) => setDates({ ...dates, [d.key]: e.target.value })}
                 aria-label={`${d.label} hết hạn`}
@@ -275,14 +275,14 @@ export function CarReminders({ uid }: { uid: string }) {
     <Link to={list.length === 1 && list[0].key.startsWith('service-') ? `/xe/${list[0].carId}` : '/xe'} className="flex flex-col overflow-hidden rounded-lg border-2 border-amber bg-amber-soft">
       {list.map((r: Reminder) => (
         <span key={`${r.carId}-${r.key}`} className="flex items-center gap-3 border-b border-amber/40 px-4 py-2.5 last:border-b-0">
-          <span className={`display flex size-9 shrink-0 items-center justify-center rounded-full text-[17px] font-bold text-white ${(r.daysLeft ?? 0) < 0 || (r.kmLeft ?? 0) < 0 ? 'bg-danger' : 'bg-amber-ink'}`} aria-hidden="true">
+          <span className={`display flex size-9 shrink-0 items-center justify-center rounded-full text-[1rem] font-bold text-white ${(r.daysLeft ?? 0) < 0 || (r.kmLeft ?? 0) < 0 ? 'bg-danger' : 'bg-amber-ink'}`} aria-hidden="true">
             !
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-semibold text-ink">
+            <span className="text-[0.8824rem] font-semibold text-ink">
               {r.label} {reminderText(r)}
             </span>
-            <span className="truncate text-[13.5px] text-amber-ink">
+            <span className="truncate text-[0.7941rem] text-amber-ink">
               {r.carName}
               {r.plate ? ` · ${r.plate}` : ''}
               {r.date ? ` · ${dmy(r.date)}` : ''}

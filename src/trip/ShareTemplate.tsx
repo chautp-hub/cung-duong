@@ -20,12 +20,12 @@ export function ShareTemplate({ stops, days }: { stops: Stop[]; days: DayDoc[] }
     <>
       <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-3 rounded-lg border border-edge bg-card px-4 py-3 text-left">
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[16px] font-semibold">{live ? 'Đã chia sẻ lên Khám phá' : 'Chia sẻ lên Khám phá'}</span>
-          <span className="text-[13.5px] text-muted">
+          <span className="text-[0.9412rem] font-semibold">{live ? 'Đã chia sẻ lên Khám phá' : 'Chia sẻ lên Khám phá'}</span>
+          <span className="text-[0.7941rem] text-muted">
             {live ? `${live.copies ? `${live.copies} đoàn đã chép · ` : ''}Bấm để cập nhật hoặc gỡ xuống` : 'Để đoàn khác chép lịch trình này. Không kèm chi phí, thành viên.'}
           </span>
         </span>
-        <span className="text-[20px] text-muted" aria-hidden="true">›</span>
+        <span className="text-[1.1765rem] text-muted" aria-hidden="true">›</span>
       </button>
       {open && (
         <ShareSheet
@@ -79,8 +79,8 @@ function ShareSheet({
   return (
     <BottomSheet title="Chia sẻ lịch trình" onClose={onClose}>
       <div className="flex flex-col gap-1">
-        <h2 className="display m-0 text-[24px] font-bold">{live ? 'Cập nhật lịch trình đã chia sẻ' : 'Chia sẻ lên Khám phá'}</h2>
-        <p className="m-0 text-[14px] text-muted">
+        <h2 className="display m-0 text-[1.4118rem] font-bold">{live ? 'Cập nhật lịch trình đã chia sẻ' : 'Chia sẻ lên Khám phá'}</h2>
+        <p className="m-0 text-[0.8235rem] text-muted">
           Mọi người dùng Cung đường sẽ xem được {count} điểm dừng: giờ, tên, vị trí và ghi chú. Chi phí, thành viên, ảnh, vị trí đoàn xe không được chia sẻ.
         </p>
       </div>
@@ -99,7 +99,7 @@ function ShareSheet({
           placeholder="Hợp xe gì, nên đi mùa nào, đoạn nào cần chú ý…"
         />
       </Field>
-      <p className="m-0 text-[13.5px] text-muted">Ghi chú trong điểm dừng cũng được chia sẻ. Xoá số điện thoại, mã đặt phòng trước khi đăng.</p>
+      <p className="m-0 text-[0.7941rem] text-muted">Ghi chú trong điểm dừng cũng được chia sẻ. Xoá số điện thoại, mã đặt phòng trước khi đăng.</p>
       <button type="button" className="btn-primary" disabled={!ok} onClick={() => onPublish({ title: title.trim(), region: region.trim(), summary: summary.trim() })}>
         {live ? 'Cập nhật' : 'Chia sẻ'}
       </button>

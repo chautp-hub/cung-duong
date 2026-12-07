@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { useGoBack } from './useGoBack'
@@ -38,7 +38,7 @@ export function TopBar({ title, back, right }: { title: ReactNode; back?: string
           </svg>
         </button>
       )}
-      <h1 className="display m-0 min-w-0 flex-1 truncate text-[28px] leading-tight font-bold">{title}</h1>
+      <h1 className="display m-0 min-w-0 flex-1 truncate text-[1.6471rem] leading-tight font-bold">{title}</h1>
       {right}
     </div>
   )
@@ -51,9 +51,9 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-[14px] font-medium text-muted">{label}</span>
+      <span className="text-[0.8235rem] font-medium text-muted">{label}</span>
       {children}
-      {hint && <span className="text-[13px] text-muted">{hint}</span>}
+      {hint && <span className="text-[0.7647rem] text-muted">{hint}</span>}
     </label>
   )
 }
@@ -69,7 +69,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
           aria-checked={value === o.value}
           disabled={o.disabled}
           onClick={() => onChange(o.value)}
-          className={`h-9 rounded-md text-[14px] font-semibold disabled:opacity-40 ${value === o.value ? 'bg-road text-white' : 'text-muted'}`}
+          className={`h-11 rounded-md text-[0.8235rem] font-semibold disabled:opacity-40 ${value === o.value ? 'bg-road text-white' : 'text-muted'}`}
         >
           {o.label}
         </button>
@@ -85,7 +85,7 @@ export function Chip({ active, onClick, children, block }: { active: boolean; on
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`${block ? 'flex min-h-10 w-full min-w-0 items-center justify-center px-2 py-1.5 text-center leading-tight' : 'h-9 shrink-0 px-3.5'} rounded-md border text-[14px] font-semibold ${active ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+      className={`${block ? 'flex min-h-11 w-full min-w-0 items-center justify-center px-2 py-1.5 text-center leading-tight' : 'h-11 shrink-0 px-3.5'} rounded-md border text-[0.8235rem] font-semibold ${active ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
     >
       {children}
     </button>
@@ -95,18 +95,18 @@ export function Chip({ active, onClick, children, block }: { active: boolean; on
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-1 border-l-4 border-line bg-card px-5 py-5">
-      <span className="display text-[20px] font-semibold">{title}</span>
-      {children && <span className="text-[15px] text-muted">{children}</span>}
+      <span className="display text-[1.1765rem] font-semibold">{title}</span>
+      {children && <span className="text-[0.8824rem] text-muted">{children}</span>}
     </div>
   )
 }
 
 export function RowLink({ to, title, sub, right }: { to: string; title: string; sub?: string; right?: ReactNode }) {
   return (
-    <Link to={to} relative="path" className="flex min-h-[60px] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
+    <Link to={to} relative="path" className="flex min-h-[3.5294rem] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[16px] font-semibold">{title}</span>
-        {sub && <span className="text-[13.5px] text-muted">{sub}</span>}
+        <span className="text-[0.9412rem] font-semibold">{title}</span>
+        {sub && <span className="text-[0.7941rem] text-muted">{sub}</span>}
       </span>
       {right ?? <span className="text-muted">›</span>}
     </Link>
@@ -126,7 +126,7 @@ export function Bar({ value, max, mark }: { value: number; max: number; mark?: n
 }
 
 export const inputCls =
-  'h-12 w-full rounded-lg border border-edge-strong bg-card px-3.5 text-[17px] text-ink outline-none focus:border-road focus:ring-2 focus:ring-road-soft'
+  'h-12 w-full rounded-lg border border-field bg-card px-3.5 text-[1rem] text-ink outline-none focus:border-road focus:ring-2 focus:ring-road-soft'
 
 /**
  * Cột cây số: đầu đỏ bo tròn ghi nhãn ngắn, thân trắng ghi con số. Dấu hiệu nhận diện của app.
@@ -150,7 +150,10 @@ export function KmPost({ value, cap = 'Km', size = 64, className = '' }: { value
 }
 
 /** Khung trượt từ đáy màn hình; chạm nền tối để đóng. */
-export function BottomSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function BottomSheet({ title, onClose, children }: { title: string; onClose?: () => void; children: ReactNode }) {
+  // Thanh kéo, nút Đóng, vuốt xuống để đóng (Apple HIG › Sheets). `onClose` bỏ trống khi đang ghi: không đóng được.
+  const [drag, setDrag] = useState(0)
+  const start = useRef<number | null>(null)
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45" onClick={onClose}>
       <div
@@ -158,9 +161,29 @@ export function BottomSheet({ title, onClose, children }: { title: string; onClo
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-xl bg-card px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-ink"
+        style={drag ? { transform: `translateY(${drag}px)` } : undefined}
+        className={`flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-xl bg-card text-ink ${drag ? '' : 'transition-transform'}`}
       >
-        {children}
+        <div
+          className="relative flex h-11 shrink-0 touch-none justify-center pt-2"
+          onTouchStart={(e) => (start.current = onClose ? e.touches[0].clientY : null)}
+          onTouchMove={(e) => start.current != null && setDrag(Math.max(0, e.touches[0].clientY - start.current))}
+          onTouchEnd={() => {
+            if (drag > 90) onClose?.()
+            start.current = null
+            setDrag(0)
+          }}
+        >
+          <span className="h-[5px] w-9 rounded-full bg-edge-strong" aria-hidden="true" />
+          {onClose && (
+            <button type="button" onClick={onClose} aria-label="Đóng" className="absolute top-0 right-1 flex size-11 items-center justify-center text-muted">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          )}
+        </div>
+        <div className="flex flex-col gap-4 overflow-y-auto px-5 pb-[max(env(safe-area-inset-bottom),1.1765rem)]">{children}</div>
       </div>
     </div>
   )
@@ -201,7 +224,7 @@ export function Picker({ title, value, options, onChange, placeholder = 'Chọn'
       >
         {cur?.avatar && <Avatar {...cur.avatar} size={26} />}
         <span className={`min-w-0 flex-1 truncate ${cur ? '' : 'text-muted'}`}>{cur?.label ?? placeholder}</span>
-        <span className="text-[14px] text-muted" aria-hidden="true">
+        <span className="text-[0.8235rem] text-muted" aria-hidden="true">
           ▾
         </span>
       </button>
@@ -209,8 +232,8 @@ export function Picker({ title, value, options, onChange, placeholder = 'Chọn'
         createPortal(
           <BottomSheet title={title} onClose={close}>
             <div className="flex items-center justify-between">
-              <span className="display text-[22px] font-semibold">{title}</span>
-              <button type="button" onClick={close} aria-label="Đóng" className="text-[22px] text-muted">
+              <span className="display text-[1.2941rem] font-semibold">{title}</span>
+              <button type="button" onClick={close} aria-label="Đóng" className="text-[1.2941rem] text-muted">
                 ×
               </button>
             </div>
@@ -227,17 +250,17 @@ export function Picker({ title, value, options, onChange, placeholder = 'Chọn'
                     onChange(o.value)
                     close()
                   }}
-                  className={`flex min-h-[54px] items-center gap-3 border-b border-hairline px-5 py-2 text-left last:border-b-0 ${o.value === value ? 'bg-road-soft' : ''}`}
+                  className={`flex min-h-[3.1765rem] items-center gap-3 border-b border-hairline px-5 py-2 text-left last:border-b-0 ${o.value === value ? 'bg-road-soft' : ''}`}
                 >
                   {o.avatar && <Avatar {...o.avatar} size={32} />}
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[16px] font-semibold">{o.label}</span>
-                    {o.sub && <span className="text-[13px] text-muted">{o.sub}</span>}
+                    <span className="truncate text-[0.9412rem] font-semibold">{o.label}</span>
+                    {o.sub && <span className="text-[0.7647rem] text-muted">{o.sub}</span>}
                   </span>
-                  {o.value === value && <span className="text-[16px] font-bold text-road">✓</span>}
+                  {o.value === value && <span className="text-[0.9412rem] font-bold text-road">✓</span>}
                 </button>
               ))}
-              {shown.length === 0 && <span className="px-5 py-3 text-[14px] text-muted">Không thấy “{q.trim()}”.</span>}
+              {shown.length === 0 && <span className="px-5 py-3 text-[0.8235rem] text-muted">Không thấy “{q.trim()}”.</span>}
             </div>
           </BottomSheet>,
           document.body,
@@ -256,14 +279,14 @@ export function SaveBar({ children, inCard, aboveTabs }: { children: ReactNode; 
     return (
       <>
         <div className="h-16 shrink-0" aria-hidden="true" />
-        <div className="fixed inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),0.4rem)+3.6rem)] z-10 border-t border-edge bg-paper">
+        <div className="fixed inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),6.4px)+57.6px)] z-10 border-t border-edge bg-paper">
           <div className="mx-auto flex max-w-md gap-2 px-5 py-3">{children}</div>
         </div>
       </>
     )
   return (
     <div
-      className={`sticky bottom-0 z-10 mt-auto flex gap-2 border-t pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] ${inCard ? '-mx-4 border-hairline bg-card px-4' : '-mx-5 border-edge bg-paper px-5'}`}
+      className={`sticky bottom-0 z-10 mt-auto flex gap-2 border-t pt-3 pb-[max(env(safe-area-inset-bottom),0.7059rem)] ${inCard ? '-mx-4 border-hairline bg-card px-4' : '-mx-5 border-edge bg-paper px-5'}`}
     >
       {children}
     </div>

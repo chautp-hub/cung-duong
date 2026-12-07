@@ -43,7 +43,7 @@ export function AvatarPicker({ name, id, value, onChange }: { name: string; id: 
             />
           ))}
         </div>
-        <div className="flex gap-3 text-[14px] font-semibold">
+        <div className="flex gap-3 text-[0.8235rem] font-semibold">
           <button type="button" className="text-sign" disabled={busy} onClick={() => file.current?.click()}>
             {busy ? 'Đang xử lý…' : value?.photo ? 'Đổi ảnh' : 'Chọn ảnh'}
           </button>
@@ -53,7 +53,7 @@ export function AvatarPicker({ name, id, value, onChange }: { name: string; id: 
             </button>
           )}
         </div>
-        {error && <span className="text-[13px] text-danger">{error}</span>}
+        {error && <span className="text-[0.7647rem] text-danger">{error}</span>}
       </div>
       <input
         ref={file}

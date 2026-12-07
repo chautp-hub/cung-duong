@@ -56,14 +56,14 @@ export function Nearby() {
             type="button"
             aria-pressed={kind === k.id}
             onClick={() => setParams({ loai: k.id }, { replace: true })}
-            className={`h-10 min-w-0 rounded-md border px-1.5 text-[14px] font-semibold whitespace-nowrap ${kind === k.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
+            className={`h-10 min-w-0 rounded-md border px-1.5 text-[0.8235rem] font-semibold whitespace-nowrap ${kind === k.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
           >
             {k.label}
           </button>
         ))}
       </div>
 
-      {me === 'wait' && <p className="m-0 text-[14px] text-muted">Đang lấy vị trí của bạn…</p>}
+      {me === 'wait' && <p className="m-0 text-[0.8235rem] text-muted">Đang lấy vị trí của bạn…</p>}
       {me === null && (
         <>
           <Empty title="Chưa lấy được vị trí">Cho phép app dùng vị trí trong cài đặt trình duyệt rồi thử lại.</Empty>
@@ -72,11 +72,11 @@ export function Nearby() {
           </button>
         </>
       )}
-      {at && !shown && <p className="m-0 text-[14px] text-muted">Đang tìm {label} quanh bạn…</p>}
+      {at && !shown && <p className="m-0 text-[0.8235rem] text-muted">Đang tìm {label} quanh bạn…</p>}
       {shown && 'error' in shown && (
         <>
           <Empty title="Chưa tìm được">Máy chủ OpenStreetMap đang bận hoặc mất sóng.</Empty>
-          {shown.error && <p className="m-0 text-[12.5px] break-words text-muted">Chi tiết: {shown.error}</p>}
+          {shown.error && <p className="m-0 text-[0.7353rem] break-words text-muted">Chi tiết: {shown.error}</p>}
           <button type="button" className="btn-secondary" onClick={retry}>
             Thử lại
           </button>
@@ -88,18 +88,18 @@ export function Nearby() {
             <Empty title={`Chưa thấy ${label} nào trong ${shown.radius / 1000} km`}>Bản đồ cộng đồng có thể còn thiếu; hỏi người dân quanh đó cho chắc.</Empty>
           ) : (
             <>
-              <span className="display text-[20px] font-semibold">
+              <span className="display text-[1.1765rem] font-semibold">
                 {shown.places.length} {label} trong {shown.radius / 1000} km
               </span>
               <Card className="overflow-hidden">
                 {shown.places.map((p) => (
                   <div key={p.id} className="flex flex-col gap-1.5 border-b border-hairline px-4 py-3 last:border-b-0">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="min-w-0 text-[15.5px] font-semibold">{p.name}</span>
-                      <span className="display shrink-0 text-[17px] font-semibold">{formatDistance(p.meters)}</span>
+                      <span className="min-w-0 text-[0.9118rem] font-semibold">{p.name}</span>
+                      <span className="display shrink-0 text-[1rem] font-semibold">{formatDistance(p.meters)}</span>
                     </div>
-                    {p.details.length > 0 && <span className="text-[13px] text-muted">{p.details.join(' · ')}</span>}
-                    <div className="flex gap-4 text-[14px] font-semibold text-sign">
+                    {p.details.length > 0 && <span className="text-[0.7647rem] text-muted">{p.details.join(' · ')}</span>}
+                    <div className="flex gap-4 text-[0.8235rem] font-semibold text-sign">
                       <a href={directionsUrl(p.loc)} target="_blank" rel="noreferrer">
                         Chỉ đường ›
                       </a>
@@ -110,7 +110,7 @@ export function Nearby() {
               </Card>
             </>
           )}
-          <p className="m-0 text-[12.5px] text-muted">
+          <p className="m-0 text-[0.7353rem] text-muted">
             Khoảng cách theo đường chim bay. Dữ liệu ©{' '}
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="text-sign">
               OpenStreetMap

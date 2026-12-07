@@ -35,18 +35,18 @@ export function Explore() {
   return (
     <Screen>
       <TopBar title="Khám phá" back="/tien-ich" />
-      <p className="m-0 -mt-2 text-[15px] text-muted">Lịch trình các đoàn đã đi và chia sẻ. Chép về làm chuyến của mình rồi sửa tuỳ ý.</p>
+      <p className="m-0 -mt-2 text-[0.8824rem] text-muted">Lịch trình các đoàn đã đi và chia sẻ. Chép về làm chuyến của mình rồi sửa tuỳ ý.</p>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm: Hà Giang, Mã Pí Lèng, Mộc Châu…" aria-label="Tìm lịch trình" className={inputCls} />
-      {error && <p className="m-0 text-[14px] text-muted">Chưa tải được lịch trình cộng đồng, đang hiện gợi ý có sẵn.</p>}
+      {error && <p className="m-0 text-[0.8235rem] text-muted">Chưa tải được lịch trình cộng đồng, đang hiện gợi ý có sẵn.</p>}
       <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label="Lịch trình">
         {shown.map((t) => (
           <li key={t.id}>
             <Link to={`/kham-pha/${t.id}`} className="flex items-center gap-3 rounded-lg border border-edge bg-card p-3">
               <RouteSketch t={t} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="display text-[20px] leading-tight font-semibold">{t.title}</span>
-                <span className="text-[13.5px] text-muted">{facts(t)}</span>
-                <span className="text-[13px] text-muted">
+                <span className="display text-[1.1765rem] leading-tight font-semibold">{t.title}</span>
+                <span className="text-[0.7941rem] text-muted">{facts(t)}</span>
+                <span className="text-[0.7647rem] text-muted">
                   {t.curated ? <span className="font-semibold text-sign">Cung đường gợi ý</span> : <>Của {t.byName || 'một đoàn'}{t.copies ? ` · ${t.copies} đoàn đã chép` : ''}</>}
                 </span>
               </span>
@@ -56,8 +56,8 @@ export function Explore() {
       </ul>
       {!loading && shown.length === 0 && <Empty title="Không thấy lịch trình nào">Thử tìm tên tỉnh hoặc tên đèo khác.</Empty>}
       <Card className="flex flex-col gap-1 p-4">
-        <span className="text-[16px] font-semibold">Chia sẻ cung đường của đoàn bạn</span>
-        <span className="text-[14px] text-muted">Trưởng đoàn mở Lịch trình của chuyến, kéo xuống cuối và bấm "Chia sẻ lên Khám phá". Chỉ điểm dừng được chia sẻ, không có chi phí hay thành viên.</span>
+        <span className="text-[0.9412rem] font-semibold">Chia sẻ cung đường của đoàn bạn</span>
+        <span className="text-[0.8235rem] text-muted">Trưởng đoàn mở Lịch trình của chuyến, kéo xuống cuối và bấm "Chia sẻ lên Khám phá". Chỉ điểm dừng được chia sẻ, không có chi phí hay thành viên.</span>
       </Card>
     </Screen>
   )
@@ -96,27 +96,27 @@ export function TemplateDetail() {
   return (
     <Screen>
       <TopBar title={t.title} back="/kham-pha" />
-      <p className="m-0 -mt-3 text-[14px] text-muted">
+      <p className="m-0 -mt-3 text-[0.8235rem] text-muted">
         {facts(t)}
         <br />
         {t.curated ? 'Cung đường gợi ý' : `Chia sẻ bởi ${t.byName || 'một đoàn'}${t.copies ? ` · ${t.copies} đoàn đã chép` : ''}`}
       </p>
-      {t.summary && <p className="m-0 text-[15.5px] leading-relaxed">{t.summary}</p>}
+      {t.summary && <p className="m-0 text-[0.9118rem] leading-relaxed">{t.summary}</p>}
       {points.length > 0 && <TripMap points={points} height={240} />}
       {byDay.map((stops, i) => (
         <section key={i} aria-label={`Ngày ${i + 1}`} className="flex flex-col gap-2">
-          <h2 className="display m-0 text-[20px] font-semibold">Ngày {i + 1}</h2>
+          <h2 className="display m-0 text-[1.1765rem] font-semibold">Ngày {i + 1}</h2>
           {stops.length === 0 ? (
-            <p className="m-0 text-[14px] text-muted">Chưa có điểm dừng.</p>
+            <p className="m-0 text-[0.8235rem] text-muted">Chưa có điểm dừng.</p>
           ) : (
             <Card className="overflow-hidden">
               {stops.map((s, j) => (
                 <div key={j} className="flex gap-3 border-b border-hairline px-4 py-2.5 last:border-b-0">
-                  <span className="w-12 shrink-0 text-[15px] font-semibold tabular-nums text-muted">{s.time || '—'}</span>
+                  <span className="w-12 shrink-0 text-[0.8824rem] font-semibold tabular-nums text-muted">{s.time || '—'}</span>
                   <span className="flex min-w-0 flex-col">
-                    <span className="text-[16px] font-semibold">{s.name}</span>
-                    {s.place && <span className="text-[13.5px] text-muted">{[s.place.name, s.place.address].filter(Boolean).join(' · ')}</span>}
-                    {s.note && <span className="text-[13.5px] text-ink/80">{s.note}</span>}
+                    <span className="text-[0.9412rem] font-semibold">{s.name}</span>
+                    {s.place && <span className="text-[0.7941rem] text-muted">{[s.place.name, s.place.address].filter(Boolean).join(' · ')}</span>}
+                    {s.note && <span className="text-[0.7941rem] text-ink/80">{s.note}</span>}
                   </span>
                 </div>
               ))}
@@ -124,7 +124,7 @@ export function TemplateDetail() {
           )}
         </section>
       ))}
-      <div className="sticky bottom-0 -mx-5 mt-2 border-t border-edge bg-paper px-5 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+      <div className="sticky bottom-0 -mx-5 mt-2 border-t border-edge bg-paper px-5 pt-3 pb-[max(env(safe-area-inset-bottom),0.7059rem)]">
         <button type="button" className="btn-primary" onClick={() => navigate(`/tao-chuyen?mau=${encodeURIComponent(t.id)}`)}>
           {mine ? 'Tạo chuyến mới theo lịch trình này' : 'Dùng lịch trình này'}
         </button>

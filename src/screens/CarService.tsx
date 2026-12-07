@@ -94,12 +94,12 @@ export function CarBook() {
         ) : (
           <>
             <span className="flex flex-col">
-              <span className="text-[14px] text-muted">Số km hiện tại</span>
-              <span className="display text-[30px] leading-tight font-bold">{odo != null ? formatKm(odo) : 'Chưa nhập'}</span>
+              <span className="text-[0.8235rem] text-muted">Số km hiện tại</span>
+              <span className="display text-[1.7647rem] leading-tight font-bold">{odo != null ? formatKm(odo) : 'Chưa nhập'}</span>
             </span>
             <button
               type="button"
-              className="h-10 rounded-md border border-edge-strong px-3.5 text-[14px] font-semibold text-sign"
+              className="h-10 rounded-md border border-edge-strong px-3.5 text-[0.8235rem] font-semibold text-sign"
               onClick={() => {
                 setOdoText(kmText(odo))
                 setEditOdo(true)
@@ -126,7 +126,7 @@ export function CarBook() {
         <>
       {next.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="display m-0 text-[22px] font-semibold">Lần tới</h2>
+          <h2 className="display m-0 text-[1.2941rem] font-semibold">Lần tới</h2>
           <Card className="overflow-hidden">
             {next.map((u) => {
               const d = dueIn(u, t, odo)
@@ -136,10 +136,10 @@ export function CarBook() {
               return (
                 <div key={u.kind} className="flex items-baseline justify-between gap-3 border-b border-hairline px-4 py-3 last:border-b-0">
                   <span className="flex flex-col">
-                    <span className="text-[16px] font-semibold">{u.label}</span>
-                    <span className="text-[14px] text-muted">{[u.odo ? `ở ${formatKm(u.odo)}` : null, u.date ? `trước ${dmy(u.date)}` : null].filter(Boolean).join(' hoặc ')}</span>
+                    <span className="text-[0.9412rem] font-semibold">{u.label}</span>
+                    <span className="text-[0.8235rem] text-muted">{[u.odo ? `ở ${formatKm(u.odo)}` : null, u.date ? `trước ${dmy(u.date)}` : null].filter(Boolean).join(' hoặc ')}</span>
                   </span>
-                  {text && <span className={`shrink-0 text-[14px] font-semibold ${late ? 'text-danger' : soon ? 'text-amber-ink' : 'text-muted'}`}>{text}</span>}
+                  {text && <span className={`shrink-0 text-[0.8235rem] font-semibold ${late ? 'text-danger' : soon ? 'text-amber-ink' : 'text-muted'}`}>{text}</span>}
                 </div>
               )
             })}
@@ -157,12 +157,12 @@ export function CarBook() {
         <>
           <dl className="-mx-5 m-0 grid grid-cols-2 border-y border-edge bg-card">
             <div className="flex flex-col gap-0.5 border-r border-hairline px-5 py-3">
-              <dt className="text-[13.5px] text-muted">Năm {years[0].year}</dt>
-              <dd className="display m-0 text-[20px] leading-tight font-semibold">{formatDong(years[0].total)}</dd>
+              <dt className="text-[0.7941rem] text-muted">Năm {years[0].year}</dt>
+              <dd className="display m-0 text-[1.1765rem] leading-tight font-semibold">{formatDong(years[0].total)}</dd>
             </div>
             <div className="flex flex-col gap-0.5 px-5 py-3">
-              <dt className="text-[13.5px] text-muted">{perKm != null ? 'Mỗi km' : 'Tổng cộng'}</dt>
-              <dd className="display m-0 text-[20px] leading-tight font-semibold">
+              <dt className="text-[0.7941rem] text-muted">{perKm != null ? 'Mỗi km' : 'Tổng cộng'}</dt>
+              <dd className="display m-0 text-[1.1765rem] leading-tight font-semibold">
                 {perKm != null ? formatDong(Math.round(perKm)) : formatDong(years.reduce((s, y) => s + y.total, 0))}
               </dd>
             </div>
@@ -171,8 +171,8 @@ export function CarBook() {
           {years.map((y) => (
             <section key={y.year} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between">
-                <h2 className="display m-0 text-[22px] font-semibold">{y.year}</h2>
-                <span className="text-[14px] text-muted">
+                <h2 className="display m-0 text-[1.2941rem] font-semibold">{y.year}</h2>
+                <span className="text-[0.8235rem] text-muted">
                   {y.count} lần, {formatDong(y.total)}
                 </span>
               </div>
@@ -182,14 +182,14 @@ export function CarBook() {
                   .map((l) => (
                     <Link key={l.id} to={`sua/${l.id}`} relative="path" className="flex items-start gap-3 border-b border-hairline px-4 py-3 last:border-b-0">
                       <span className="flex w-12 shrink-0 flex-col items-center rounded-md bg-road-soft py-1 text-center leading-tight">
-                        <span className="display text-[20px] font-bold">{l.date.slice(8, 10)}</span>
-                        <span className="text-[12px] text-muted">th {Number(l.date.slice(5, 7))}</span>
+                        <span className="display text-[1.1765rem] font-bold">{l.date.slice(8, 10)}</span>
+                        <span className="text-[0.7059rem] text-muted">th {Number(l.date.slice(5, 7))}</span>
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-[16px] font-semibold">{l.title || kindOf(l.kind).label}</span>
-                        <span className="text-[14px] text-muted">{[kindOf(l.kind).label, l.odo ? formatKm(l.odo) : null, l.garage].filter(Boolean).join(' · ')}</span>
+                        <span className="text-[0.9412rem] font-semibold">{l.title || kindOf(l.kind).label}</span>
+                        <span className="text-[0.8235rem] text-muted">{[kindOf(l.kind).label, l.odo ? formatKm(l.odo) : null, l.garage].filter(Boolean).join(' · ')}</span>
                       </span>
-                      <span className="shrink-0 text-[15px] font-semibold">{l.cost ? formatDong(l.cost) : ''}</span>
+                      <span className="shrink-0 text-[0.8824rem] font-semibold">{l.cost ? formatDong(l.cost) : ''}</span>
                     </Link>
                   ))}
               </Card>
@@ -272,7 +272,7 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
         }}
       >
         <div className="flex flex-col gap-1.5">
-          <span className="text-[14px] font-medium text-muted">Loại việc</span>
+          <span className="text-[0.8235rem] font-medium text-muted">Loại việc</span>
           <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Loại việc">
             {SERVICE_KINDS.map((k) => (
               <Chip
@@ -335,12 +335,12 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
         </Field>
 
         <section className="flex flex-col gap-1.5" aria-label="Hẹn lần sau">
-          <span className="text-[14px] font-medium text-muted">Hẹn lần sau (mốc nào tới trước thì app nhắc)</span>
+          <span className="text-[0.8235rem] font-medium text-muted">Hẹn lần sau (mốc nào tới trước thì app nhắc)</span>
           <Card className="overflow-hidden">
-            <label className="grid min-h-[54px] grid-cols-[minmax(0,1fr)_9rem] items-center gap-3 border-b border-hairline px-4 py-1.5">
-              <span className="text-[15px] font-medium">Tới km</span>
+            <label className="grid min-h-[3.1765rem] grid-cols-[minmax(0,1fr)_8.4706rem] items-center gap-3 border-b border-hairline px-4 py-1.5">
+              <span className="text-[0.8824rem] font-medium">Tới km</span>
               <input
-                className="h-10 w-full min-w-0 rounded-lg border border-edge-strong bg-card px-2.5 text-[15px] text-ink outline-none focus:border-road"
+                className="h-11 w-full min-w-0 rounded-lg border border-field bg-card px-2.5 text-[0.8824rem] text-ink outline-none focus:border-road"
                 inputMode="numeric"
                 value={nextOdo}
                 placeholder={kmText(odoNum != null ? odoNum + 5000 : odoNow != null ? odoNow + 5000 : null) || '55.200'}
@@ -350,11 +350,11 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
                 }}
               />
             </label>
-            <label className="grid min-h-[54px] grid-cols-[minmax(0,1fr)_9rem] items-center gap-3 px-4 py-1.5">
-              <span className="text-[15px] font-medium">Hoặc ngày</span>
+            <label className="grid min-h-[3.1765rem] grid-cols-[minmax(0,1fr)_8.4706rem] items-center gap-3 px-4 py-1.5">
+              <span className="text-[0.8824rem] font-medium">Hoặc ngày</span>
               <input
                 type="date"
-                className="h-10 w-full min-w-0 rounded-lg border border-edge-strong bg-card px-2.5 text-[15px] text-ink outline-none focus:border-road"
+                className="h-11 w-full min-w-0 rounded-lg border border-field bg-card px-2.5 text-[0.8824rem] text-ink outline-none focus:border-road"
                 value={nextDate}
                 onChange={(e) => {
                   setNextTouched(true)
@@ -363,7 +363,7 @@ function ServiceFormInner({ base, car, logs, existing }: { base: string; car: Ca
               />
             </label>
           </Card>
-          {nextOdo && nextOdoNum == null && <span className="text-[13.5px] text-danger">Số km chưa đúng</span>}
+          {nextOdo && nextOdoNum == null && <span className="text-[0.7941rem] text-danger">Số km chưa đúng</span>}
         </section>
 
         <SaveBar>

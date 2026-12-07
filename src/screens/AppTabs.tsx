@@ -22,7 +22,7 @@ export function AppTabs() {
   const { profile } = useProfile(user?.uid)
   const due = reminders(cars.data, today()).length + (licenseDue(profile.license, today()) != null ? 1 : 0)
   return (
-    <nav aria-label="Điều hướng chính" className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-card pb-[max(env(safe-area-inset-bottom),0.4rem)]">
+    <nav aria-label="Điều hướng chính" className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-card pb-[max(env(safe-area-inset-bottom),6.4px)]">
       <div className="mx-auto grid max-w-md grid-cols-3 px-1">
         {TABS.map((t) => (
           <NavLink
@@ -30,7 +30,7 @@ export function AppTabs() {
             to={t.to}
             end
             replace
-            className={({ isActive }) => `-mt-px flex flex-col items-center gap-0.5 border-t-[3px] pt-2 pb-1 text-[12.5px] ${isActive ? 'border-km font-semibold text-ink' : 'border-transparent font-medium text-muted'}`}
+            className={({ isActive }) => `-mt-px flex flex-col items-center gap-[2px] border-t-[3px] pt-[8px] pb-[4px] text-[12.5px] leading-[1.5] whitespace-nowrap ${isActive ? 'border-km font-semibold text-ink' : 'border-transparent font-medium text-muted'}`}
           >
             <span className="relative">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -54,7 +54,7 @@ export function AppTabs() {
 export function TabScreen({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-[max(env(safe-area-inset-top),2.5rem)] pb-28">{children}</main>
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-[max(env(safe-area-inset-top),2.3529rem)] pb-28">{children}</main>
       <AppTabs />
     </>
   )

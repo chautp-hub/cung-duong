@@ -82,7 +82,7 @@ export function TripMap({ points, polyline, height = 220, reports, onReport }: {
   }, [ready, reports, onReport])
 
   if (error) {
-    return <div className="flex items-center justify-center rounded-2xl border border-edge bg-card p-4 text-[13px] text-muted">Không tải được bản đồ. Kiểm tra mạng rồi mở lại.</div>
+    return <div className="flex items-center justify-center rounded-2xl border border-edge bg-card p-4 text-[0.7647rem] text-muted">Không tải được bản đồ. Kiểm tra mạng rồi mở lại.</div>
   }
   return <div ref={el} role="region" aria-label="Bản đồ" className="relative overflow-hidden rounded-2xl border border-edge bg-hairline" style={{ height }} />
 }

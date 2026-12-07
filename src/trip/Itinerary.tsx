@@ -91,10 +91,10 @@ export function Itinerary() {
               setDay(d.n)
               setEditing(null)
             }}
-            className={`flex flex-col items-center rounded-md border px-2 py-1.5 ${days.length <= 4 ? 'min-w-0 flex-1' : 'w-[calc((100%-1.5rem)/3.6)] shrink-0'} ${d.n === day ? 'border-road bg-road text-white' : 'border-edge-strong bg-card'}`}
+            className={`flex flex-col items-center rounded-md border px-2 py-1.5 ${days.length <= 4 ? 'min-w-0 flex-1' : 'w-[calc((100%-1.4118rem)/3.6)] shrink-0'} ${d.n === day ? 'border-road bg-road text-white' : 'border-edge-strong bg-card'}`}
           >
-            <span className="display text-[18px] leading-tight font-semibold">Ngày {d.n}</span>
-            <span className={`whitespace-nowrap text-[13px] ${d.n === day ? 'text-white/70' : 'text-muted'}`}>
+            <span className="display text-[1.0588rem] leading-tight font-semibold">Ngày {d.n}</span>
+            <span className={`whitespace-nowrap text-[0.7647rem] ${d.n === day ? 'text-white/70' : 'text-muted'}`}>
               {shortDate(d.date)}
               {weather.days.get(d.n) && (
                 <span className="ml-1" role="img" aria-label={weather.days.get(d.n)!.label}>
@@ -117,11 +117,11 @@ export function Itinerary() {
       {(route || mapsUrl) && (
         <div className="flex items-center justify-between gap-3">
           <span className="flex flex-col">
-            {route && <span className="display text-[22px] leading-tight font-semibold">{formatDistance(route.distanceMeters)}, {formatDuration(route.durationSec)} lái</span>}
-            {plan.start && route ? <span className="text-[14px] text-muted">Xuất phát từ {placeName(plan.start)}</span> : null}
+            {route && <span className="display text-[1.2941rem] leading-tight font-semibold">{formatDistance(route.distanceMeters)}, {formatDuration(route.durationSec)} lái</span>}
+            {plan.start && route ? <span className="text-[0.8235rem] text-muted">Xuất phát từ {placeName(plan.start)}</span> : null}
           </span>
           {mapsUrl && (
-            <a href={mapsUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[15px] font-semibold text-sign">
+            <a href={mapsUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[0.8824rem] font-semibold text-sign">
               Mở Google Maps ↗
             </a>
           )}
@@ -143,7 +143,7 @@ export function Itinerary() {
                 {/* Con đường: dải nhựa có vạch vàng, mỗi điểm dừng có ghim là một cột cây số. */}
                 <div className="relative flex items-start justify-center" aria-hidden="true">
                   <span className={`absolute w-3.5 bg-road ${first ? 'top-5' : 'top-0'} ${last ? 'h-5' : 'bottom-0'}`}>
-                    <span className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[repeating-linear-gradient(180deg,var(--color-line)_0_8px,transparent_8px_14px)]" />
+                    <span className="absolute inset-y-0 left-1/2 w-[0.1176rem] -translate-x-1/2 bg-[repeating-linear-gradient(180deg,var(--color-line)_0_8px,transparent_8px_14px)]" />
                   </span>
                   {km !== null ? (
                     <KmPost value={km} size={38} className="relative mt-1" />
@@ -154,7 +154,7 @@ export function Itinerary() {
                 <div className={`min-w-0 ${last ? 'pb-2' : 'pb-5'}`}>
                   <StopRow stop={s} canEdit={canEditPlan} canPass={canEditPlan && can.markPassed} isLeader={isLeader} onEdit={() => setEditing(s)} />
                   {nextLeg(i) && (
-                    <p className="m-0 mt-3 text-[14px] text-muted">
+                    <p className="m-0 mt-3 text-[0.8235rem] text-muted">
                       {formatDistance(nextLeg(i)!.distanceMeters)} tới điểm sau, khoảng {formatDuration(nextLeg(i)!.durationSec)}
                     </p>
                   )}
@@ -229,26 +229,26 @@ function StopRow({ stop: s, canEdit, canPass, isLeader, onEdit }: { stop: Stop; 
     <div className="flex items-start gap-3 pt-1">
       <button type="button" disabled={!canEdit || passed} onClick={onEdit} aria-label={passed ? s.name : `Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col text-left disabled:opacity-100">
         <span className="flex flex-wrap items-baseline gap-x-2">
-          <span className="display text-[16px] font-semibold text-muted">{s.time || 'Chưa đặt giờ'}</span>
-          {passed && <span className="text-[13.5px] font-semibold text-go">✓ Đã qua{s.passedAt ? ` lúc ${hhmm(s.passedAt)}` : ''}</span>}
+          <span className="display text-[0.9412rem] font-semibold text-muted">{s.time || 'Chưa đặt giờ'}</span>
+          {passed && <span className="text-[0.7941rem] font-semibold text-go">✓ Đã qua{s.passedAt ? ` lúc ${hhmm(s.passedAt)}` : ''}</span>}
         </span>
-        <span className="display text-[23px] leading-tight font-semibold">{s.name}</span>
-        <span className={`text-[15px] ${where ? 'text-ink' : 'text-muted'}`}>{where ?? 'Chưa có vị trí'}</span>
-        {s.note && <span className="mt-0.5 text-[14px] text-muted">{s.note}</span>}
+        <span className="display text-[1.3529rem] leading-tight font-semibold">{s.name}</span>
+        <span className={`text-[0.8824rem] ${where ? 'text-ink' : 'text-muted'}`}>{where ?? 'Chưa có vị trí'}</span>
+        {s.note && <span className="mt-0.5 text-[0.8235rem] text-muted">{s.note}</span>}
       </button>
       <div className="mt-6 flex shrink-0 flex-col items-stretch gap-1.5">
         {openUrl && !passed && (
-          <a href={openUrl} target="_blank" rel="noreferrer" className="rounded-md border border-edge-strong bg-card px-3 py-1.5 text-center text-[14px] font-semibold text-sign">
+          <a href={openUrl} target="_blank" rel="noreferrer" className="rounded-md border border-edge-strong bg-card px-3 py-1.5 text-center text-[0.8235rem] font-semibold text-sign">
             Chỉ đường
           </a>
         )}
         {canPass && !passed && (
-          <button type="button" onClick={markPassed} className="rounded-md border border-go-edge bg-go-soft px-3 py-1.5 text-[14px] font-semibold text-go">
+          <button type="button" onClick={markPassed} className="rounded-md border border-go-edge bg-go-soft px-3 py-1.5 text-[0.8235rem] font-semibold text-go">
             ✓ Đã qua
           </button>
         )}
         {passed && isLeader && canEdit && (
-          <button type="button" onClick={unmark} className="px-1 text-[13px] font-semibold text-muted underline">
+          <button type="button" onClick={unmark} className="px-1 text-[0.7647rem] font-semibold text-muted underline">
             Bỏ đánh dấu
           </button>
         )}
@@ -316,15 +316,15 @@ function StopForm({ day, dayLabel, stop, near, onDone }: { day: number; dayLabel
 
   return (
     <div role="dialog" aria-modal="true" aria-label={stop ? 'Sửa điểm dừng' : 'Thêm điểm dừng'} className="fixed inset-0 z-50 flex flex-col bg-paper text-ink">
-      <header className="flex items-center gap-2 border-b border-edge bg-card px-2 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
+      <header className="flex items-center gap-2 border-b border-edge bg-card px-2 pt-[max(env(safe-area-inset-top),0.4706rem)] pb-2">
         <button type="button" onClick={onDone} aria-label="Đóng" className="flex size-11 shrink-0 items-center justify-center text-muted">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="display truncate text-[22px] leading-tight font-bold">{stop ? 'Sửa điểm dừng' : 'Thêm điểm dừng'}</span>
-          <span className="text-[13.5px] text-muted">{dayLabel}</span>
+          <span className="display truncate text-[1.2941rem] leading-tight font-bold">{stop ? 'Sửa điểm dừng' : 'Thêm điểm dừng'}</span>
+          <span className="text-[0.7941rem] text-muted">{dayLabel}</span>
         </span>
       </header>
 
@@ -356,13 +356,13 @@ function StopForm({ day, dayLabel, stop, near, onDone }: { day: number; dayLabel
         <section>
           <LocationField value={loc} onChange={setLoc} near={near} />
           {!loc.place && stop?.placeText && (
-            <p className="m-0 -mt-1 text-[13.5px] text-muted">
+            <p className="m-0 -mt-1 text-[0.7941rem] text-muted">
               Chỗ đã ghi: <b className="text-ink">{stop.placeText}</b>. Chưa có trên bản đồ; tìm hoặc chạm bản đồ để ghim.
             </p>
           )}
         </section>
 
-        <section className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">
+        <section className="grid grid-cols-[8rem_minmax(0,1fr)] gap-3">
           <Field label="Giờ đến">
             <input type="time" className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} />
           </Field>
@@ -372,7 +372,7 @@ function StopForm({ day, dayLabel, stop, near, onDone }: { day: number; dayLabel
         </section>
       </form>
 
-      <footer className="border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+      <footer className="border-t border-edge bg-card px-5 pt-3 pb-[max(env(safe-area-inset-bottom),0.7059rem)]">
         <div className="mx-auto flex max-w-xl gap-2">
           {stop && (
             <button

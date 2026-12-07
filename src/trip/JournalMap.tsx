@@ -86,7 +86,7 @@ export function JournalMap({ lines, pics, onOpen, height = 300 }: { lines: Line[
   }, [ready, lines, pics])
 
   if (error) {
-    return <div className="flex items-center justify-center rounded-lg border border-edge bg-card p-4 text-[14px] text-muted">Không tải được bản đồ.</div>
+    return <div className="flex items-center justify-center rounded-lg border border-edge bg-card p-4 text-[0.8235rem] text-muted">Không tải được bản đồ.</div>
   }
   return <div ref={el} role="region" aria-label="Bản đồ nhật ký" className="relative overflow-hidden rounded-lg border border-edge bg-hairline" style={{ height }} />
 }

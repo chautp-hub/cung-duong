@@ -72,7 +72,7 @@ function LinesMap({ lines }: { lines: LatLng[][] }) {
     }
   }, [lines])
   if (error) return null
-  return <div ref={el} role="region" aria-label="Bản đồ các cung đường đã đi" className="relative h-[300px] overflow-hidden rounded-lg border border-edge bg-hairline" />
+  return <div ref={el} role="region" aria-label="Bản đồ các cung đường đã đi" className="relative h-[17.6471rem] overflow-hidden rounded-lg border border-edge bg-hairline" />
 }
 
 export function RoadBook() {
@@ -99,7 +99,7 @@ export function RoadBook() {
     <Screen>
       <TopBar title="Sổ cung đường" back="/ca-nhan" />
       {loading ? (
-        <p className="m-0 text-[15px] text-muted">Đang lật sổ…</p>
+        <p className="m-0 text-[0.8824rem] text-muted">Đang lật sổ…</p>
       ) : !s || s.trips === 0 ? (
         <Empty title="Sổ còn trống">{s?.upcoming ? `Bạn có ${s.upcoming} chuyến sắp đi. Đi xong, cung đường sẽ được ghi vào đây.` : 'Mỗi chuyến đi xong sẽ được ghi vào đây: số km, số ngày, các tỉnh đã qua.'}</Empty>
       ) : (
@@ -107,51 +107,51 @@ export function RoadBook() {
           <div className="flex items-center gap-4 rounded-lg bg-road px-5 py-5 text-white">
             <KmPost value={formatKm(s.km).replace(' km', '')} size={84} />
             <div className="flex flex-col">
-              <span className="display text-[34px] leading-none font-bold">{formatKm(s.km)}</span>
-              <span className="mt-1 text-[15px] text-white/80">
+              <span className="display text-[2rem] leading-none font-bold">{formatKm(s.km)}</span>
+              <span className="mt-1 text-[0.8824rem] text-white/80">
                 {s.trips} chuyến · {s.days} ngày trên đường
                 {s.upcoming ? ` · ${s.upcoming} chuyến sắp đi` : ''}
               </span>
             </div>
           </div>
-          <p className="-mt-2 m-0 text-[12.5px] text-muted">Km tính theo lịch trình đã lên của từng chuyến.</p>
+          <p className="-mt-2 m-0 text-[0.7353rem] text-muted">Km tính theo lịch trình đã lên của từng chuyến.</p>
 
           {lines.length > 0 && <LinesMap lines={lines} />}
 
           <section className="flex flex-col gap-2" aria-label="Tỉnh thành đã đến">
-            <h2 className="display m-0 text-[22px] font-semibold">
+            <h2 className="display m-0 text-[1.2941rem] font-semibold">
               {s.provinces.length}/{PROVINCES.length} tỉnh thành
             </h2>
             {s.provinces.length ? (
               <div className="flex flex-wrap gap-1.5">
                 {s.provinces.map((p) => (
-                  <span key={p} className="rounded-full bg-sign px-3 py-1 text-[14px] font-semibold text-white">
+                  <span key={p} className="rounded-full bg-sign px-3 py-1 text-[0.8235rem] font-semibold text-white">
                     {p}
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="m-0 text-[14px] text-muted">Ghim vị trí cho điểm dừng trong lịch trình để app biết bạn đã qua tỉnh nào.</p>
+              <p className="m-0 text-[0.8235rem] text-muted">Ghim vị trí cho điểm dừng trong lịch trình để app biết bạn đã qua tỉnh nào.</p>
             )}
-            <p className="m-0 text-[12.5px] text-muted">Theo địa giới 63 tỉnh thành trước 7/2025, lấy từ địa chỉ các điểm dừng.</p>
+            <p className="m-0 text-[0.7353rem] text-muted">Theo địa giới 63 tỉnh thành trước 7/2025, lấy từ địa chỉ các điểm dừng.</p>
           </section>
 
           {s.longest && (
             <Card className="flex flex-col gap-0.5 px-4 py-3">
-              <span className="text-[13px] font-semibold text-muted">Chuyến dài nhất</span>
-              <span className="text-[17px] font-semibold">
+              <span className="text-[0.7647rem] font-semibold text-muted">Chuyến dài nhất</span>
+              <span className="text-[1rem] font-semibold">
                 {s.longest.name} · {formatKm(s.longest.km)}
               </span>
             </Card>
           )}
 
           <section className="flex flex-col gap-2" aria-label="Theo năm">
-            <h2 className="display m-0 text-[22px] font-semibold">Theo năm</h2>
+            <h2 className="display m-0 text-[1.2941rem] font-semibold">Theo năm</h2>
             <Card className="overflow-hidden">
               {s.years.map((y) => (
                 <div key={y.year} className="flex items-baseline justify-between border-b border-hairline px-4 py-2.5 last:border-b-0">
-                  <span className="display text-[20px] font-semibold">{y.year}</span>
-                  <span className="text-[14.5px] text-muted">
+                  <span className="display text-[1.1765rem] font-semibold">{y.year}</span>
+                  <span className="text-[0.8529rem] text-muted">
                     {y.trips} chuyến · {formatKm(y.km)}
                   </span>
                 </div>
@@ -160,13 +160,13 @@ export function RoadBook() {
           </section>
 
           <section className="flex flex-col gap-2" aria-label="Các chuyến đã đi">
-            <h2 className="display m-0 text-[22px] font-semibold">Các chuyến đã đi</h2>
+            <h2 className="display m-0 text-[1.2941rem] font-semibold">Các chuyến đã đi</h2>
             <Card className="overflow-hidden">
               {started.map((t) => (
                 <Link key={t.id} to={`/t/${t.id}`} className="flex items-center gap-3 border-b border-hairline px-4 py-2.5 last:border-b-0">
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[16px] font-semibold">{t.name}</span>
-                    <span className="text-[13.5px] text-muted">
+                    <span className="truncate text-[0.9412rem] font-semibold">{t.name}</span>
+                    <span className="text-[0.7941rem] text-muted">
                       {dayMonth(t.startDate)}/{t.startDate.slice(0, 4)} · {formatKm(Math.round(t.meters / 1000))}
                     </span>
                   </span>

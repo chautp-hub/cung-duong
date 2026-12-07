@@ -16,7 +16,7 @@ export function Fund() {
     return (
       <>
         <TopBar title="Quỹ chung" back=".." />
-        <p className="m-0 text-[14px] text-muted">Chuyến này không dùng quỹ chung.</p>
+        <p className="m-0 text-[0.8235rem] text-muted">Chuyến này không dùng quỹ chung.</p>
       </>
     )
   }
@@ -29,22 +29,22 @@ export function Fund() {
       <TopBar title="Quỹ chung" back=".." />
       <div className="grid grid-cols-2 gap-2.5">
         <Card className="flex flex-col gap-1 px-3.5 py-3">
-          <span className="text-[12px] text-muted">Đã góp</span>
-          <span className="text-[16.5px] font-bold">{formatDong(money.fundIn)}</span>
+          <span className="text-[0.7059rem] text-muted">Đã góp</span>
+          <span className="text-[0.9706rem] font-bold">{formatDong(money.fundIn)}</span>
         </Card>
         <Card className="flex flex-col gap-1 px-3.5 py-3">
-          <span className="text-[12px] text-muted">{money.fundAfter < 0 ? 'Thiếu (đã chi nhiều hơn góp)' : 'Còn lại sau khi trừ chi'}</span>
-          <span className={`text-[16.5px] font-bold ${money.fundAfter < 0 ? 'text-danger' : ''}`}>{formatDong(Math.abs(money.fundAfter))}</span>
+          <span className="text-[0.7059rem] text-muted">{money.fundAfter < 0 ? 'Thiếu (đã chi nhiều hơn góp)' : 'Còn lại sau khi trừ chi'}</span>
+          <span className={`text-[0.9706rem] font-bold ${money.fundAfter < 0 ? 'text-danger' : ''}`}>{formatDong(Math.abs(money.fundAfter))}</span>
         </Card>
       </div>
-      <p className="m-0 text-[12.5px] text-muted">
+      <p className="m-0 text-[0.7353rem] text-muted">
         Thủ quỹ: <b>{treasurerId ? memberName(treasurerId) : 'chưa có'}</b>. Đổi thủ quỹ ở mục Thành viên.
       </p>
       {!can.editMoney && <LockNote cant="ghi, xoá lần góp quỹ" books />}
 
       {canEdit && (
         <Card className="flex flex-col gap-3 p-4">
-          <span className="text-[15px] font-bold">Ghi nhận góp quỹ</span>
+          <span className="text-[0.8824rem] font-bold">Ghi nhận góp quỹ</span>
           <div className="flex flex-col gap-3">
             <Field label="Người góp">
               <Picker
@@ -96,22 +96,22 @@ export function Fund() {
 
       <Card className="overflow-hidden">
         {members.map((m) => (
-          <div key={m.id} className="flex min-h-[48px] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
+          <div key={m.id} className="flex min-h-[2.8235rem] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
             <Avatar name={m.name} id={m.id} look={m.avatar} size={28} />
-            <span className="flex-1 text-[14px] font-medium">{m.name}</span>
-            <span className={`text-[14px] font-semibold ${byMember.get(m.id) ? '' : 'text-amber-ink'}`}>{byMember.get(m.id) ? formatDong(byMember.get(m.id)!) : 'Chưa góp'}</span>
+            <span className="flex-1 text-[0.8235rem] font-medium">{m.name}</span>
+            <span className={`text-[0.8235rem] font-semibold ${byMember.get(m.id) ? '' : 'text-amber-ink'}`}>{byMember.get(m.id) ? formatDong(byMember.get(m.id)!) : 'Chưa góp'}</span>
           </div>
         ))}
       </Card>
 
       {fund.length > 0 && (
         <section className="flex flex-col gap-1.5">
-          <span className="px-0.5 display text-[20px] font-semibold text-ink">Lịch sử góp</span>
+          <span className="px-0.5 display text-[1.1765rem] font-semibold text-ink">Lịch sử góp</span>
           <Card className="overflow-hidden">
             {[...fund]
               .sort((a, b) => b.date.localeCompare(a.date))
               .map((f) => (
-                <div key={f.id} className="flex min-h-[44px] items-center gap-3 border-b border-hairline px-4 py-1.5 text-[13.5px] last:border-b-0">
+                <div key={f.id} className="flex min-h-[2.5882rem] items-center gap-3 border-b border-hairline px-4 py-1.5 text-[0.7941rem] last:border-b-0">
                   <span className="flex-1">{memberName(f.memberId)}</span>
                   <span className="font-semibold">{formatDong(f.amount)}</span>
                   {canEdit && (

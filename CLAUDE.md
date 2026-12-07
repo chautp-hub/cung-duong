@@ -41,6 +41,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Màu trong `@theme` (`src/index.css`): `road` nhựa đường (đầu trang, nút chính), `km` đỏ cột cây số (dấu hiệu app, tab đang chọn),
   `line` vàng vạch kẻ đường, `sign` xanh biển chỉ dẫn (link), `go` tiền được nhận, `amber-ink` tiền phải trả.
 - Chữ Barlow; tiêu đề và con số dùng lớp `display` (Barlow Condensed). Không viết hoa toàn bộ nhãn.
+- Cỡ chữ theo máy (Apple HIG, Dynamic Type): gốc `html` 17px, trên iPhone/iPad là `-apple-system-body` (theo Cài đặt › Cỡ chữ).
+  Cỡ chữ và chiều cao viết bằng rem = px / 17 (`text-[0.8824rem]` là 15px); `--spacing` tính lại theo gốc 17 nên mặc định đúng từng px như cũ
+  và giãn theo khi chữ to. Viền, bo góc, độ rộng tối đa giữ px. Riêng thanh tab giữ cỡ px (nhãn tab không to theo, như HIG) và
+  vị trí `SaveBar aboveTabs` tính bằng px theo chiều cao thanh tab. Không viết `text-[Npx]` mới.
+- Vùng chạm tối thiểu 44px (`h-11`): Chip, Segmented, nút cạnh ô nhập. Viền ô nhập dùng màu `field` (≥ 3:1 trên nền trắng).
+- `BottomSheet` có thanh kéo, nút Đóng, vuốt xuống để đóng; bỏ `onClose` khi đang ghi để không đóng được.
 - `KmPost` (`src/ui.tsx`) là cột cây số; chuyến đi ở trang chủ là biển chỉ dẫn xanh; `.road-line` là vạch vàng đứt quãng.
 - Hạn chế khung thẻ bo góc lặp lại: ưu tiên danh sách có đường kẻ, phân cấp bằng cỡ chữ.
 - Giao diện thứ hai "Núi rừng" (`[data-theme='forest']` trong `index.css`, `src/lib/theme.ts`, bảng chọn `src/ThemePicker.tsx`):

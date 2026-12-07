@@ -105,13 +105,13 @@ export function Recap() {
 
       <div className="-mx-5 bg-road-soft px-5 py-4">
         {img ? (
-          <img src={img} alt={`Ảnh tóm tắt chuyến ${trip.name}`} className="mx-auto block w-full max-w-[360px] rounded-lg shadow-[0_4px_18px_rgba(0,0,0,.18)]" />
+          <img src={img} alt={`Ảnh tóm tắt chuyến ${trip.name}`} className="mx-auto block w-full max-w-[21.1765rem] rounded-lg shadow-[0_4px_18px_rgba(0,0,0,.18)]" />
         ) : (
-          <div className="mx-auto aspect-[4/5] w-full max-w-[360px] animate-pulse rounded-lg bg-edge" />
+          <div className="mx-auto aspect-[4/5] w-full max-w-[21.1765rem] animate-pulse rounded-lg bg-edge" />
         )}
       </div>
-      <label className="flex min-h-[48px] items-center justify-between gap-3 rounded-lg border border-edge bg-card px-4">
-        <span className="text-[15px] font-semibold">Hiện chi phí trên ảnh</span>
+      <label className="flex min-h-[2.8235rem] items-center justify-between gap-3 rounded-lg border border-edge bg-card px-4">
+        <span className="text-[0.8824rem] font-semibold">Hiện chi phí trên ảnh</span>
         <input type="checkbox" checked={showMoney} onChange={(e) => setShowMoney(e.target.checked)} className="size-5.5 accent-road" />
       </label>
       <button type="button" className="btn-primary" disabled={!img} onClick={() => void share()}>
@@ -140,10 +140,10 @@ export function Recap() {
 function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-hairline px-4 py-3 last:border-b-0">
-      <span className="text-[15px] text-muted">{label}</span>
+      <span className="text-[0.8824rem] text-muted">{label}</span>
       <span className="flex min-w-0 flex-col items-end text-right">
-        <span className="display text-[21px] leading-tight font-semibold">{value}</span>
-        {sub && <span className="text-[13px] text-muted">{sub}</span>}
+        <span className="display text-[1.2353rem] leading-tight font-semibold">{value}</span>
+        {sub && <span className="text-[0.7647rem] text-muted">{sub}</span>}
       </span>
     </div>
   )

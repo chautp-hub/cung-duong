@@ -14,11 +14,11 @@ function Tool({ to, title, sub, icon, badge }: { to: string; title: string; sub:
         </svg>
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[17px] font-semibold">{title}</span>
-        <span className="text-[13.5px] text-muted">{sub}</span>
+        <span className="text-[1rem] font-semibold">{title}</span>
+        <span className="text-[0.7941rem] text-muted">{sub}</span>
       </span>
-      {badge && <span className="rounded-full bg-amber-soft px-2.5 py-0.5 text-[13px] font-semibold text-amber-ink">{badge}</span>}
-      <span className="text-[20px] text-muted" aria-hidden="true">›</span>
+      {badge && <span className="rounded-full bg-amber-soft px-2.5 py-0.5 text-[0.7647rem] font-semibold text-amber-ink">{badge}</span>}
+      <span className="text-[1.1765rem] text-muted" aria-hidden="true">›</span>
     </Link>
   )
 }
