@@ -2,12 +2,12 @@ import { useRef, useState, type ReactNode } from 'react'
 import { askJson } from '../data/ai'
 import { addPlanStops, newId, setAt } from '../data/ops'
 import type { ChecklistItem, Stop, StopPlace } from '../data/types'
-import { aiErrorText, checklistPrompt, CHECKLIST_SCHEMA, cleanItems, cleanPlan, PLAN_SCHEMA, planPrompt, type AiItem, type AiStop } from '../lib/ai'
+import { aiErrorText, checklistPrompt, CHECKLIST_SCHEMA, cleanItems, cleanPlan, mergePlan, PLAN_SCHEMA, planPrompt, type AiItem, type AiStop, type MergeMode } from '../lib/ai'
 import { shortDate, tripDays } from '../lib/dates'
 import type { LatLng } from '../lib/geo'
 import { searchPlaces } from '../lib/osm'
 import { prefSummary } from '../lib/profile'
-import { BottomSheet, Field, inputCls } from '../ui'
+import { BottomSheet, Field, Segmented, inputCls } from '../ui'
 import { useTrip } from './TripContext'
 
 const DISCLAIMER = 'Gợi ý do AI (Gemini) soạn, có thể sai tên chỗ, giờ mở cửa hay đường đi. Xem lại trước khi đi.'
@@ -89,19 +89,24 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
   const [error, setError] = useState('')
   const [plan, setPlan] = useState<AiStop[]>([])
   const [picked, setPicked] = useState<Set<number>>(new Set())
+  // Có ngày đã có lịch: chỉ lên ngày còn trống hay gợi ý lại cả chuyến.
+  const [scope, setScope] = useState<'empty' | 'all'>('empty')
+  const [modes, setModes] = useState<Map<number, MergeMode>>(new Map())
   const [progress, setProgress] = useState('')
   const skip = useRef(false)
+  const redo = scope === 'all' && busy.size > 0
 
   async function ask() {
     setState('loading')
     setError('')
     try {
       const existing = days.filter((d) => busy.has(d.n)).map((d) => ({ day: d.n, names: stops.filter((s) => s.day === d.n).map((s) => s.place?.name || s.name) }))
-      const raw = await askJson(planPrompt({ wish, origin, startDate: trip.startDate, days: days.length, people, prefs, existing }), PLAN_SCHEMA)
+      const raw = await askJson(planPrompt({ wish, origin, startDate: trip.startDate, days: days.length, people, prefs, existing, redo }), PLAN_SCHEMA)
       const clean = cleanPlan(raw, days.length)
       if (!clean.length) throw new Error('empty')
       setPlan(clean)
-      setPicked(new Set(clean.map((s) => s.day).filter((d) => !busy.has(d))))
+      setPicked(new Set(clean.map((s) => s.day).filter((d) => redo || !busy.has(d))))
+      setModes(new Map([...busy].map((d) => [d, redo ? 'replace' : 'append'] as const)))
       setState('result')
     } catch (e) {
       setError((e as Error).message === 'empty' ? 'AI không đưa ra được lịch trình. Thử ghi rõ nơi muốn đến.' : aiErrorText(e))
@@ -112,7 +117,7 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
   async function add() {
     setState('adding')
     skip.current = false
-    const chosen = plan.filter((s) => picked.has(s.day))
+    const chosen = merged.add
     let near: LatLng | null = stops.find((s) => s.place)?.place ?? null
     // AI hay lặp tên chỗ (ăn tối, nghỉ đêm cùng một thị trấn): tìm một lần.
     const cache = new Map<string, StopPlace | null>()
@@ -129,12 +134,14 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
       if (place) near = place
       out.push({ day: s.day, time: s.time, name: s.name, kind: s.kind, note: s.note, place, placeText: s.place })
     }
-    addPlanStops(trip.id, out)
+    addPlanStops(trip.id, out, merged.remove)
     onClose()
   }
 
   const byDay = days.map((d) => ({ ...d, stops: plan.filter((s) => s.day === d.n) })).filter((d) => d.stops.length)
-  const count = plan.filter((s) => picked.has(s.day)).length
+  const merged = mergePlan(plan, stops, picked, modes)
+  const count = merged.add.length
+  const removing = merged.remove.length
 
   return (
     <BottomSheet title="Gợi ý lịch trình" onClose={state === 'adding' ? () => {} : onClose}>
@@ -153,8 +160,22 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
           <Field label="Xuất phát từ">
             <input className={inputCls} value={origin} maxLength={80} onChange={(e) => setOrigin(e.target.value)} placeholder="Hà Nội" />
           </Field>
+          {busy.size > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[14px] font-medium text-muted">Ngày đã có điểm dừng</span>
+              <Segmented
+                value={scope}
+                onChange={setScope}
+                options={[
+                  { value: 'empty', label: 'Chỉ ngày còn trống' },
+                  { value: 'all', label: 'Gợi ý lại cả chuyến' },
+                ]}
+              />
+            </div>
+          )}
           <p className="m-0 text-[13px] text-muted">
-            {days.length} ngày từ {shortDate(trip.startDate)}, {people} người{prefs ? ` (${prefs})` : ''}.{busy.size ? ` Ngày đã có điểm dừng được giữ nguyên.` : ''}
+            {days.length} ngày từ {shortDate(trip.startDate)}, {people} người{prefs ? ` (${prefs})` : ''}.
+            {busy.size ? (redo ? ' Ngày đã có lịch: xem gợi ý rồi chọn thay lịch cũ hay chỉ thêm điểm mới.' : ' Ngày đã có điểm dừng được giữ nguyên.') : ''}
           </p>
           {error && <Status tone="danger">{error}</Status>}
           <button type="button" className="btn-primary" disabled={state === 'loading' || (!wish.trim() && !origin.trim())} onClick={ask}>
@@ -181,6 +202,14 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
                   {busy.has(d.n) ? ' · đã có điểm dừng' : ''}
                 </span>
               </label>
+              {busy.has(d.n) && picked.has(d.n) && (
+                <DayMode
+                  mode={modes.get(d.n) ?? 'append'}
+                  disabled={state === 'adding'}
+                  onChange={(m) => setModes((x) => new Map(x).set(d.n, m))}
+                  old={stops.filter((s) => s.day === d.n)}
+                />
+              )}
               <ol className={`m-0 flex list-none flex-col border-l-2 pl-3 ${picked.has(d.n) ? 'border-sign' : 'border-edge opacity-60'}`}>
                 {d.stops.map((s, i) => (
                   <li key={i} className="flex flex-col py-1">
@@ -205,8 +234,13 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
                 </button>
               </div>
             )}
+            {(merged.skipped > 0 || removing > 0) && (
+              <p className="m-0 text-[13px] text-muted">
+                {[removing ? `Xoá ${removing} điểm dừng cũ` : '', merged.skipped ? `bỏ ${merged.skipped} điểm trùng với lịch đang có` : ''].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase())}.
+              </p>
+            )}
             <button type="button" className="btn-primary" disabled={!count || state === 'adding'} onClick={add}>
-              {count ? `Thêm ${count} điểm dừng` : 'Chọn ít nhất một ngày'}
+              {count ? `${removing ? 'Thay bằng' : 'Thêm'} ${count} điểm dừng` : picked.size ? 'Không có điểm mới' : 'Chọn ít nhất một ngày'}
             </button>
             <button type="button" className="btn-secondary" disabled={state === 'adding'} onClick={() => setState('ask')}>
               Hỏi lại
@@ -215,6 +249,29 @@ function PlanSheet({ trip, people, prefs, stops, onClose }: { trip: ReturnType<t
         </>
       )}
     </BottomSheet>
+  )
+}
+
+/** Ngày đã có lịch mà được chọn: thay lịch cũ hay chỉ thêm điểm chưa có. */
+function DayMode({ mode, onChange, old, disabled }: { mode: MergeMode; onChange: (m: MergeMode) => void; old: Stop[]; disabled: boolean }) {
+  const passed = old.filter((s) => s.passed).length
+  const gone = old.length - passed
+  return (
+    <div className="flex flex-col gap-1 pl-7">
+      <Segmented
+        value={mode}
+        onChange={onChange}
+        options={[
+          { value: 'replace', label: 'Thay lịch cũ', disabled },
+          { value: 'append', label: 'Chỉ thêm điểm mới', disabled },
+        ]}
+      />
+      <span className="text-[13px] text-muted">
+        {mode === 'replace'
+          ? `Xoá ${gone} điểm dừng cũ${passed ? `, giữ ${passed} điểm đã qua` : ''}.`
+          : `Giữ ${old.length} điểm dừng cũ, bỏ điểm trùng.`}
+      </span>
+    </div>
   )
 }
 
