@@ -200,10 +200,12 @@ export function copyTripPlan(tripId: string, w: import('../lib/copyTrip').CopyWr
 }
 
 /** Thêm điểm dừng trợ lý AI gợi ý vào chuyến (một batch). */
-export function addPlanStops(tripId: string, stops: (TemplateStop & { placeText: string })[]) {
+export function addPlanStops(tripId: string, stops: (TemplateStop & { placeText: string })[], removeIds: string[] = []) {
   const d = fs()
   const b = writeBatch(d)
   const base = Date.now()
+  // "Thay lịch cũ": xoá điểm chưa qua của ngày đó trong cùng một lần ghi.
+  removeIds.forEach((id) => b.delete(doc(d, 'trips', tripId, 'stops', id)))
   stops.forEach((s, i) => b.set(doc(collection(d, 'trips', tripId, 'stops')), { ...stopsFromTemplate([s], base + i)[0], placeText: s.place ? '' : s.placeText }))
   fire(b.commit())
 }

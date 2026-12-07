@@ -30,6 +30,8 @@ export interface PlanInput {
   prefs: string
   /** Các ngày đã có điểm dừng, để AI biết không cần lên kế hoạch lại. */
   existing: { day: number; names: string[] }[]
+  /** Gợi ý lại cả những ngày đã có (đoàn muốn lịch mới thay lịch cũ). */
+  redo?: boolean
 }
 
 const MONTHS = ['tháng 1', 'tháng 2', 'tháng 3', 'tháng 4', 'tháng 5', 'tháng 6', 'tháng 7', 'tháng 8', 'tháng 9', 'tháng 10', 'tháng 11', 'tháng 12']
@@ -49,7 +51,9 @@ export function planPrompt(i: PlanInput): string {
     i.origin.trim() ? `Xuất phát từ: ${i.origin.trim()}.` : '',
     `Số người: ${i.people}.`,
     i.prefs ? `Lưu ý về thành viên: ${i.prefs}.` : '',
-    ...i.existing.map((e) => `Ngày ${e.day} đã có: ${e.names.join(', ')}. Không lên lại ngày này.`),
+    ...i.existing.map((e) =>
+      i.redo ? `Ngày ${e.day} hiện có: ${e.names.join(', ')}. Đoàn muốn gợi ý lại ngày này; giữ chỗ nào hợp lý, thay chỗ chưa hợp lý.` : `Ngày ${e.day} đã có: ${e.names.join(', ')}. Không lên lại ngày này.`,
+    ),
     'Yêu cầu:',
     `- Chỉ dùng ngày từ 1 đến ${i.days}. Mỗi ngày 3 đến 7 điểm dừng, theo thứ tự đi, giờ dạng HH:MM.`,
     '- Ngày 1 bắt đầu bằng điểm xuất phát; mỗi ngày nên có chỗ ăn trưa, ăn tối, và chỗ ngủ ở cuối ngày (trừ ngày về).',
@@ -106,6 +110,63 @@ export function cleanPlan(raw: unknown, days: number): AiStop[] {
   }
   // Giữ thứ tự AI đưa trong ngày; chỉ xếp lại theo ngày (sort ổn định).
   return out.sort((a, b) => a.day - b.day)
+}
+
+/** Điểm dừng đã có trong lịch trình, đủ để so trùng. */
+export interface PlanStop {
+  id: string
+  day: number
+  name: string
+  kind: string
+  place?: { name?: string } | null
+  placeText?: string
+  passed?: boolean
+}
+
+/** Ngày đã có lịch: thay lịch cũ (xoá điểm chưa qua) hay chỉ thêm điểm chưa có. */
+export type MergeMode = 'replace' | 'append'
+
+/** Tên chỗ để so: đoạn trước dấu phẩy đầu, bỏ dấu ("Đèo Mã Pí Lèng, Hà Giang" = "đèo mã pí lèng"). */
+const placeKey = (s: string) => fold(s.split(',')[0]).replace(/\s+/g, ' ').trim()
+const nameKey = (s: string) => fold(s).replace(/\s+/g, ' ').trim()
+
+/**
+ * Trùng khi cùng ngày và: cùng chỗ và cùng việc (tên hoặc loại; ăn tối và nghỉ đêm ở cùng thị trấn không trùng),
+ * hoặc cả hai chưa có chỗ mà cùng tên.
+ */
+function sameStop(a: { name: string; kind: string; place: string }, b: { name: string; kind: string; place: string }): boolean {
+  const pa = placeKey(a.place)
+  const pb = placeKey(b.place)
+  if (pa && pb) return pa === pb && (nameKey(a.name) === nameKey(b.name) || a.kind === b.kind)
+  if (!pa && !pb) return nameKey(a.name) === nameKey(b.name)
+  return false
+}
+
+/**
+ * Ghép gợi ý của AI vào lịch trình đang có, cho các ngày được chọn.
+ * Ngày `replace`: xoá điểm chưa qua của ngày đó (điểm đã qua giữ, gợi ý trùng với nó thì bỏ).
+ * Ngày `append` (mặc định): giữ hết, chỉ thêm điểm chưa có. Gợi ý trùng nhau trong cùng ngày cũng bỏ.
+ */
+export function mergePlan(plan: AiStop[], existing: PlanStop[], days: Set<number>, modes: Map<number, MergeMode>): { add: AiStop[]; remove: string[]; skipped: number } {
+  const add: AiStop[] = []
+  const remove: string[] = []
+  let skipped = 0
+  for (const day of [...days].sort((a, b) => a - b)) {
+    const mode = modes.get(day) ?? 'append'
+    const old = existing.filter((s) => s.day === day)
+    const kept = mode === 'replace' ? old.filter((s) => s.passed) : old
+    if (mode === 'replace') remove.push(...old.filter((s) => !s.passed).map((s) => s.id))
+    const seen = kept.map((s) => ({ name: s.name, kind: s.kind, place: s.place?.name || s.placeText || '' }))
+    for (const s of plan.filter((x) => x.day === day)) {
+      if (seen.some((x) => sameStop(x, s))) {
+        skipped++
+        continue
+      }
+      seen.push(s)
+      add.push(s)
+    }
+  }
+  return { add, remove, skipped }
 }
 
 export interface ChecklistInput {

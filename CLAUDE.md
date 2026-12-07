@@ -217,7 +217,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - `src/data/ai.ts` (`askJson`) tải `firebase/ai` khi bấm hỏi; trả JSON theo khuôn (`PLAN_SCHEMA`, `CHECKLIST_SCHEMA`).
   Phần thuần ở `src/lib/ai.ts`: soạn câu hỏi, lọc kết quả (`cleanPlan`, `cleanItems`), lỗi dễ hiểu (`aiErrorText`). Kết quả AI luôn lọc như dữ liệu người lạ.
 - Model mặc định `DEFAULT_AI_MODEL`, đổi bằng `VITE_AI_MODEL`. Gói miễn phí có giới hạn lượt mỗi phút/ngày (lỗi 429 → "hết lượt").
-- Lịch trình (`AiPlan`, ai sửa được lịch trình): xem trước theo ngày, ngày đã có điểm dừng mặc định không chọn; khi thêm thì tìm vị trí
+- Lịch trình (`AiPlan`, ai sửa được lịch trình): xem trước theo ngày; có ngày đã có lịch thì hỏi "Chỉ ngày còn trống / Gợi ý lại cả chuyến"
+  (`redo` trong `planPrompt`). Ngày đã có lịch được chọn thì chọn "Thay lịch cũ" (xoá điểm chưa qua, mặc định khi gợi ý lại) hoặc
+  "Chỉ thêm điểm mới"; luôn bỏ điểm trùng với lịch đang có và trùng nhau (`mergePlan`, có test: cùng chỗ bỏ dấu, đoạn trước dấu phẩy, và cùng tên hoặc loại); khi thêm thì tìm vị trí
   từng chỗ bằng Photon (tuần tự, tối đa 6 giây mỗi chỗ, có nút bỏ qua), không thấy thì để chưa ghim nhưng giữ tên chỗ ở
   `Stop.placeText` (hiện thay vị trí, "Chỉ đường" mở Google Maps tìm theo tên; ghim rồi thì xoá). Checklist (`AiChecklist`): bỏ món trùng với món đã có.
 - AI Logic bắt buộc App Check (thiếu thì 401 "App Check token is invalid"). `ensureAppCheck` trong `src/data/ai.ts` bật App Check
