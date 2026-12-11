@@ -66,6 +66,7 @@ export function Home() {
           </Link>
           <JoinByCode />
         </div>
+        <footer className="-mx-5 mt-4 border-t border-edge px-5 pt-4 text-center text-[0.8235rem] text-muted">Bản quyền: chautp@gmail.com</footer>
       </main>
       <AppTabs />
     </div>
