@@ -73,7 +73,8 @@ export function TripEdit() {
         <Field label="Tên chuyến">
           <input className={inputCls} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        {/* Hai ô ngày chỉ cùng hàng khi đủ rộng; máy hẹp, chữ to thì xếp chồng để không cắt mất năm. */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
           <Field label="Ngày đi">
             <input type="date" className={inputCls} value={startDate} disabled={can.editDates !== 'both'} onChange={(e) => setStart(e.target.value)} />
           </Field>

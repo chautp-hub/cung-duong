@@ -88,7 +88,7 @@ function ProfileForm({ uid, initial }: { uid: string; initial: Profile }) {
       <Section title="Tài khoản nhận tiền" hint="Tự điền vào chuyến để tạo mã QR khi tất toán.">
         <Picker title="Ngân hàng" placeholder="Chọn ngân hàng" value={bank.bin} onChange={(bin) => set('bank', { ...bank, bin })} options={BANK_OPTIONS} />
         <input className={inputCls} inputMode="numeric" placeholder="Số tài khoản" value={bank.account} maxLength={30} onChange={(e) => set('bank', { ...bank, account: e.target.value })} aria-label="Số tài khoản" />
-        <input className={inputCls} placeholder="Tên chủ tài khoản (không dấu)" value={bank.holder} maxLength={60} onChange={(e) => set('bank', { ...bank, holder: e.target.value })} aria-label="Tên chủ tài khoản" />
+        <input className={inputCls} placeholder="Tên chủ TK (không dấu)" value={bank.holder} maxLength={60} onChange={(e) => set('bank', { ...bank, holder: e.target.value })} aria-label="Tên chủ tài khoản" />
       </Section>
 
       <Section title="Người thân khẩn cấp" hint="Khi bấm SOS, app soạn sẵn tin nhắn kèm vị trí gửi những người này (đi được cả khi mất 3G/4G).">

@@ -77,7 +77,7 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
       {source && <CopyCard source={source} pick={pick} setPick={setPick} days={days} />}
       {template && (
         <Card className="flex flex-col gap-0.5 border-sign/40 p-4">
-          <span className="text-[0.7647rem] font-semibold tracking-wide text-sign uppercase">Theo lịch trình</span>
+          <span className="text-[0.7647rem] font-semibold text-sign">Theo lịch trình</span>
           <span className="display text-[1.1765rem] font-semibold">{template.title}</span>
           <span className="text-[0.8235rem] text-muted">
             {template.stops.length} điểm dừng trong {span} ngày được chép vào chuyến. Bạn sửa, thêm, bớt thoải mái sau khi tạo.
@@ -111,7 +111,8 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
         <Field label="Tên chuyến">
           <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Hà Giang – Mã Pí Lèng" autoFocus />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        {/* Hai ô ngày chỉ cùng hàng khi đủ rộng; máy hẹp, chữ to thì xếp chồng để không cắt mất năm. */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
           <Field label="Ngày đi">
             <input type="date" className={inputCls} value={startDate} onChange={(e) => setStart(e.target.value)} />
           </Field>

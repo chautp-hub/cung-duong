@@ -130,19 +130,12 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           <span className="text-[1.1765rem] font-semibold text-muted">đ</span>
         </label>
 
-        {/* Hạng mục xếp một hàng (chữ to thì xuống hàng), giãn đều theo độ dài nhãn, giống hệt hàng lọc ở màn Chi phí. */}
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Hạng mục">
+        {/* Hạng mục: lưới 3 cột đều nhau, giống hàng lọc ở màn Chi phí. */}
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Hạng mục">
           {CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCategory(c.id)}
-              aria-pressed={category === c.id}
-              aria-label={c.label}
-              className={`h-11 min-w-0 flex-auto rounded-md border px-1.5 text-[0.7941rem] font-semibold whitespace-nowrap ${category === c.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
-            >
-              {c.short}
-            </button>
+            <Chip key={c.id} block active={category === c.id} onClick={() => setCategory(c.id)}>
+              {c.label}
+            </Chip>
           ))}
         </div>
 

@@ -102,17 +102,20 @@ export function Account() {
 
 function BigRow({ to, title, sub, icon }: { to: string; title: string; sub: string; icon: ReactNode }) {
   return (
-    <Link to={to} className="flex items-center gap-3.5 rounded-lg border border-edge bg-card px-4 py-3.5">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-road text-line" aria-hidden="true">
+    <Link to={to} className="@container block rounded-lg border border-edge bg-card px-4 py-3.5">
+      {/* Thẻ hẹp so với cỡ chữ (chữ to): biểu tượng lên trên, chữ dùng hết chiều ngang. */}
+      <span className="flex items-center gap-[14px] @max-[13rem]:flex-col @max-[13rem]:items-start @max-[13rem]:gap-2">
+      <span className="flex size-[48px] shrink-0 items-center justify-center rounded-full bg-road text-line" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           {icon}
         </svg>
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[1rem] font-semibold">{title}</span>
-        <span className="text-[0.7941rem] text-muted">{sub}</span>
+      <span className="flex min-w-0 flex-1 flex-col @max-[13rem]:self-stretch">
+        <span className="text-[1rem] font-semibold text-balance">{title}</span>
+        <span className="text-[0.7941rem] text-pretty text-muted">{sub}</span>
       </span>
-      <span className="text-[1.1765rem] text-muted" aria-hidden="true">›</span>
+      <span className="text-[1.1765rem] text-muted @max-[13rem]:hidden" aria-hidden="true">›</span>
+      </span>
     </Link>
   )
 }

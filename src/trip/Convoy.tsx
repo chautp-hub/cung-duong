@@ -107,7 +107,7 @@ export function Convoy() {
             <>
               <div className="flex items-center gap-2.5">
                 <span className="relative flex size-3">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-go opacity-60" />
+                  <span className="absolute inline-flex size-full animate-ping motion-reduce:animate-none rounded-full bg-go opacity-60" />
                   <span className="relative inline-flex size-3 rounded-full bg-go" />
                 </span>
                 <span className="flex-1 text-[0.9412rem] font-semibold">Đang chia sẻ vị trí của bạn</span>

@@ -115,13 +115,7 @@ export function Overview() {
         <div className="road-line" />
       </header>
 
-      <PhaseCard
-        trip={trip}
-        phase={phase}
-        actions={phaseActs}
-        locked={locked}
-        onAct={act}
-      />
+      <PhaseCard trip={trip} phase={phase} locked={locked} />
 
       {can.weather && (wx || weather.availableFrom) && (
         // Không bọc trong Link: dòng dự báo có link nguồn Open-Meteo.
@@ -188,15 +182,15 @@ export function Overview() {
 
       {/* Khung tiền nằm trong lề trang như các thẻ khác, không tràn viền. Số hiện không dấu: nhãn đã nói nhận hay trả. */}
       {can.money && (
-      <Card className="overflow-hidden">
-        <Link to="tat-toan" className="flex items-center justify-between gap-3 px-4 py-3.5">
+      <Card className="@container overflow-hidden">
+        <Link to="tat-toan" className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1 px-4 py-3.5">
           <span className="flex min-w-0 flex-col">
             <span className="text-[0.8824rem] text-muted">{myBalance > 0 ? 'Bạn được nhận lại' : myBalance < 0 ? 'Bạn cần trả thêm' : 'Bạn không nợ ai'}</span>
-            <span className={`display text-[2rem] leading-tight font-bold ${myBalance > 0 ? 'text-go' : myBalance < 0 ? 'text-amber-ink' : ''}`}>{formatDong(Math.abs(myBalance))}</span>
+            <span className={`display text-[2rem] leading-tight font-bold whitespace-nowrap ${myBalance > 0 ? 'text-go' : myBalance < 0 ? 'text-amber-ink' : ''}`}>{formatDong(Math.abs(myBalance))}</span>
           </span>
-          <span className="shrink-0 text-[0.8824rem] font-semibold text-sign">Tất toán ›</span>
+          <span className="shrink-0 pb-1 text-[0.8824rem] font-semibold text-sign">Tất toán ›</span>
         </Link>
-        <dl className="m-0 grid grid-cols-3 border-t border-hairline">
+        <dl className="m-0 grid grid-cols-3 @max-[15rem]:grid-cols-1 border-t border-hairline">
           <Stat label="Đã chi" value={formatDong(money.totalSpent)} to="chi-phi" />
           {trip.useFund ? <Stat label="Đã góp quỹ" value={formatDong(money.fundIn)} to="quy" /> : <Stat label="Số khoản" value={String(expenses.length)} to="chi-phi" />}
           {totalKm > 0 && current ? <Stat label="Đã đi" value={formatDistance(doneKm)} to="lich-trinh" /> : <Stat label="Mỗi người" value={formatDong(avg)} to="chi-phi" />}
@@ -238,7 +232,9 @@ export function Overview() {
         })}
       </section>
       )}
-      {/* Nút chuyển trạng thái ghim ở đáy (huỷ chuyến là link đỏ ở mục trạng thái phía trên). */}
+      {/* Huỷ chuyến ít dùng: để cuối màn, xa chỗ hay chạm. */}
+      <CancelTrip actions={phaseActs} onAct={act} />
+      {/* Nút chuyển trạng thái ghim ở đáy. */}
       <PhaseButtons actions={phaseActs.filter((a) => a.to !== 'cancelled')} onAct={act} />
     </>
   )
@@ -246,9 +242,9 @@ export function Overview() {
 
 function Stat({ label, value, to }: { label: string; value: string; to: string }) {
   return (
-    <Link to={to} {...FROM_LINK} className="flex min-w-0 flex-col gap-0.5 border-r border-hairline px-3 py-3 first:pl-4 last:border-r-0">
+    <Link to={to} {...FROM_LINK} className="-mr-px -mb-px flex min-w-0 flex-col gap-0.5 border-r border-b border-hairline px-3 py-3 first:pl-4 @max-[15rem]:px-4">
       <dt className="text-[0.7941rem] whitespace-nowrap text-muted">{label}</dt>
-      <dd className="display m-0 text-[clamp(15px,4.6vw,18px)] leading-tight font-semibold whitespace-nowrap">{value}</dd>
+      <dd className="display m-0 text-[clamp(15px,4.6vw,1.0588rem)] leading-tight font-semibold whitespace-nowrap @max-[15rem]:text-[1.0588rem]">{value}</dd>
     </Link>
   )
 }
@@ -257,9 +253,7 @@ function Stat({ label, value, to }: { label: string; value: string; to: string }
  * Trạng thái chuyến và nút chuyển (chỉ trưởng đoàn): bắt đầu, kết thúc, huỷ (ghi lý do), khôi phục, mở lại.
  * Chưa ai bấm thì app tự theo ngày đi, về; huỷ thì phải bấm.
  */
-function PhaseCard({ trip, phase, actions, locked, onAct }: { trip: Trip; phase: TripPhase; actions: PhaseAction[]; locked: boolean; onAct: (a: PhaseAction, reason?: string) => void }) {
-  const [cancelling, setCancelling] = useState(false)
-  const [reason, setReason] = useState('')
+function PhaseCard({ trip, phase, locked }: { trip: Trip; phase: TripPhase; locked: boolean }) {
   if (phase === 'cancelled') {
     return (
       <section className="flex flex-col gap-2 border-l-4 border-danger bg-card px-4 py-3.5" aria-label="Chuyến đã huỷ">
@@ -270,7 +264,6 @@ function PhaseCard({ trip, phase, actions, locked, onAct }: { trip: Trip; phase:
       </section>
     )
   }
-  const cancel = actions.find((a) => a.to === 'cancelled')
   return (
     <section className="flex flex-col gap-2" aria-label="Trạng thái chuyến">
       <p className="m-0 flex items-baseline justify-between gap-3 text-[0.8529rem] text-muted">
@@ -279,6 +272,18 @@ function PhaseCard({ trip, phase, actions, locked, onAct }: { trip: Trip; phase:
         </span>
         <span className="text-[0.7353rem]">{locked ? 'Đã chốt sổ' : trip.phase ? 'Trưởng đoàn đã chuyển' : 'Tự theo ngày đi, về'}</span>
       </p>
+    </section>
+  )
+}
+
+/** Huỷ chuyến (trưởng đoàn): link đỏ cuối Tổng quan, bấm mới hiện ô lý do và nút xác nhận. */
+function CancelTrip({ actions, onAct }: { actions: PhaseAction[]; onAct: (a: PhaseAction, reason?: string) => void }) {
+  const [cancelling, setCancelling] = useState(false)
+  const [reason, setReason] = useState('')
+  const cancel = actions.find((a) => a.to === 'cancelled')
+  if (!cancel) return null
+  return (
+    <section className="flex flex-col gap-2" aria-label="Huỷ chuyến">
       {cancel && !cancelling && (
         <button type="button" onClick={() => setCancelling(true)} className="self-start px-0.5 text-[0.8235rem] font-semibold text-danger">
           {cancel.label}

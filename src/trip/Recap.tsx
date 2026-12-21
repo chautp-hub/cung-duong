@@ -107,7 +107,7 @@ export function Recap() {
         {img ? (
           <img src={img} alt={`Ảnh tóm tắt chuyến ${trip.name}`} className="mx-auto block w-full max-w-[21.1765rem] rounded-lg shadow-[0_4px_18px_rgba(0,0,0,.18)]" />
         ) : (
-          <div className="mx-auto aspect-[4/5] w-full max-w-[21.1765rem] animate-pulse rounded-lg bg-edge" />
+          <div className="mx-auto aspect-[4/5] w-full max-w-[21.1765rem] animate-pulse motion-reduce:animate-none rounded-lg bg-edge" />
         )}
       </div>
       <label className="flex min-h-[2.8235rem] items-center justify-between gap-3 rounded-lg border border-edge bg-card px-4">

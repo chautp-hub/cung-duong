@@ -1,10 +1,11 @@
+import { CategoryIcon } from './CategoryIcon'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { CATEGORIES, categoryOf } from '../data/types'
 import { shortDate } from '../lib/dates'
 import { formatDong } from '../lib/format'
 import { FUND } from '../lib/money'
-import { Card, Empty, SaveBar, TopBar } from '../ui'
+import { Card, Chip, Empty, SaveBar, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { useTabBack } from '../useGoBack'
 import { LockNote } from './LockNote'
@@ -66,18 +67,11 @@ export function Expenses() {
       {can.money && !can.editMoney && <LockNote cant="thêm, sửa khoản chi" books />}
       {money.error && <p className="m-0 rounded-xl bg-amber-soft p-3 text-[0.7647rem] text-amber-ink">Chưa tính được số dư: {money.error}</p>}
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc theo hạng mục">
-        {[{ id: 'all', short: 'Tất cả', label: 'Tất cả' }, ...CATEGORIES].map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => setFilter(c.id)}
-            aria-pressed={filter === c.id}
-            aria-label={c.label}
-            className={`h-11 min-w-0 flex-auto rounded-md border px-1.5 text-[0.7941rem] font-semibold whitespace-nowrap ${filter === c.id ? 'border-road bg-road text-white' : 'border-edge-strong bg-card text-ink'}`}
-          >
-            {c.short}
-          </button>
+      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Lọc theo hạng mục">
+        {[{ id: 'all', label: 'Tất cả' }, ...CATEGORIES].map((c) => (
+          <Chip key={c.id} block active={filter === c.id} onClick={() => setFilter(c.id)}>
+            {c.label}
+          </Chip>
         ))}
       </div>
 
@@ -95,16 +89,17 @@ export function Expenses() {
               const n = Object.keys(e.shares).length
               return (
                 <Link key={e.id} to={`sua/${e.id}`} className="flex min-h-[3.6471rem] items-center gap-3 border-b border-hairline px-4 py-2 last:border-b-0">
-                  <span aria-hidden="true" className="display flex size-10 shrink-0 items-center justify-center rounded-md bg-road text-[1rem] font-semibold text-white">
-                    {c.abbr}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[0.9412rem] font-semibold">{e.title || c.label}</span>
-                    <span className="truncate text-[0.7941rem] text-muted">
-                      {e.paidBy === FUND ? 'Chi từ quỹ' : `${memberName(e.paidBy)} trả`}, chia {n} người
+                  <CategoryIcon id={c.id} />
+                  {/* Tên chiếm phần còn lại; chữ to thì số tiền xuống dòng dưới tên thay vì ép tên còn một chữ. */}
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+                    <span className="flex min-w-[min(100%,7rem)] flex-1 flex-col">
+                      <span className="line-clamp-2 text-[0.9412rem] font-semibold">{e.title || c.label}</span>
+                      <span className="truncate text-[0.7941rem] text-muted">
+                        {e.paidBy === FUND ? 'Chi từ quỹ' : `${memberName(e.paidBy)} trả`}, chia {n} người
+                      </span>
                     </span>
+                    <span className="display text-[1.1176rem] font-semibold whitespace-nowrap">{formatDong(e.amount)}</span>
                   </span>
-                  <span className="display text-[1.1176rem] font-semibold">{formatDong(e.amount)}</span>
                 </Link>
               )
             })}

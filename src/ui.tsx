@@ -95,8 +95,8 @@ export function Chip({ active, onClick, children, block }: { active: boolean; on
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-1 border-l-4 border-line bg-card px-5 py-5">
-      <span className="display text-[1.1765rem] font-semibold">{title}</span>
-      {children && <span className="text-[0.8824rem] text-muted">{children}</span>}
+      <span className="display text-[1.1765rem] font-semibold text-balance">{title}</span>
+      {children && <span className="text-[0.8824rem] text-pretty text-muted">{children}</span>}
     </div>
   )
 }

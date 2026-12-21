@@ -53,14 +53,15 @@ export function Home() {
               </span>
             </div>
           </div>
-          <h1 className="display m-0 text-[2.1176rem] leading-tight font-bold">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
+          <h1 className="display m-0 text-[2.1176rem] leading-tight font-bold text-balance">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
         </div>
         <div className="road-line" />
       </header>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-5 pb-28">
         <InstallPill inline />
         <TripList uid={user.uid} />
-        <div className="mt-auto flex flex-col gap-3 pt-4">
+        {/* Nút ngay dưới danh sách: ít chuyến thì không để khoảng trống lớn ở giữa màn. */}
+        <div className="flex flex-col gap-3 pt-2">
           <Link to="/tao-chuyen" className="btn-primary">
             Tạo chuyến mới
           </Link>

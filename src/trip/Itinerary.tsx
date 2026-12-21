@@ -79,7 +79,9 @@ export function Itinerary() {
   return (
     <>
       <TopBar title="Lịch trình" back={tabBack} right={stops.data.length > 0 && <SharePlan stops={stops.data} saved={saved.data} day={day} weather={can.weather ? weather.days : undefined} />} />
-      {/* Tối đa 4 ngày thì chia đều cả hàng; dài hơn thì mỗi nút rộng bằng nhau và vuốt ngang, nút thứ năm ló ra một nửa để biết còn. */}
+      {/* Tối đa 4 ngày thì chia đều cả hàng; dài hơn thì mỗi nút rộng bằng nhau và vuốt ngang, nút thứ năm ló ra một nửa để biết còn.
+          Nút có độ rộng tối thiểu theo rem: chữ to thì hàng nút vuốt ngang thay vì chữ tràn sang nút bên cạnh. */}
+      <div className="@container">
       <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist">
         {days.map((d) => (
           <button
@@ -91,9 +93,9 @@ export function Itinerary() {
               setDay(d.n)
               setEditing(null)
             }}
-            className={`flex flex-col items-center rounded-md border px-2 py-1.5 ${days.length <= 4 ? 'min-w-0 flex-1' : 'w-[calc((100%-1.4118rem)/3.6)] shrink-0'} ${d.n === day ? 'border-road bg-road text-white' : 'border-edge-strong bg-card'}`}
+            className={`flex flex-col items-center rounded-md border px-2 py-1.5 shrink-0 @max-[15rem]:min-w-[4.7059rem] ${days.length <= 4 ? 'min-w-0 flex-1' : 'w-[calc((100%-1.4118rem)/3.6)]'} ${d.n === day ? 'border-road bg-road text-white' : 'border-edge-strong bg-card'}`}
           >
-            <span className="display text-[1.0588rem] leading-tight font-semibold">Ngày {d.n}</span>
+            <span className="display text-[1.0588rem] leading-tight font-semibold whitespace-nowrap">Ngày {d.n}</span>
             <span className={`whitespace-nowrap text-[0.7647rem] ${d.n === day ? 'text-white/70' : 'text-muted'}`}>
               {shortDate(d.date)}
               {weather.days.get(d.n) && (
@@ -105,6 +107,7 @@ export function Itinerary() {
           </button>
         ))}
       </div>
+      </div>
 
       {can.weather && (list.length > 0 || weather.days.has(day)) && <WeatherLine wx={weather.days.get(day)} availableFrom={weather.availableFrom} />}
       {!can.editPlan && (
@@ -115,9 +118,14 @@ export function Itinerary() {
       {opened && <ReportDetail report={opened} onClose={() => setOpenReport(null)} />}
 
       {(route || mapsUrl) && (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span className="flex flex-col">
-            {route && <span className="display text-[1.2941rem] leading-tight font-semibold">{formatDistance(route.distanceMeters)}, {formatDuration(route.durationSec)} lái</span>}
+            {/* Mỗi vế không ngắt giữa chừng: hết chỗ thì xuống dòng ở dấu chấm giữa. */}
+            {route && (
+              <span className="display text-[1.2941rem] leading-tight font-semibold">
+                <span className="whitespace-nowrap">{formatDistance(route.distanceMeters)}</span> · <span className="whitespace-nowrap">lái {formatDuration(route.durationSec)}</span>
+              </span>
+            )}
             {plan.start && route ? <span className="text-[0.8235rem] text-muted">Xuất phát từ {placeName(plan.start)}</span> : null}
           </span>
           {mapsUrl && (
@@ -226,7 +234,9 @@ function StopRow({ stop: s, canEdit, canPass, isLeader, onEdit }: { stop: Stop; 
   const where = s.place ? s.place.name || s.place.address : s.placeText || null
   const openUrl = s.link || (s.place ? googleMapsPlaceUrl(s.place) : s.placeText ? googleMapsQueryUrl(s.placeText) : null)
   return (
-    <div className="flex items-start gap-3 pt-1">
+    // Cột hẹp so với cỡ chữ (chữ to): nút Chỉ đường xuống dưới tên, không ép tên gãy từng chữ.
+    <div className="@container pt-1">
+    <div className="flex items-start gap-3 @max-[10rem]:flex-col @max-[10rem]:gap-1.5">
       <button type="button" disabled={!canEdit || passed} onClick={onEdit} aria-label={passed ? s.name : `Sửa ${s.name}`} className="flex min-w-0 flex-1 flex-col text-left disabled:opacity-100">
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span className="display text-[0.9412rem] font-semibold text-muted">{s.time || 'Chưa đặt giờ'}</span>
@@ -236,7 +246,7 @@ function StopRow({ stop: s, canEdit, canPass, isLeader, onEdit }: { stop: Stop; 
         <span className={`text-[0.8824rem] ${where ? 'text-ink' : 'text-muted'}`}>{where ?? 'Chưa có vị trí'}</span>
         {s.note && <span className="mt-0.5 text-[0.8235rem] text-muted">{s.note}</span>}
       </button>
-      <div className="mt-6 flex shrink-0 flex-col items-stretch gap-1.5">
+      <div className="mt-6 flex shrink-0 flex-col items-stretch gap-1.5 @max-[10rem]:mt-0 @max-[10rem]:flex-row @max-[10rem]:flex-wrap">
         {openUrl && !passed && (
           <a href={openUrl} target="_blank" rel="noreferrer" className="rounded-md border border-edge-strong bg-card px-3 py-1.5 text-center text-[0.8235rem] font-semibold text-sign">
             Chỉ đường
@@ -253,6 +263,7 @@ function StopRow({ stop: s, canEdit, canPass, isLeader, onEdit }: { stop: Stop; 
           </button>
         )}
       </div>
+    </div>
     </div>
   )
 }
