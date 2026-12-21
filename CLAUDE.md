@@ -261,3 +261,12 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Không sửa được `users/{uid}.tripIds` của người khác: trang chủ của họ gặp lỗi quyền khi đọc chuyến thì tự bỏ chuyến (`forgetTripIfGone`),
   nhưng chỉ sau khi làm mới mã đăng nhập và hỏi lại máy chủ vẫn bị từ chối (lúc đăng nhập, đổi tài khoản Firestore có thể từ chối nhầm).
   Lỡ mất chuyến khỏi trang chủ thì vào lại bằng mã mời: còn là thành viên nên chỉ thêm lại vào `tripIds`, giữ vai trò.
+
+
+## Bộ skill Replica (dựng app theo app mẫu)
+
+`.claude/skills/replica-*` là 11 skill của [replica-skill](https://github.com/Jakeschincariol/replica-skill) (MIT, commit 77c9436). Chỉ chép tính năng và luồng dùng của app mẫu, không chép code, logo, chữ hay nội dung của họ. Chạy theo thứ tự, mỗi bước đọc kết quả bước trước trong thư mục `replica/`:
+
+`/replica-recon` → `/replica-architect` → `/replica-design` → `/replica-build` → `/replica-backend` → `/replica-test` → `/replica-diff` → `/replica-entrepreneur` → `/replica-brand` → `/replica-launch` → `/replica-deploy`
+
+Repo này đã có quy trình riêng (PR, deploy khi merge), nên `/replica-deploy` và mọi bước đổi database, đăng nhập hay thanh toán đều phải hỏi chủ app trước.

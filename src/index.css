@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@source not "../.claude";
 
 /*
  * Bộ "Cột cây số": màu và chữ lấy từ đường bộ Việt Nam.
