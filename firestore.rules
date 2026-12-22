@@ -38,6 +38,16 @@ service cloud.firestore {
       match /cars/{path=**} {
         allow read, write: if signedIn() && uid() == userId;
       }
+
+      // Chỗ muốn đi (tab Muốn đi, src/lib/ideas.ts): chỉ chính mình đọc, sửa. App luôn đọc qua readIdea.
+      match /ideas/{ideaId} {
+        allow read, delete: if signedIn() && uid() == userId;
+        allow create, update: if signedIn() && uid() == userId
+          && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+          && (!('link' in request.resource.data) || request.resource.data.link == null
+              || (request.resource.data.link is string && request.resource.data.link.size() <= 1000))
+          && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 1000));
+      }
     }
 
     // Mã mời → tripId. Ai đã đăng nhập (kể cả khách) cũng tra được một mã cụ thể,

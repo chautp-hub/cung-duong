@@ -30,6 +30,7 @@ import { Explore, TemplateDetail } from './screens/Explore'
 import { Garage } from './screens/Garage'
 import { CarBook, ServiceForm } from './screens/CarService'
 import { FuelForm } from './screens/FuelLog'
+import { IdeaForm, Ideas } from './screens/Ideas'
 
 export default function App() {
   return (
@@ -40,6 +41,9 @@ export default function App() {
           <Route path="/tao-chuyen" element={<CreateTrip />} />
           <Route path="/j/:code" element={<Join />} />
           <Route path="/tien-ich" element={<Tools />} />
+          <Route path="/muon-di" element={<Ideas />} />
+          <Route path="/muon-di/moi" element={<IdeaForm />} />
+          <Route path="/muon-di/:id" element={<IdeaForm />} />
           <Route path="/ca-nhan" element={<Account />} />
           <Route path="/ca-nhan/ho-so" element={<ProfileEdit />} />
           <Route path="/ca-nhan/so-cung-duong" element={<RoadBook />} />

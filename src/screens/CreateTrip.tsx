@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
-import { copyTemplateStops, copyTripPlan, createTrip } from '../data/ops'
+import { copyTemplateStops, copyTripPlan, createTrip, update } from '../data/ops'
 import { useCollectionData, useDocData } from '../data/hooks'
 import type { BudgetDoc, ChecklistItem, DayDoc, Stop, Trip } from '../data/types'
 import { copyWrites, planSpan, type CopySource } from '../lib/copyTrip'
@@ -13,6 +13,7 @@ import { addDays, daysBetween, today } from '../lib/dates'
 import { templateDays, type TemplateDoc } from '../lib/templates'
 import { Card, Field, SaveBar, TopBar, inputCls } from '../ui'
 import { Screen } from './Home'
+import { readIdea, type Idea } from '../lib/ideas'
 
 export function CreateTrip() {
   const [params] = useSearchParams()
@@ -21,8 +22,12 @@ export function CreateTrip() {
   const tu = params.get('tu')
   const { user } = useAuth()
   const source = useCopySource(tu, user?.uid)
-  if ((mau && template.loading) || source.loading) return null
-  return <CreateTripForm key={template.data?.id ?? source.data?.trip.id ?? 'blank'} template={template.data} source={source.data} />
+  // Từ tab Muốn đi (`?y=id`): điền sẵn tên, nơi đến, số ngày; tạo xong thì ghi id chuyến vào mục đó.
+  const y = params.get('y')
+  const ideaDoc = useDocData<Record<string, unknown>>(y && user ? `users/${user.uid}/ideas/${y}` : null)
+  if ((mau && template.loading) || source.loading || (y && ideaDoc.loading)) return null
+  const idea = y && ideaDoc.data ? readIdea(ideaDoc.data, y) : null
+  return <CreateTripForm key={template.data?.id ?? source.data?.trip.id ?? idea?.id ?? 'blank'} template={template.data} source={source.data} idea={idea} />
 }
 
 interface Source {
@@ -47,7 +52,7 @@ function useCopySource(tripId: string | null, uid: string | undefined): { loadin
   return { loading: false, data: { trip: trip.data, data: { stops: stops.data, days: days.data, checklist: checklist.data, budget: budget.data }, myName: me.data?.name ?? '' } }
 }
 
-function CreateTripForm({ template, source }: { template: TemplateDoc | null; source: Source | null }) {
+function CreateTripForm({ template, source, idea }: { template: TemplateDoc | null; source: Source | null; idea: Idea | null }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const from = source?.trip
@@ -55,12 +60,12 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
     ? Math.max(template.days, templateDays(template.stops))
     : from
       ? Math.max(daysBetween(from.startDate, from.endDate) + 1, planSpan(source.data.stops))
-      : 4
-  const [name, setName] = useState(template?.title ?? from?.name ?? '')
+      : (idea?.days ?? 4)
+  const [name, setName] = useState(template?.title ?? from?.name ?? idea?.title ?? '')
   const [startDate, setStart] = useState(addDays(today(), 7))
   const [endDate, setEnd] = useState(addDays(today(), 7 + span - 1))
   const [origin, setOrigin] = useState(from?.origin ?? '')
-  const [destination, setDestination] = useState(template?.region ?? from?.destination ?? '')
+  const [destination, setDestination] = useState(template?.region ?? from?.destination ?? idea?.region ?? '')
   const [useFund, setUseFund] = useState(from?.useFund ?? true)
   const [pick, setPick] = useState({ plan: true, checklist: true, budget: true })
   const choice = useShareChoice(user?.uid)
@@ -73,7 +78,7 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
   if (!user) return null
   return (
     <Screen>
-      <TopBar title="Tạo chuyến mới" back={template || source ? true : '/'} />
+      <TopBar title="Tạo chuyến mới" back={template || source || idea ? true : '/'} />
       {source && <CopyCard source={source} pick={pick} setPick={setPick} days={days} />}
       {template && (
         <Card className="flex flex-col gap-0.5 border-sign/40 p-4">
@@ -99,6 +104,7 @@ function CreateTripForm({ template, source }: { template: TemplateDoc | null; so
             useFund,
             membersCanEditPlan: from?.membersCanEditPlan ?? true,
           }, choice.fields())
+          if (idea && user) update(`users/${user.uid}/ideas/${idea.id}`, { tripId: id })
           if (source) {
             copyTripPlan(id, copyWrites(source.data, pick, days))
             navigate(`/t/${id}/${pick.plan && source.data.stops.length ? 'lich-trinh' : 'thanh-vien'}`, { replace: true })
