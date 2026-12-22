@@ -25,6 +25,8 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#ECEEEF',
         theme_color: '#2B3036',
+        // Android (app đã cài): nút Chia sẻ của trình duyệt, Facebook… có "Cung đường" để lưu thẳng vào Muốn đi.
+        share_target: { action: '/muon-di/moi', method: 'GET', params: { title: 'title', text: 'text', url: 'url' } },
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },

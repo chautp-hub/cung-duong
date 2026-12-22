@@ -154,6 +154,15 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   (`splitMessage(note, k)`, vẫn ≤ 25 ký tự). Tin gửi ghi "Trả hộ thì cộng thêm X đ mỗi người" kèm ví dụ 2, 3 người, không liệt kê hết.
   Ô số người gõ được (tới 50), giữ nút − / +.
 
+## Muốn đi (tour, địa danh, cung đường đọc được trên mạng)
+- `users/{uid}/ideas/{id}` (phần thuần `src/lib/ideas.ts` có test, màn `src/screens/Ideas.tsx`): tên, loại (Địa danh / Cung đường / Tour), link (chỉ http/https),
+  ở đâu, số ngày, tháng đẹp (`months`), giá tham khảo mỗi người, ghi chú, `done` (đã đi), `tripId`. Chỉ chính mình đọc; luôn đọc qua `readIdea`.
+- Danh sách: Muốn đi / Đã đi, lọc theo loại, tìm không dấu khi trên 7 mục; chỗ đang mùa đẹp (tháng hiện tại trong `months`) lên đầu, có nhãn "Đang mùa đẹp".
+- Thêm `/muon-di/moi`: nút "Dán link vừa chép" (`parseShared`: link đầu tiên trong đoạn chữ, dòng đầu làm tên). Không có máy chủ nên không tự đọc
+  tiêu đề trang (CORS), người dùng tự đặt tên. Android đã cài app: `share_target` trong manifest đưa nút Chia sẻ của trình duyệt, Facebook… về
+  `/muon-di/moi?title&text&url`. iOS không hỗ trợ chia sẻ vào PWA, dùng nút dán.
+- "Lên kế hoạch chuyến này" mở `/tao-chuyen?y=<id>`: điền sẵn tên, nơi đến, số ngày; tạo xong ghi `tripId` vào mục (hiện "Đã lên kế hoạch").
+
 ## Khám phá (chia sẻ, chép lịch trình)
 - Collection gốc `templates/{tripId}` (`src/lib/templates.ts`, `src/data/templates.ts`): id = id chuyến gốc, nên mỗi chuyến
   một bản, chỉ trưởng đoàn chuyến đó đăng được, đăng lại là ghi đè (giữ `copies`). Ai đăng nhập cũng đọc; người khác chỉ tăng `copies` thêm 1.
@@ -170,14 +179,15 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Không chép thành viên, chi phí, quỹ, ảnh, đường đã đi. Phần thuần `copyWrites` (`src/lib/copyTrip.ts`, có test);
   ghi bằng `copyTripPlan` ngay sau `createTrip` (batch tối đa 450 lần ghi).
 
-## Ba nhóm chức năng
-- Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với ba nhóm, không trộn lẫn:
+## Bốn nhóm chức năng
+- Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với bốn nhóm, không trộn lẫn:
   - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
+  - **Muốn đi** `/muon-di` (`Ideas.tsx`): chỗ đọc được trên mạng, để sau chọn chuyến (xem mục Muốn đi).
   - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khẩn cấp (`/khan-cap`), Tìm quanh đây (`/quanh-day`), Chia tiền nhanh (`/chia-nhanh`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
   - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
     và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), liên kết Google, giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
-- Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến) không có thanh tab, quay lại bằng `TopBar back`.
+- Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến, thêm/sửa chỗ muốn đi) không có thanh tab, quay lại bằng `TopBar back`.
 
 ## Hồ sơ cá nhân
 - `users/{uid}.profile` (`src/lib/profile.ts`, sửa ở `/ca-nhan/ho-so`): tên hay dùng, SĐT, tài khoản nhận tiền, 2 người thân

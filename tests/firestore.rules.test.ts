@@ -269,6 +269,18 @@ describe('xe của bạn', () => {
   })
 })
 
+describe('chỗ muốn đi', () => {
+  it('chỉ chính mình đọc, ghi; phải có tên', async () => {
+    await assertSucceeds(setDoc(doc(db('minh'), 'users/minh/ideas/i1'), { title: 'Đèo Mã Pí Lèng', link: 'https://vnexpress.net/a', months: [9, 10], createdAt: 1 }))
+    await assertSucceeds(getDoc(doc(db('minh'), 'users/minh/ideas/i1')))
+    await assertFails(getDoc(doc(db('lan'), 'users/minh/ideas/i1')))
+    await assertFails(setDoc(doc(db('lan'), 'users/minh/ideas/i2'), { title: 'Lạ' }))
+    await assertFails(setDoc(doc(db('minh'), 'users/minh/ideas/i3'), { title: '' }))
+    await assertFails(setDoc(doc(db('minh'), 'users/minh/ideas/i4'), { title: 'x'.repeat(121) }))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'users/minh/ideas/i1')))
+  })
+})
+
 describe('đoàn xe và SOS', () => {
   it('mỗi người chỉ ghi vị trí của mình; người ngoài không xem được', async () => {
     await seed()
