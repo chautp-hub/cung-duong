@@ -141,7 +141,7 @@ export function QuickSplit() {
       />
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="flex min-w-[8.2353rem] flex-1 flex-col">
+        <span className="flex min-w-[min(100%,7rem)] flex-1 flex-col">
           <span className="text-[0.8824rem] font-semibold">Số người chia</span>
           <span className="text-[0.7647rem] text-muted">{includeMe ? 'Tính cả bạn' : 'Không tính bạn'}</span>
         </span>
@@ -173,7 +173,7 @@ export function QuickSplit() {
           <span className="text-[0.8235rem] font-semibold">Tài khoản nhận tiền</span>
           <Picker title="Ngân hàng" placeholder="Chọn ngân hàng" value={draft.bin} onChange={(bin) => setDraft({ ...draft, bin })} options={BANK_OPTIONS} />
           <input className={inputCls} inputMode="numeric" placeholder="Số tài khoản" value={draft.account} maxLength={30} onChange={(e) => setDraft({ ...draft, account: e.target.value })} aria-label="Số tài khoản" />
-          <input className={inputCls} placeholder="Tên chủ tài khoản (không dấu)" value={draft.holder} maxLength={60} onChange={(e) => setDraft({ ...draft, holder: e.target.value })} aria-label="Tên chủ tài khoản" />
+          <input className={inputCls} placeholder="Tên chủ TK (không dấu)" value={draft.holder} maxLength={60} onChange={(e) => setDraft({ ...draft, holder: e.target.value })} aria-label="Tên chủ tài khoản" />
           {draftOk && (
             <button type="button" onClick={saveBank} className="btn-secondary h-11!">
               Lưu vào hồ sơ cho lần sau
@@ -194,7 +194,7 @@ export function QuickSplit() {
           {r.payers > 1 && (
             <div className="mt-1 flex w-full flex-col gap-1.5 border-t border-edge pt-3 text-left">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="flex min-w-[8.2353rem] flex-1 flex-col">
+                <span className="flex min-w-[min(100%,7rem)] flex-1 flex-col">
                   <span className="text-[0.8824rem] font-semibold">Chuyển trả cho mấy người?</span>
                   <span className="text-[0.7647rem] text-muted">Cả phần người khác thì tăng lên</span>
                 </span>

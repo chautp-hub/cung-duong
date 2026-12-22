@@ -46,6 +46,10 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   và giãn theo khi chữ to. Viền, bo góc, độ rộng tối đa giữ px. Riêng thanh tab giữ cỡ px (nhãn tab không to theo, như HIG) và
   vị trí `SaveBar aboveTabs` tính bằng px theo chiều cao thanh tab. Không viết `text-[Npx]` mới.
 - Vùng chạm tối thiểu 44px (`h-11`): Chip, Segmented, nút cạnh ô nhập. Viền ô nhập dùng màu `field` (≥ 3:1 trên nền trắng).
+- Chữ to (Dynamic Type) không được làm chữ đè nhau, tràn khỏi nút hay gãy từng chữ. Hàng có tên và số tiền/nút: tên `min-w-[min(100%,7rem)] flex-1`,
+  số tiền `whitespace-nowrap`, hàng `flex-wrap` để số tiền xuống dòng. Bố cục cần đổi hẳn khi chữ to (ba ô số liệu Tổng quan, nút ngày Lịch trình,
+  thẻ Tiện ích, nút Chỉ đường) dùng container query theo rem (`@container` + `@max-[15rem]:`): rem tính theo cỡ chữ gốc nên chỉ bật khi khung hẹp
+  so với chữ, cỡ thường giữ nguyên. Biểu tượng trong thẻ giữ cỡ px. Kiểm tra ở 320px, 375px và chữ gốc 25px.
 - `BottomSheet` có thanh kéo, nút Đóng, vuốt xuống để đóng; bỏ `onClose` khi đang ghi để không đóng được.
 - `KmPost` (`src/ui.tsx`) là cột cây số; chuyến đi ở trang chủ là biển chỉ dẫn xanh; `.road-line` là vạch vàng đứt quãng.
 - Hạn chế khung thẻ bo góc lặp lại: ưu tiên danh sách có đường kẻ, phân cấp bằng cỡ chữ.
@@ -189,7 +193,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 
 ## Trạng thái chuyến, điểm dừng đã qua
 - `Trip.phase` (`src/lib/phase.ts`): kế hoạch / đang đi / đã đi xong / đã huỷ. Trưởng đoàn chuyển bằng nút ở Tổng quan (`PhaseCard`,
-  `phaseActions`, `phasePatch`): Bắt đầu, Kết thúc (dẫn sang Tất toán), Huỷ (ghi `cancelledAt`, `cancelReason`), Khôi phục, Mở lại.
+  `phaseActions`, `phasePatch`): Bắt đầu, Kết thúc (dẫn sang Tất toán), Huỷ (ghi `cancelledAt`, `cancelReason`; link đỏ ở cuối Tổng quan, `CancelTrip`), Khôi phục, Mở lại.
   Chưa chuyển thì suy theo ngày (`tripPhase`); kế hoạch, đang đi mà đúng theo ngày thì xoá chọn tay. Đã đi xong, huỷ thì luôn
   lưu `phase` (luật dựa vào đó). Huỷ thì phải bấm.
   Chốt sổ (`status: 'settled'`) coi như đã đi xong và chỉ còn xem; huỷ thắng chốt sổ.

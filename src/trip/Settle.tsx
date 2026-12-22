@@ -53,7 +53,7 @@ export function Settle() {
 
           {money.transfers.length > 0 ? (
             <section className="flex flex-col gap-1.5">
-              <div className="flex items-baseline justify-between px-0.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-0.5">
                 <span className="display text-[1.1765rem] font-semibold text-ink">{money.transfers.length} lần chuyển khoản</span>
                 <span className="text-[0.8235rem] text-muted">Chạm để xem mã QR</span>
               </div>
@@ -62,13 +62,14 @@ export function Settle() {
                   <button
                     key={keyOf(t)}
                     onClick={() => setSelected(t)}
-                    className={`flex min-h-[3.1765rem] w-full items-center gap-3 border-b border-hairline px-4 py-2 text-left last:border-b-0 ${selected && keyOf(selected) === keyOf(t) ? 'bg-road-soft' : ''}`}
+                    className={`flex min-h-[3.1765rem] w-full flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-hairline px-4 py-2 text-left last:border-b-0 ${selected && keyOf(selected) === keyOf(t) ? 'bg-road-soft' : ''}`}
                   >
-                    <span className="flex-1 text-[0.8529rem] font-semibold">
+                    {/* Chữ to thì tên một dòng, số tiền và trạng thái xuống dòng dưới, không ngắt từng chữ. */}
+                    <span className="min-w-[min(100%,7rem)] flex-1 text-[0.8529rem] font-semibold text-pretty">
                       {memberName(t.from)} → {memberName(t.to)}
                     </span>
-                    <span className="text-[0.8529rem] font-bold">{formatDong(t.amount)}</span>
-                    <span className={`w-16 text-right text-[0.7059rem] font-semibold ${paid(t) ? 'text-go' : 'text-muted'}`}>{paid(t) ? 'Đã nhận ✓' : 'Chờ'}</span>
+                    <span className="text-[0.8529rem] font-bold whitespace-nowrap">{formatDong(t.amount)}</span>
+                    <span className={`min-w-16 text-right whitespace-nowrap text-[0.7059rem] font-semibold ${paid(t) ? 'text-go' : 'text-muted'}`}>{paid(t) ? 'Đã nhận ✓' : 'Chờ'}</span>
                   </button>
                 ))}
               </Card>
@@ -85,13 +86,15 @@ export function Settle() {
                 return (
                   <div key={m.id} className="flex min-h-[2.8235rem] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
                     <Avatar name={m.name} id={m.id} look={m.avatar} size={28} />
-                    <span className="flex flex-1 flex-col">
+                    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+                    <span className="flex min-w-[min(100%,7rem)] flex-1 flex-col">
                       <span className="text-[0.8235rem] font-medium">{m.name}</span>
                       <span className="text-[0.6765rem] text-muted">
                         đã trả {formatDong(money.spentBy[m.id] ?? 0)} · phần {formatDong(money.owedBy[m.id] ?? 0)}
                       </span>
                     </span>
-                    <span className={`text-[0.8235rem] font-bold ${b > 0 ? 'text-go' : b < 0 ? 'text-amber-ink' : 'text-muted'}`}>{formatBalance(b)}</span>
+                    <span className={`text-[0.8235rem] font-bold whitespace-nowrap ${b > 0 ? 'text-go' : b < 0 ? 'text-amber-ink' : 'text-muted'}`}>{formatBalance(b)}</span>
+                    </span>
                   </div>
                 )
               })}
