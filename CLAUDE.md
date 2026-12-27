@@ -57,7 +57,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   cùng tên biến màu, chỉ đổi giá trị (rừng thông, sông Nho Quế, lúa chín), thêm dải núi trên `.road-line` và nền đầu trang chuyển màu.
   Chọn trong trang Cá nhân; lựa chọn lưu ở localStorage `cd.theme`; `index.html` đặt `data-theme` trước khi vẽ. Màu mới luôn dùng biến, không viết mã màu cứng.
 
-## Quy tắc tiền (mục 5 tài liệu đặc tả)
+## Quy tắc tiền (mục 5 `docs/dac-ta-yeu-cau.md`)
 - Tiền là số nguyên đồng (`Dong`), không bao giờ dùng số thực.
 - Mỗi khoản chi lưu sẵn `shares` (memberId → đồng), tổng đúng bằng `amount`. Chia lại chỉ khi sửa khoản chi.
 - Làm tròn từng phần đến 1.000 đ, phần lẻ dồn cho người trả (người trả không có trong danh sách → người đầu tiên).

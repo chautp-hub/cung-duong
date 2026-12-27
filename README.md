@@ -22,3 +22,8 @@ firebase login
 firebase use --add            # chọn project Firebase thật
 npm run deploy
 ```
+
+## Tài liệu
+
+- [Đặc tả yêu cầu](docs/dac-ta-yeu-cau.md): app làm gì, cho ai, quy tắc tiền, yêu cầu phi chức năng.
+- `CLAUDE.md`: ghi chú kỹ thuật cho người sửa code.
