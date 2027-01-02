@@ -4,7 +4,7 @@ Bản này mô tả app sau khi nâng cấp: lấy **con người** làm chủ t
 Vẫn trên repo cũ, dữ liệu cũ, công nghệ cũ (React, Firebase gói Spark miễn phí).
 
 Tài liệu gốc: `docs/dac-ta-yeu-cau.md` (app hiện tại). Các mã YC ở đây nối tiếp mã trong đó.
-Các điểm chủ dự án đã chốt ghi ở mục 10.
+Các điểm chủ dự án đã chốt ghi ở mục 10. Màn hình mẫu (16 màn, khổ iPhone) ở `docs/thiet-ke-v2/`.
 
 ---
 
