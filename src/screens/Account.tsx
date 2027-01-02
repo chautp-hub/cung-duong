@@ -12,11 +12,11 @@ import { TabScreen } from './AppTabs'
 import { CarReminders, useMyCars } from './Garage'
 
 /**
- * Nhóm Cá nhân (không thuộc chuyến nào): hồ sơ (/ca-nhan/ho-so), Sổ cung đường, Xe của tôi,
+ * Tab Tôi (không thuộc chuyến nào): hồ sơ (/ca-nhan/ho-so), Sổ cung đường, Xe của tôi,
  * liên kết Google, giao diện, cài app, đăng xuất.
  */
 export function Account() {
-  const { user, signInWithGoogle, signOut } = useAuth()
+  const { user, signOut } = useAuth()
   const navigate = useNavigate()
   const { profile } = useProfile(user?.uid)
   if (!user) return null
@@ -27,7 +27,7 @@ export function Account() {
 
   return (
     <TabScreen>
-      <TopBar title="Cá nhân" />
+      <TopBar title="Tôi" />
 
       <Link to="/ca-nhan/ho-so" className="flex flex-col gap-3 rounded-lg border border-edge bg-card px-4 py-4">
         <span className="flex items-center gap-3.5">
@@ -52,9 +52,13 @@ export function Account() {
 
       {guest && (
         <div className="flex flex-col gap-2 rounded-lg border-2 border-amber bg-amber-soft px-4 py-3.5">
-          <span className="text-[0.8824rem] font-semibold text-ink">Lưu tài khoản bằng Google</span>
-          <span className="text-[0.8235rem] text-amber-ink">Tài khoản khách chỉ nằm trên máy này. Liên kết Google để không mất các chuyến khi đổi máy hay xoá dữ liệu trình duyệt.</span>
-          <button type="button" onClick={() => void signInWithGoogle().catch(() => {})} className="btn-primary mt-1 h-11!">
+          <span className="text-[0.8824rem] font-semibold text-ink">Giữ lại chuyến bằng Google</span>
+          <span className="text-[0.8235rem] text-amber-ink">Từ bản mới, ai dùng app cũng cần tài khoản Google. Liên kết để giữ nguyên chuyến, tiền và vai trò, rồi tạo, vào chuyến mới được.</span>
+          <button type="button" onClick={() => {
+              // Mở lại màn "Giữ lại chuyến" của AuthGate (xử lý cả khi Google đó đã dùng app).
+              sessionStorage.removeItem('cd.guestLater')
+              location.reload()
+            }} className="btn-primary mt-1 h-11!">
             Liên kết Google
           </button>
         </div>

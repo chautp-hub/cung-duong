@@ -8,6 +8,8 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
+    // Bản 2.0: tạo, vào chuyến phải là tài khoản thật (Google), không phải khách ẩn danh. Khách cũ vẫn đọc, ghi chuyến đã có.
+    function person() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
 
     function trip(tripId) { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
     function memberDoc(tripId) { return /databases/$(database)/documents/trips/$(tripId)/members/$(uid()); }
@@ -125,7 +127,7 @@ service cloud.firestore {
 
     match /trips/{tripId} {
       allow read: if isMember(tripId);
-      allow create: if signedIn()
+      allow create: if person()
         && request.resource.data.ownerId == uid()
         && getAfter(memberDoc(tripId)).data.role == 'leader';
       // Đi xong, huỷ thì không sửa tên, ngày, nơi đi, nơi đến, quyền sửa lịch trình; vẫn chuyển trạng thái, tất toán được.
@@ -136,7 +138,7 @@ service cloud.firestore {
       match /members/{memberId} {
         allow read: if isMember(tripId);
         // Người tạo chuyến tự thêm mình làm trưởng đoàn (cùng batch với tạo chuyến).
-        allow create: if signedIn() && memberId == uid() && (
+        allow create: if person() && memberId == uid() && (
           (request.resource.data.role == 'leader'
             && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == uid())
           // Người được mời tự thêm mình bằng mã mời đúng.

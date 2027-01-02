@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
+import { AuthGate } from './auth/Gate'
 import { Budget } from './trip/Budget'
 import { Checklist } from './trip/Checklist'
 import { Convoy } from './trip/Convoy'
@@ -36,6 +37,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <AuthGate>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/tao-chuyen" element={<CreateTrip />} />
@@ -79,6 +81,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<Home />} />
         </Routes>
+        </AuthGate>
       </BrowserRouter>
     </AuthProvider>
   )

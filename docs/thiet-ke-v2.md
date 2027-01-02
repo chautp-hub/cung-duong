@@ -285,7 +285,7 @@ Ghi chú gói Spark (không có Cloud Functions):
 
 | # | Giai đoạn | Nội dung | Rủi ro |
 | --- | --- | --- | --- |
-| 1 | **Đăng nhập bắt buộc, sắp lại tab** | Màn chào, Google (Apple thêm ở 1b), tạo hồ sơ lần đầu, link mời nhớ mã, khách cũ liên kết, luật chặn ẩn danh; Muốn đi vào Chuyến đi (tạm còn 3 tab: Chuyến đi · Tiện ích · Tôi; tab CLB thêm ở giai đoạn 3) | Thử kỹ luồng liên kết của khách cũ |
+| 1 ✓ | **Đăng nhập bắt buộc, sắp lại tab** (đã làm) | Màn chào, Google (Apple thêm ở 1b), tạo hồ sơ lần đầu, link mời nhớ mã, khách cũ liên kết, luật chặn ẩn danh; Muốn đi vào Chuyến đi (tạm còn 3 tab: Chuyến đi · Tiện ích · Tôi; tab CLB thêm ở giai đoạn 3) | Thử kỹ luồng liên kết của khách cũ |
 | 1b | **Thêm Apple** (sau, khi có tài khoản) | Chủ dự án đăng ký Apple Developer Program; tạo Services ID, khoá; bật Apple trong Firebase Auth; thêm nút Apple | Làm khi chủ dự án có tài khoản |
 | 2 | **Người đi cùng** | Danh sách người đi cùng (người lớn/trẻ em, thông tin sơ bộ), chia theo phần, cài đặt trẻ em, xếp xe theo chỗ, chuyển tên cũ thành người đi cùng; bỏ thêm hộ | Phần tiền: test đầy đủ |
 | 3 | **CLB cơ bản** | Thêm tab CLB; Tạo (tối đa 3), sửa, mã mời vào thẳng/phải duyệt, thành viên, vai trò, rời, bỏ, chặn, xoá | Luật Firestore nhiều |

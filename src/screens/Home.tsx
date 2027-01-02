@@ -1,73 +1,84 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { useDocData } from '../data/hooks'
+import { useProfile } from '../data/profile'
 import { forgetTripIfGone } from '../data/ops'
 import type { Trip } from '../data/types'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { dateRange, today } from '../lib/dates'
 import { groupTrips, tripPhase, type TripPhase } from '../lib/phase'
 import { Empty, inputCls } from '../ui'
-import { db, firebaseReady } from '../lib/firebase'
+import { db } from '../lib/firebase'
 import { AppTabs } from './AppTabs'
 import { InstallPill } from '../InstallGuide'
 
 export function Home() {
-  const { user, loading, signInWithGoogle } = useAuth()
+  const { user } = useAuth()
+  if (!user) return null
+  return (
+    <TripsShell>
+      <InstallPill inline />
+      <TripList uid={user.uid} />
+      {/* Nút ngay dưới danh sách: ít chuyến thì không để khoảng trống lớn ở giữa màn. */}
+      <div className="flex flex-col gap-3 pt-2">
+        {user.isAnonymous ? (
+          <p className="m-0 text-[0.8235rem] text-muted">Đăng nhập Google để tạo hoặc vào chuyến mới (tab Tôi).</p>
+        ) : (
+          <>
+            <Link to="/tao-chuyen" className="btn-primary">
+              Tạo chuyến mới
+            </Link>
+            <JoinByCode />
+          </>
+        )}
+      </div>
+    </TripsShell>
+  )
+}
 
-  if (!firebaseReady) return <SetupNotice />
-  if (loading) return <Splash />
-  if (!user) {
-    return (
-      <main className="flex min-h-dvh flex-col bg-road text-white">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-end gap-3 px-6 pt-[max(env(safe-area-inset-top),2.3529rem)] pb-8">
-          <Logo size={64} />
-          <h1 className="display m-0 mt-3 text-[3.2941rem] leading-[0.95] font-bold">Cung đường</h1>
-          <p className="display m-0 text-[1.4118rem] font-medium text-line">Cuộc đời là những chuyến đi</p>
-          <p className="m-0 mt-3 text-[1rem] leading-relaxed text-white/75">
-            Lên lịch trình, ghi chi tiêu và chia tiền cho cả đoàn. Về nhà là biết ai chuyển cho ai bao nhiêu.
-          </p>
-        </div>
-        <div className="road-line" />
-        <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-6 pt-6 pb-[max(env(safe-area-inset-bottom),1.4118rem)]">
-          <InstallPill inline />
-          <button onClick={() => void signInWithGoogle()} className="btn-primary bg-white! text-road!">
-            Đăng nhập bằng Google
-          </button>
-          <p className="m-0 text-center text-[0.8824rem] text-white/70">Được bạn mời? Mở link mời để vào thẳng chuyến đi.</p>
-        </div>
-      </main>
-    )
-  }
-
+/**
+ * Khung tab Chuyến đi: đầu trang tối có lời chào và hai mục Chuyến của tôi (`/`) / Muốn đi (`/muon-di`),
+ * Muốn đi gộp vào đây từ bản 2.0.
+ */
+export function TripsShell({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth()
+  const { profile } = useProfile(user?.uid)
+  const { pathname } = useLocation()
+  const name = (profile.name || user?.displayName || '').trim().split(' ').at(-1) || 'bạn'
+  const tabs = [
+    { to: '/', label: 'Chuyến của tôi', on: pathname === '/' },
+    { to: '/muon-di', label: 'Muốn đi', on: pathname.startsWith('/muon-di') },
+  ]
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="bg-road text-white">
-        <div className="mx-auto flex max-w-md flex-col gap-4 px-5 pt-[max(env(safe-area-inset-top),1.1765rem)] pb-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Logo size={34} />
-              <span className="flex flex-col">
-                <span className="display text-[1.2941rem] leading-tight font-semibold">Cung đường</span>
-                <span className="text-[0.7647rem] leading-tight text-line">Cuộc đời là những chuyến đi</span>
-              </span>
-            </div>
+        <div className="mx-auto flex max-w-md flex-col gap-4 px-5 pt-[max(env(safe-area-inset-top),1.1765rem)]">
+          <div className="flex items-center gap-2.5">
+            <Logo size={34} />
+            <span className="flex flex-col">
+              <span className="display text-[1.2941rem] leading-tight font-semibold">Cung đường</span>
+              <span className="text-[0.7647rem] leading-tight text-line">Cuộc đời là những chuyến đi</span>
+            </span>
           </div>
-          <h1 className="display m-0 text-[2.1176rem] leading-tight font-bold text-balance">Chào {user.displayName?.split(' ').at(-1) ?? 'bạn'}, đi đâu đây?</h1>
+          <h1 className="display m-0 text-[2.1176rem] leading-tight font-bold text-balance">Chào {name}, đi đâu đây?</h1>
+          <nav aria-label="Chuyến đi" className="grid grid-cols-2">
+            {tabs.map((t) => (
+              <Link
+                key={t.to}
+                to={t.to}
+                replace
+                aria-current={t.on ? 'page' : undefined}
+                className={`flex min-h-11 items-center justify-center border-b-[3px] px-1 text-center text-[0.9412rem] leading-tight font-semibold ${t.on ? 'border-line text-white' : 'border-transparent text-white/60'}`}
+              >
+                {t.label}
+              </Link>
+            ))}
+          </nav>
         </div>
         <div className="road-line" />
       </header>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-5 pb-28">
-        <InstallPill inline />
-        <TripList uid={user.uid} />
-        {/* Nút ngay dưới danh sách: ít chuyến thì không để khoảng trống lớn ở giữa màn. */}
-        <div className="flex flex-col gap-3 pt-2">
-          <Link to="/tao-chuyen" className="btn-primary">
-            Tạo chuyến mới
-          </Link>
-          <JoinByCode />
-        </div>
-      </main>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-5 pb-28">{children}</main>
       <AppTabs />
     </div>
   )
@@ -215,7 +226,7 @@ export function Logo({ size = 56 }: { size?: number }) {
   return <img src="/favicon.svg" width={size} height={size} alt="" className="rounded-[22%] ring-1 ring-white/15" />
 }
 
-function Splash() {
+export function Splash() {
   return (
     <Screen>
       <div className="flex flex-1 items-center justify-center">
@@ -225,7 +236,7 @@ function Splash() {
   )
 }
 
-function SetupNotice() {
+export function SetupNotice() {
   return (
     <Screen>
       <Logo />

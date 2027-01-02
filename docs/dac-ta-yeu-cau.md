@@ -50,8 +50,8 @@ dùng được cả lúc mất sóng trên đèo.
 
 | Vai trò | Là ai | Làm được |
 | --- | --- | --- |
-| Khách | Người vào bằng link mời, không đăng nhập (tài khoản ẩn danh) | Mọi việc của thành viên; dữ liệu chỉ nằm trên máy đó cho tới khi liên kết Google |
-| Người dùng có tài khoản | Đăng nhập Google | Như khách, dữ liệu theo tài khoản, đổi máy không mất |
+| Khách cũ | Tài khoản ẩn danh tạo trước bản 2.0 (không còn tạo mới) | Xem, ghi chuyến đã vào; phải liên kết Google mới tạo, vào chuyến mới |
+| Người dùng | Đăng nhập Google (bắt buộc từ bản 2.0) | Như khách, dữ liệu theo tài khoản, đổi máy không mất |
 | Trưởng đoàn | Người tạo chuyến (`role: leader`) | Sửa thông tin chuyến, chuyển trạng thái, xếp xe, đặt vai trò, thêm hộ, bỏ người, chọn cách tất toán, chốt sổ, xoá chuyến |
 | Thủ quỹ | Thành viên được trưởng đoàn giao (`role: treasurer`) | Giữ quỹ chung; mặc định là người trả khoản chi mới; nhận và chuyển lại tiền khi tất toán qua thủ quỹ |
 | Thành viên | Người đã vào chuyến (`role: member`) | Xem chuyến, ghi chi tiêu, góp quỹ, sửa lịch trình nếu trưởng đoàn cho phép, chia sẻ vị trí, gửi SOS |
@@ -61,14 +61,13 @@ dùng được cả lúc mất sóng trên đèo.
 
 ## 3. Tổng quan chức năng
 
-### 3.1 Ngoài chuyến: bốn tab
+### 3.1 Ngoài chuyến: ba tab (bản 2.0 giai đoạn 1; tab CLB thêm ở giai đoạn 3)
 
 | Tab | Đường dẫn | Nội dung |
 | --- | --- | --- |
-| Chuyến đi | `/` | Danh sách chuyến (Đang đi / Sắp đi / Đã đi / Đã huỷ), tạo chuyến, nhập mã mời |
-| Muốn đi | `/muon-di` | Tour, địa danh, cung đường đọc được trên mạng, để sau chọn chuyến |
+| Chuyến đi | `/`, `/muon-di` | Hai mục: Chuyến của tôi (Đang đi / Sắp đi / Đã đi / Đã huỷ, tạo chuyến, nhập mã mời) và Muốn đi (tour, địa danh, cung đường đọc được trên mạng) |
 | Tiện ích | `/tien-ich` | Khẩn cấp, Tìm quanh đây, Chia tiền nhanh, Khám phá, Cảnh báo đường |
-| Cá nhân | `/ca-nhan` | Hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn, liên kết Google, giao diện, cài app, đăng xuất |
+| Tôi | `/ca-nhan` | Hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn, giao diện, cài app, đăng xuất |
 
 ### 3.2 Trong một chuyến (`/t/:id`)
 
@@ -82,9 +81,9 @@ Chia sẻ lên Khám phá, Xoá chuyến. Trong chuyến chỉ có chức năng 
 
 ### 4.1 Tài khoản và hồ sơ (TK)
 
-- **YC-TK-01** Vào app không bắt buộc đăng nhập: mở link mời, nhập tên là vào được chuyến (tài khoản ẩn danh).
-- **YC-TK-02** Đăng nhập bằng Google. Khách nâng cấp lên Google mà giữ nguyên dữ liệu (liên kết tài khoản).
-- **YC-TK-03** Khi là khách, trang Cá nhân nhắc liên kết Google để không mất chuyến khi đổi máy hay xoá dữ liệu trình duyệt. Đăng xuất khi đang là khách phải hỏi lại.
+- **YC-TK-01** (bản 2.0) Ai dùng app cũng phải đăng nhập Google; chưa đăng nhập chỉ thấy màn chào. Không có chế độ khách, không có bước "Tôi là ai". Mở link mời rồi đăng nhập là vào tiếp đúng chuyến đó.
+- **YC-TK-02** Lần đầu đăng nhập phải có tên hiển thị (điền sẵn tên Google), số điện thoại không bắt buộc.
+- **YC-TK-03** Khách cũ (tài khoản ẩn danh) thấy màn "Giữ lại chuyến của bạn": liên kết Google giữ nguyên chuyến, tiền, vai trò. Google đó đã dùng app thì chọn Google khác, hoặc vẫn đăng nhập và vào lại chuyến bằng mã mời. Chọn "Để sau" thì chỉ xem chuyến cũ, không tạo, vào chuyến mới (luật Firestore chặn). Đăng nhập Apple thêm khi có tài khoản Apple Developer.
 - **YC-TK-04** Hồ sơ cá nhân: tên hay dùng, số điện thoại, tài khoản nhận tiền (ngân hàng, số TK, tên chủ TK), 2 người thân khẩn cấp, thông tin y tế (nhóm máu, dị ứng, bệnh nền), bằng lái (hạng, hạn), sở thích, ảnh đại diện, địa chỉ nhà riêng và công ty.
 - **YC-TK-05** Hồ sơ chỉ chính mình đọc. Khi tạo hoặc vào chuyến, người dùng chọn phần nào chép vào chuyến; sở thích riêng tư mặc định không chép; y tế không bao giờ chép.
 - **YC-TK-06** Nhắc hạn bằng lái trước 60 ngày.
@@ -324,6 +323,6 @@ Chi tiết từng trường ở `src/data/types.ts` và các tệp trong `src/li
 | Tất toán | Tính và chuyển tiền để mọi người cân nhau cuối chuyến |
 | Chốt sổ | Khoá phần tiền của chuyến, không thêm, sửa khoản chi nữa |
 | Mã mời | 6 ký tự để vào chuyến |
-| Khách | Người dùng không đăng nhập (tài khoản ẩn danh) |
+| Khách cũ | Tài khoản ẩn danh tạo trước bản 2.0 |
 | PWA | Web app cài được lên màn hình chính như app thật |
 | VietQR | Chuẩn mã QR chuyển khoản liên ngân hàng ở Việt Nam |

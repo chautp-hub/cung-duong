@@ -12,7 +12,7 @@ import { Logo, Screen } from './Home'
 export function Join() {
   const { code = '' } = useParams()
   const navigate = useNavigate()
-  const { user, loading, signInAsGuest, signInWithGoogle } = useAuth()
+  const { user } = useAuth()
   const [invite, setInvite] = useState<{ tripId: string; tripName: string } | null | undefined>(undefined)
   const [typed, setName] = useState<string | null>(null)
   const choice = useShareChoice(user?.uid)
@@ -20,7 +20,7 @@ export function Join() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  // Tra mã mời cần đăng nhập (kể cả khách), nên chỉ tra khi đã có người dùng.
+  // Đã qua AuthGate nên luôn có người dùng đăng nhập Google.
   useEffect(() => {
     if (!user) return
     lookupInvite(code)
@@ -60,17 +60,7 @@ export function Join() {
         <div className="road-line" />
       </div>
       <InstallPill inline />
-      {loading ? null : !user ? (
-        <>
-          <button onClick={() => void signInAsGuest()} className="btn-primary">
-            Vào chuyến, không cần tài khoản
-          </button>
-          <button onClick={() => void signInWithGoogle()} className="btn-secondary">
-            Đăng nhập bằng Google
-          </button>
-        </>
-      ) : (
-        invite && (
+      {invite && (
           <form
             className="flex flex-col gap-3"
             onSubmit={(e) => {
@@ -87,7 +77,6 @@ export function Join() {
               {busy ? 'Đang vào…' : 'Vào chuyến'}
             </button>
           </form>
-        )
       )}
     </Screen>
   )

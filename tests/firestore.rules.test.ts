@@ -14,6 +14,8 @@ beforeAll(async () => {
 afterAll(() => env.cleanup())
 beforeEach(() => env.clearFirestore())
 
+/** Khách cũ: tài khoản ẩn danh (trước bản 2.0). */
+const anon = (uid: string) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore()
 const db = (uid?: string) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore()
 
 /** Minh tạo chuyến HG, mời bằng mã HG27QX; Lan là thủ quỹ; Tuấn đã vào. */
@@ -51,6 +53,24 @@ describe('tạo chuyến', () => {
     await seed()
     await assertFails(getDoc(doc(db(), 'trips/hg')))
     await assertFails(getDoc(doc(db(), 'invites/HG27QX')))
+  })
+})
+
+describe('bản 2.0: bắt buộc đăng nhập Google', () => {
+  it('khách ẩn danh không tạo chuyến, không vào chuyến bằng mã', async () => {
+    await seed()
+    const d = anon('an')
+    const b = writeBatch(d)
+    b.set(doc(d, 'trips/t2'), { ownerId: 'an', inviteCode: 'ZZZ999', status: 'planning' })
+    b.set(doc(d, 'trips/t2/members/an'), { role: 'leader', name: 'An' })
+    await assertFails(b.commit())
+    await assertFails(setDoc(doc(anon('an'), 'trips/hg/members/an'), { role: 'member', name: 'An', inviteCode: 'HG27QX' }))
+  })
+
+  it('khách cũ vẫn đọc, ghi chuyến đã vào', async () => {
+    await seed()
+    await assertSucceeds(getDoc(doc(anon('tuan'), 'trips/hg')))
+    await assertSucceeds(updateDoc(doc(anon('tuan'), 'trips/hg/members/tuan'), { name: 'Tuấn' }))
   })
 })
 
