@@ -18,6 +18,7 @@ import { useTripWeather } from './useWeather'
 import { WeatherLine } from './WeatherLine'
 import { phaseActions, phaseLabel, phasePatch, type PhaseAction, type TripPhase } from '../lib/phase'
 import type { Trip } from '../data/types'
+import { crowdOf, crowdText } from '../lib/companions'
 
 const NO_STOPS: Stop[] = []
 
@@ -108,7 +109,7 @@ export function Overview() {
               {ends ? `${placeName(ends[0])} đến ${placeName(ends[1])}` : dayStops.length > 0 ? placeName(dayStops[0]) : 'Chưa có điểm dừng'}
             </span>
             <span className="text-[0.8235rem] text-white/70">
-              {shownRoute ? `${formatDistance(shownRoute.distanceMeters)}, khoảng ${formatDuration(shownRoute.durationSec)} lái` : `${members.length} người, ${vehicles.length} xe`}
+              {shownRoute ? `${formatDistance(shownRoute.distanceMeters)}, khoảng ${formatDuration(shownRoute.durationSec)} lái` : `${crowdText(crowdOf(members))}, ${vehicles.length} xe`}
             </span>
           </span>
         </Link>

@@ -17,6 +17,8 @@ import {
 import { auth, db } from '../lib/firebase'
 import type { Trip } from './types'
 import { stopsFromTemplate, type TemplateDoc, type TemplateStop } from '../lib/templates'
+import type { Companion } from '../lib/companions'
+import type { MergeWrite } from '../lib/mergeMember'
 
 function fs() {
   if (!db) throw new Error('Chưa kết nối Firebase')
@@ -72,6 +74,39 @@ export async function joinTrip(uid: string, name: string, code: string, tripId: 
     await setDoc(memberRef, { ...extra, name, role: 'member', inviteCode: code.toUpperCase(), joinedAt: serverTimestamp() })
   }
   await setDoc(doc(d, 'users', uid), { tripIds: arrayUnion(tripId) }, { merge: true })
+}
+
+/**
+ * Lưu người đi cùng của một thành viên. Người tự khai cho mình thì lưu luôn vào `users/{uid}.recentCompanions`
+ * để chuyến sau bấm "Lấy người đi cùng từ chuyến trước".
+ */
+export function saveCompanions(tripId: string, memberId: string, companions: Companion[], selfUid?: string) {
+  update(`trips/${tripId}/members/${memberId}`, { companions })
+  if (selfUid === memberId && companions.length) rememberCompanions(selfUid, companions)
+}
+
+export function rememberCompanions(uid: string, companions: Companion[]) {
+  if (companions.length) fire(setDoc(doc(fs(), 'users', uid), { recentCompanions: companions }, { merge: true }))
+}
+
+/**
+ * Gộp tên cũ vào một thành viên (chỉ trưởng đoàn, cần mạng): một batch gồm các lần ghi từ `mergeWrites`,
+ * danh sách người đi cùng mới của người nhận (nếu tên cũ thành người đi cùng), rồi xoá tên cũ.
+ */
+export async function mergeMember(tripId: string, from: string, to: string, writes: MergeWrite[], toCompanions?: Companion[]) {
+  if (writes.length > 440) throw new Error('Quá nhiều khoản để gộp một lần.')
+  const d = fs()
+  const b = writeBatch(d)
+  for (const w of writes) {
+    const ref = doc(d, 'trips', tripId, w.coll, w.id)
+    if (w.op === 'delete') b.delete(ref)
+    else if (w.op === 'set') b.set(ref, w.data)
+    else b.update(ref, w.data)
+  }
+  if (toCompanions) b.update(doc(d, 'trips', tripId, 'members', to), { companions: toCompanions })
+  b.delete(doc(d, 'trips', tripId, 'members', from))
+  b.delete(doc(d, 'trips', tripId, 'live', from))
+  await b.commit()
 }
 
 /** Ghi đè cả document (map con như shares được thay hẳn, không trộn). */

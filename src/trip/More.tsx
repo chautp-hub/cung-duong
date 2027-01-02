@@ -2,6 +2,7 @@ import { formatDong } from '../lib/format'
 import { Card, RowLink, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { TripDanger } from './TripDanger'
+import { crowdOf, crowdText } from '../lib/companions'
 
 export function More() {
   const { trip, members, money, locked, isLeader, can, phase } = useTrip()
@@ -10,7 +11,7 @@ export function More() {
       <TopBar title="Thêm" />
       <Card className="overflow-hidden">
         {isLeader && <RowLink to="../thong-tin" title="Thông tin chuyến" sub={can.manage ? 'Sửa tên, ngày đi, xuất phát, nơi đến' : 'Chỉ xem'} />}
-        <RowLink to="../thanh-vien" title="Thành viên & xe" sub={`${members.length} người · mã mời ${trip.inviteCode}`} />
+        <RowLink to="../thanh-vien" title="Thành viên & xe" sub={`${crowdText(crowdOf(members))} · mã mời ${trip.inviteCode}`} />
         {phase === 'planned' && <RowLink to="../checklist" title="Checklist đồ mang theo" />}
         {phase === 'done' && <RowLink to="../tom-tat" title="Tóm tắt chuyến đi" sub="Tổng km, chi phí, ảnh để khoe lên mạng" />}
         {can.journal && <RowLink to="../nhat-ky" title="Nhật ký" sub={can.addPhotos ? 'Đường đã đi và ảnh trên bản đồ' : 'Đường đã đi và ảnh (chỉ xem)'} />}

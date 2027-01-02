@@ -24,6 +24,8 @@ export interface Trip {
   membersCanEditPlan: boolean
   /** Cách tất toán: chuyển thẳng cho nhau (mặc định) hay qua thủ quỹ. */
   settleVia?: 'pairs' | 'treasurer'
+  /** Trẻ em đi cùng tính nửa phần (mặc định), một phần, hay không tính khi chia đều. Đọc qua `readChildShare`. */
+  childShare?: import('../lib/companions').ChildShare
 }
 
 export interface BankInfo {
@@ -38,8 +40,10 @@ export interface Member {
   role: Role
   vehicleId?: string | null
   bank?: BankInfo | null
-  /** Người không dùng app, do trưởng đoàn thêm hộ. */
+  /** Người không dùng app, do trưởng đoàn thêm hộ (chuyến cũ; từ bản 2.0 thay bằng người đi cùng, chuyển bằng `mergeMember`). */
   placeholder?: boolean
+  /** Người đi cùng (bản 2.0): người không dùng app đi theo thành viên này. Luôn đọc qua `readCompanions`. */
+  companions?: import('../lib/companions').Companion[]
   /** Số điện thoại, để cả đoàn gọi nhau khi cần. */
   phone?: string | null
   /** Chép từ hồ sơ cá nhân khi vào chuyến (src/lib/profile.ts), nếu người đó đồng ý. */

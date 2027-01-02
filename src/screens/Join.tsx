@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
-import { joinTrip, lookupInvite } from '../data/ops'
+import { joinTrip, lookupInvite, rememberCompanions } from '../data/ops'
+import type { Companion } from '../lib/companions'
+import { CompanionList } from '../trip/Companions'
 import { Field, inputCls } from '../ui'
 import { InstallPill } from '../InstallGuide'
 import { useShareChoice } from '../data/profile'
@@ -17,6 +19,7 @@ export function Join() {
   const [typed, setName] = useState<string | null>(null)
   const choice = useShareChoice(user?.uid)
   const name = typed ?? (choice.profile.name || user?.displayName || '')
+  const [companions, setCompanions] = useState<Companion[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -33,7 +36,8 @@ export function Join() {
     setBusy(true)
     setError('')
     try {
-      await joinTrip(user.uid, name.trim(), code, invite.tripId, choice.fields())
+      await joinTrip(user.uid, name.trim(), code, invite.tripId, { ...choice.fields(), ...(companions.length ? { companions } : {}) })
+      rememberCompanions(user.uid, companions)
       navigate(`/t/${invite.tripId}`, { replace: true })
     } catch (e) {
       console.error(e)
@@ -72,6 +76,11 @@ export function Join() {
               <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Dũng" autoFocus />
             </Field>
             <ShareChoices choice={choice} />
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[0.8235rem] font-medium text-muted">Người đi cùng (không bắt buộc)</span>
+              <span className="-mt-1 text-[0.7647rem] text-pretty text-muted">Vợ, con, bố mẹ… không dùng app. Bạn chịu tiền thay họ.</span>
+              <CompanionList value={companions} onChange={setCompanions} uid={user?.uid} />
+            </div>
             {error && <p className="m-0 text-[0.7647rem] text-danger">{error}</p>}
             <button className="btn-primary" disabled={!name.trim() || busy}>
               {busy ? 'Đang vào…' : 'Vào chuyến'}

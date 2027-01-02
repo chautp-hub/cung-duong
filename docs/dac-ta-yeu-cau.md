@@ -52,10 +52,11 @@ dùng được cả lúc mất sóng trên đèo.
 | --- | --- | --- |
 | Khách cũ | Tài khoản ẩn danh tạo trước bản 2.0 (không còn tạo mới) | Xem, ghi chuyến đã vào; phải liên kết Google mới tạo, vào chuyến mới |
 | Người dùng | Đăng nhập Google (bắt buộc từ bản 2.0) | Như khách, dữ liệu theo tài khoản, đổi máy không mất |
-| Trưởng đoàn | Người tạo chuyến (`role: leader`) | Sửa thông tin chuyến, chuyển trạng thái, xếp xe, đặt vai trò, thêm hộ, bỏ người, chọn cách tất toán, chốt sổ, xoá chuyến |
+| Trưởng đoàn | Người tạo chuyến (`role: leader`) | Sửa thông tin chuyến, chuyển trạng thái, xếp xe, đặt vai trò, sửa hộ người đi cùng, chuyển tên cũ, bỏ người, chọn cách tất toán, chốt sổ, xoá chuyến |
 | Thủ quỹ | Thành viên được trưởng đoàn giao (`role: treasurer`) | Giữ quỹ chung; mặc định là người trả khoản chi mới; nhận và chuyển lại tiền khi tất toán qua thủ quỹ |
 | Thành viên | Người đã vào chuyến (`role: member`) | Xem chuyến, ghi chi tiêu, góp quỹ, sửa lịch trình nếu trưởng đoàn cho phép, chia sẻ vị trí, gửi SOS |
-| Người không dùng app | Trưởng đoàn thêm hộ (`placeholder: true`) | Không đăng nhập; chỉ có tên để chia tiền cho đúng |
+| Người đi cùng | Vợ, con, bố mẹ… không dùng app, do một thành viên khai (`members.companions`, bản 2.0) | Không có số dư riêng; thành viên khai chịu tiền, chỗ trên xe thay |
+| Người không dùng app (cũ) | Trưởng đoàn thêm hộ trước bản 2.0 (`placeholder: true`); không thêm mới được | Chỉ có tên; trưởng đoàn chuyển thành người đi cùng của một thành viên |
 
 ---
 
@@ -137,7 +138,7 @@ Chia sẻ lên Khám phá, Xoá chuyến. Trong chuyến chỉ có chức năng 
 ### 4.7 Chi phí (CP)
 
 - **YC-CP-01** Ghi khoản chi: số tiền, hạng mục (Xăng dầu, Phí BOT, Lưu trú, Ăn uống, Vé & khác), nội dung, ai trả (một thành viên hoặc quỹ chung), ngày của chuyến.
-- **YC-CP-02** Cách chia: chia đều cho những người chọn, theo xe, theo số tiền từng người, theo phần (ví dụ trẻ em nửa phần).
+- **YC-CP-02** Cách chia: chia đều cho những người chọn, theo xe, theo số tiền từng người, theo phần. Chia đều và theo xe tính theo phần: thành viên 1 phần, người lớn đi cùng 1 phần, trẻ em đi cùng nửa phần / một phần / không tính (cài đặt chuyến "Trẻ em đi cùng khi chia đều tính"); bỏ tick được từng người đi cùng trong khoản chi.
 - **YC-CP-03** Khoản chi mới mặc định người trả là thủ quỹ, không có thủ quỹ thì trưởng đoàn.
 - **YC-CP-04** Màn Chi phí hiện tổng cả đoàn đã chi, quỹ còn, phần của mình, mình cần trả thêm hay được nhận lại bao nhiêu; danh sách khoản chi theo ngày, lọc theo hạng mục.
 - **YC-CP-05** Ngân sách theo hạng mục, so với số đã chi.
@@ -155,7 +156,8 @@ Chia sẻ lên Khám phá, Xoá chuyến. Trong chuyến chỉ có chức năng 
 ### 4.9 Thành viên, xe, checklist (TV)
 
 - **YC-TV-01** Danh sách thành viên theo xe, vai trò, tài khoản nhận tiền, hạng bằng lái, sở thích; tóm tắt cả đoàn ("2 người ăn chay").
-- **YC-TV-02** Trưởng đoàn thêm người không dùng app, thêm xe (tên, biển số, hoặc lấy từ Xe của tôi), xếp người vào xe, đặt thủ quỹ.
+- **YC-TV-02** Trưởng đoàn thêm xe (tên, biển số, hoặc lấy từ Xe của tôi), xếp người vào xe, đặt thủ quỹ. Không còn thêm hộ người không dùng app: mỗi thành viên khai **người đi cùng** (tối đa 20; tên, người lớn/trẻ em, tuổi, quan hệ, lưu ý) khi tạo, vào chuyến hoặc ở màn Thành viên; trưởng đoàn sửa hộ được; có "Lấy từ chuyến trước". Số người cả đoàn ghi "11 người: 6 TK, 3 NL, 2 TE"; xe đếm cả người đi cùng; lưu ý của người đi cùng gộp vào "Cả đoàn lưu ý".
+- **YC-TV-05** Trưởng đoàn chuyển tên cũ: người không dùng app thành người đi cùng của một thành viên; khách cũ đã vào lại bằng tài khoản mới thì chuyển phần tiền sang tài khoản đó. Mọi khoản chi, góp quỹ, tất toán cộng sang người nhận, số dư cả đoàn giữ nguyên; cần có mạng.
 - **YC-TV-03** Mỗi người tự sửa tên, số điện thoại, tài khoản nhận tiền của mình, kể cả khi chuyến đã khoá.
 - **YC-TV-04** Checklist đồ mang theo, có mẫu "đi đường núi" và gợi ý AI; đánh dấu đã chuẩn bị.
 
@@ -211,7 +213,8 @@ Chia sẻ lên Khám phá, Xoá chuyến. Trong chuyến chỉ có chức năng 
 7. **Số dư mỗi người** = đã trả (gồm góp quỹ) − phần phải chịu. Dương là được nhận lại, âm là phải trả thêm.
 8. **Tất toán tham lam:** ghép người âm nhiều nhất với người dương nhiều nhất cho tới khi hết; hoà thì theo thứ tự thành viên, nên mọi máy ra cùng kết quả.
 9. **Hai cách tất toán:** qua thủ quỹ (ai âm chuyển cho thủ quỹ, ai dương được thủ quỹ chuyển lại) hoặc chuyển thẳng. Chuyến cũ chưa chọn mà đã có khoản xác nhận thì coi là chuyển thẳng.
-10. **Chia tiền nhanh** (ngoài chuyến): mỗi phần làm tròn 1.000 đ; "cùng chia" thì phần lẻ mình chịu; "chỉ trả hộ" thì làm tròn lên để không hụt.
+10. **Chia theo phần khi có người đi cùng** (bản 2.0): phần tính bằng số nguyên nửa phần (`split.units`: thành viên 2, người lớn đi cùng 2, trẻ em 1 / 2 / 0); khoản chi lưu cả id người đi cùng đã tính (`split.with`). Người đi cùng không có số dư riêng: `shares` vẫn theo thành viên. Sửa người đi cùng hay cài đặt trẻ em không đổi khoản chi đã ghi.
+11. **Chia tiền nhanh** (ngoài chuyến): mỗi phần làm tròn 1.000 đ; "cùng chia" thì phần lẻ mình chịu; "chỉ trả hộ" thì làm tròn lên để không hụt.
 
 Mọi thay đổi ở phần tính tiền phải có test tự động.
 

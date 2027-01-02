@@ -10,6 +10,8 @@ export class SplitError extends Error {
 export interface SplitContext {
   /** Danh sách người ngồi trên mỗi xe, theo vehicleId. */
   vehicles: Record<string, MemberId[]>
+  /** Số nửa phần của từng thành viên (gồm người đi cùng), dùng khi chia theo xe. Không có thì mỗi người 1 phần. */
+  units?: Record<MemberId, number>
 }
 
 const ROUND_TO = 1000
@@ -29,12 +31,12 @@ export function computeShares(amount: Dong, split: Split, payer: Payer, ctx: Spl
 
   switch (split.kind) {
     case 'equal':
-      return byWeights(amount, Object.fromEntries(unique(split.members).map((m) => [m, 1])), payer)
+      return byWeights(amount, Object.fromEntries(unique(split.members).map((m) => [m, halfUnits(split.units, m)])), payer)
 
     case 'vehicle': {
       const riders = ctx.vehicles[split.vehicleId]
       if (!riders) throw new SplitError('Không tìm thấy xe')
-      return byWeights(amount, Object.fromEntries(unique(riders).map((m) => [m, 1])), payer)
+      return byWeights(amount, Object.fromEntries(unique(riders).map((m) => [m, halfUnits(ctx.units, m)])), payer)
     }
 
     case 'shares':
@@ -52,6 +54,14 @@ export function computeShares(amount: Dong, split: Split, payer: Payer, ctx: Spl
       return Object.fromEntries(entries.filter(([, v]) => v > 0))
     }
   }
+}
+
+/** Số nửa phần (số nguyên); không ghi thì 1 phần = 2 nửa phần. */
+function halfUnits(units: Record<MemberId, number> | undefined, m: MemberId): number {
+  const u = units?.[m]
+  if (u === undefined) return 2
+  if (!Number.isInteger(u) || u < 0) throw new SplitError('Số phần phải là số nguyên nửa phần không âm')
+  return u
 }
 
 function unique<T>(xs: T[]): T[] {

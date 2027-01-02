@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { useMyCars } from '../screens/Garage'
-import { newId, remove, setAt, update } from '../data/ops'
+import { mergeMember, newId, remove, saveCompanions, setAt, update } from '../data/ops'
+import { companionNotes, companionsLine, crowdOf, crowdText, newCompanionId, readCompanions, seatsOf, type CompanionKind } from '../lib/companions'
+import { mergeWrites } from '../lib/mergeMember'
+import { CompanionList } from './Companions'
 import type { Member, Role } from '../data/types'
 import { BANK_OPTIONS, bankName } from '../lib/banks'
 import { Avatar, Card, Chip, Field, inputCls, Picker, Segmented, TopBar } from '../ui'
@@ -16,6 +19,8 @@ const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer
 
 export function Members() {
   const { trip, members, vehicles, isLeader, me, path, vehicleRiders, can, phase, money } = useTrip()
+  const crowd = crowdOf(members)
+  const notes = [prefSummary(members), companionNotes(members)].filter(Boolean).join(' · ')
   // Chỉ báo cam "chưa có TK" cho người sẽ được chuyển tiền khi tất toán; người khác ghi xám cho đỡ rối.
   const receives = new Set(money.transfers.map((t) => t.to))
   const [editing, setEditing] = useState<string | null>(null)
@@ -36,7 +41,7 @@ export function Members() {
 
   return (
     <>
-      <TopBar title="Thành viên" back=".." right={<span className="text-[0.7647rem] text-muted">{members.length} người · {vehicles.length} xe</span>} />
+      <TopBar title="Thành viên" back=".." right={<span className="text-[0.7647rem] whitespace-nowrap text-muted">{crowd.total} người · {vehicles.length} xe</span>} />
 
       {!can.manage && (
         <LockNote
@@ -63,14 +68,15 @@ export function Members() {
         </button>
         </span>
       </Card>
-      <p className="-mt-1 m-0 text-[0.7353rem] text-muted">Người được mời mở link, nhập tên là vào được, không cần đăng ký.</p>
+      <p className="-mt-1 m-0 text-[0.7353rem] text-muted">Người được mời mở link, đăng nhập Google là vào được. Vợ con, bố mẹ không dùng app thì khai là người đi cùng của một thành viên.</p>
       </>
       )}
 
-      {prefSummary(members) && (
+      {crowd.total > crowd.accounts && <p className="-mt-2 m-0 text-[0.8235rem] font-semibold">{crowdText(crowd)}</p>}
+      {notes && (
         <Card className="flex flex-col gap-0.5 px-4 py-3">
           <span className="text-[0.7647rem] font-semibold text-muted">Cả đoàn lưu ý</span>
-          <span className="text-[0.8824rem] font-semibold">{prefSummary(members)}</span>
+          <span className="text-[0.8824rem] font-semibold">{notes}</span>
         </Card>
       )}
 
@@ -78,7 +84,10 @@ export function Members() {
         <div key={g.key} className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between px-0.5">
             <span className="display text-[1.1765rem] font-semibold text-ink">{g.title}</span>
-            {g.plate && <span className="display rounded-[3px] border-2 border-ink bg-card px-1.5 text-[0.8824rem] leading-tight font-semibold">{g.plate}</span>}
+            <span className="flex items-center gap-2">
+              {g.key !== 'none' && <span className="text-[0.7647rem] text-muted">{g.people.reduce((n, m) => n + seatsOf(m), 0)} người</span>}
+              {g.plate && <span className="display rounded-[3px] border-2 border-ink bg-card px-1.5 text-[0.8824rem] leading-tight font-semibold">{g.plate}</span>}
+            </span>
           </div>
           <Card className="@container overflow-hidden">
             {g.people.length === 0 && <p className="m-0 px-4 py-3 text-[0.7647rem] text-muted">Chưa có ai trên xe này</p>}
@@ -101,6 +110,9 @@ export function Members() {
                         <span className={receives.has(m.id) ? 'font-medium text-amber-ink' : ''}>{receives.has(m.id) ? 'Cần TK để nhận tiền' : 'Chưa có TK nhận tiền'}</span>
                       )}
                     </span>
+                    {readCompanions(m.companions).length > 0 && (
+                      <span className="text-[0.7059rem] font-medium text-ink">+ {companionsLine(readCompanions(m.companions))}</span>
+                    )}
                     {(m.prefs?.length || m.prefNote) ? (
                       <span className="text-[0.7059rem] text-muted">{[...(m.prefs ?? []).map(prefLabel), m.prefNote].filter(Boolean).join(' · ')}</span>
                     ) : null}
@@ -120,7 +132,6 @@ export function Members() {
         </div>
       ))}
 
-      {isLeader && can.manage && <AddPlaceholder />}
       <VehicleEditor />
 
       <Card className="flex flex-col">
@@ -143,7 +154,8 @@ export function Members() {
 }
 
 function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
-  const { me, isLeader, vehicles, path, members, can } = useTrip()
+  const { me, isLeader, vehicles, path, members, can, trip, childShare, expenses, locked } = useTrip()
+  const { user } = useAuth()
   const self = m.id === me?.id
   const canEdit = self || isLeader
   const [name, setName] = useState(m.name)
@@ -183,6 +195,21 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
           </div>
         </div>
       )}
+      {!m.placeholder && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[0.8235rem] font-medium text-muted">Người đi cùng {self ? 'của bạn' : `của ${m.name}`}</span>
+          <CompanionList
+            value={readCompanions(m.companions)}
+            onChange={(v) => saveCompanions(trip.id, m.id, v, user?.uid)}
+            childShare={childShare}
+            uid={self ? user?.uid : undefined}
+            disabled={!can.manage}
+          />
+          {expenses.length > 0 && can.manage && (
+            <span className="text-[0.7647rem] text-pretty text-muted">Các khoản đã ghi giữ nguyên; muốn chia lại thì mở từng khoản.</span>
+          )}
+        </div>
+      )}
       <Field label="Tài khoản nhận tiền" hint="Dùng để tạo mã QR khi tất toán.">
         <Picker title="Ngân hàng" placeholder="Chọn ngân hàng" value={bin} onChange={setBin} options={BANK_OPTIONS} />
       </Field>
@@ -209,34 +236,9 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
       <button onClick={save} className="btn-primary h-11!">
         Lưu
       </button>
+      {isLeader && can.manage && !locked && !self && m.role !== 'leader' && <MergeOld m={m} onDone={onDone} />}
       {isLeader && can.manage && !self && m.role !== 'leader' && <RemoveMemberButton m={m} onDone={onDone} />}
     </div>
-  )
-}
-
-function AddPlaceholder() {
-  const { path } = useTrip()
-  const [name, setName] = useState('')
-  return (
-    <form
-      className="flex flex-col gap-1.5"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (!name.trim()) return
-        const id = newId(path('members'))
-        setAt(path(`members/${id}`), { name: name.trim(), role: 'member', placeholder: true })
-        setName('')
-      }}
-    >
-      {/* Chữ dài để ở nhãn phía trên; ô nhập chỉ gợi ý ngắn để không bị cắt khi chữ to. */}
-      <label htmlFor="add-placeholder" className="px-0.5 text-[0.8235rem] font-semibold">Thêm người không dùng app</label>
-      <div className="flex gap-2">
-        <input id="add-placeholder" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên người" />
-        <button className="btn-secondary h-12! w-24! shrink-0" disabled={!name.trim()}>
-          Thêm
-        </button>
-      </div>
-    </form>
   )
 }
 
@@ -331,6 +333,79 @@ function FromProfile({ onDone }: { onDone: () => void }) {
           Cập nhật vào chuyến này
         </button>
       )}
+    </div>
+  )
+}
+
+/**
+ * Chuyển tên cũ (mục 6 `docs/thiet-ke-v2.md`, chỉ trưởng đoàn): người không dùng app thành người đi cùng của một thành viên;
+ * khách cũ đã vào lại bằng tài khoản mới thì chuyển phần tiền sang tài khoản đó. Số dư cả đoàn không đổi.
+ */
+function MergeOld({ m, onDone }: { m: Member; onDone: () => void }) {
+  const { members, expenses, fund, settlements, trip } = useTrip()
+  const [open, setOpen] = useState(false)
+  const [to, setTo] = useState('')
+  const [kind, setKind] = useState<CompanionKind>('adult')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const targets = members.filter((x) => x.id !== m.id && !x.placeholder)
+  const asCompanion = Boolean(m.placeholder)
+  if (!targets.length) return null
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="btn-secondary h-11!">
+        {asCompanion ? 'Chuyển thành người đi cùng của…' : 'Chuyển phần tiền sang tài khoản khác…'}
+      </button>
+    )
+  }
+  const target = targets.find((x) => x.id === to)
+  async function go() {
+    if (!target) return
+    const msg = asCompanion
+      ? `${m.name} thành người đi cùng của ${target.name}. Mọi khoản chi, góp quỹ của ${m.name} cộng vào ${target.name}. Không hoàn tác được. Tiếp tục?`
+      : `Cộng mọi khoản chi, góp quỹ của ${m.name} vào ${target.name} rồi bỏ ${m.name} khỏi chuyến. Không hoàn tác được. Tiếp tục?`
+    if (!confirm(msg)) return
+    setBusy(true)
+    setError('')
+    const current = readCompanions(target.companions)
+    const cid = asCompanion ? newCompanionId(current) : undefined
+    const writes = mergeWrites({ from: m.id, to: target.id, expenses, fund, settlements }, cid)
+    const next = cid ? [...current, { id: cid, name: m.name.slice(0, 40), kind, age: null, rel: 'Khác', note: '' }] : undefined
+    try {
+      await mergeMember(trip.id, m.id, target.id, writes, next)
+      onDone()
+    } catch (e) {
+      console.error(e)
+      setError('Chưa chuyển được. Cần có mạng; thử lại sau.')
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="flex flex-col gap-2.5 rounded-lg border border-edge bg-card p-3">
+      <span className="text-[0.8235rem] font-semibold text-pretty">
+        {asCompanion ? `${m.name} là người đi cùng của ai?` : `Tài khoản mới của ${m.name} (khách cũ đã vào lại)`}
+      </span>
+      <Picker
+        title={asCompanion ? 'Người chịu trách nhiệm' : 'Tài khoản mới'}
+        placeholder="Chọn thành viên"
+        value={to}
+        onChange={setTo}
+        options={targets.map((x) => ({ value: x.id, label: x.name, avatar: { name: x.name, id: x.id, look: x.avatar } }))}
+      />
+      {asCompanion && (
+        <Segmented<CompanionKind>
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: 'adult', label: 'Người lớn' },
+            { value: 'child', label: 'Trẻ em' },
+          ]}
+        />
+      )}
+      {error && <span className="text-[0.7647rem] font-semibold text-danger">{error}</span>}
+      <button type="button" className="btn-primary h-11!" disabled={!target || busy} onClick={() => void go()}>
+        {busy ? 'Đang chuyển…' : 'Chuyển'}
+      </button>
     </div>
   )
 }

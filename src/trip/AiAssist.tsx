@@ -9,6 +9,7 @@ import { searchPlaces } from '../lib/osm'
 import { prefSummary } from '../lib/profile'
 import { BottomSheet, Field, Segmented, inputCls } from '../ui'
 import { useTrip } from './TripContext'
+import { crowdOf } from '../lib/companions'
 
 const DISCLAIMER = 'Gợi ý do AI (Gemini) soạn, có thể sai tên chỗ, giờ mở cửa hay đường đi. Xem lại trước khi đi.'
 
@@ -75,7 +76,7 @@ export function AiPlan({ stops }: { stops: Stop[] }) {
         hint={stops.length ? 'Lên tiếp những ngày còn trống, theo mong muốn của đoàn.' : 'Kể nơi muốn đến, AI soạn điểm dừng cho từng ngày.'}
         onClick={() => setOpen(true)}
       />
-      {open && <PlanSheet trip={trip} people={members.length} prefs={prefSummary(members)} stops={stops} onClose={() => setOpen(false)} />}
+      {open && <PlanSheet trip={trip} people={crowdOf(members).total} prefs={prefSummary(members)} stops={stops} onClose={() => setOpen(false)} />}
     </>
   )
 }
@@ -295,7 +296,7 @@ export function AiChecklist({ items, stops }: { items: ChecklistItem[]; stops: S
     try {
       const places = [...new Set(stops.map((s) => s.place?.name || '').filter(Boolean))]
       const days = tripDays(trip.startDate, trip.endDate).length
-      const raw = await askJson(checklistPrompt({ wish: [trip.name, wish].filter(Boolean).join('. '), places, startDate: trip.startDate, days, people: members.length, prefs: prefSummary(members), have }), CHECKLIST_SCHEMA)
+      const raw = await askJson(checklistPrompt({ wish: [trip.name, wish].filter(Boolean).join('. '), places, startDate: trip.startDate, days, people: crowdOf(members).total, prefs: prefSummary(members), have }), CHECKLIST_SCHEMA)
       const clean = cleanItems(raw, have)
       if (!clean.length) throw new Error('empty')
       setList(clean)

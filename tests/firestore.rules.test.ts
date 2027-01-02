@@ -142,12 +142,25 @@ describe('chi tiêu', () => {
   })
 })
 
-describe('thành viên không dùng app và tất toán', () => {
-  it('trưởng đoàn thêm hộ người không dùng app, thành viên thường thì không', async () => {
+describe('người đi cùng (bản 2.0) và tất toán', () => {
+  it('không còn thêm hộ người không dùng app', async () => {
     await seed()
-    await assertSucceeds(setDoc(doc(db('minh'), 'trips/hg/members/p1'), { name: 'Bà Tư', role: 'member', placeholder: true }))
-    await assertFails(setDoc(doc(db('tuan'), 'trips/hg/members/p2'), { name: 'X', role: 'member', placeholder: true }))
-    await assertFails(setDoc(doc(db('minh'), 'trips/hg/members/p3'), { name: 'X', role: 'treasurer', placeholder: true }))
+    await assertFails(setDoc(doc(db('minh'), 'trips/hg/members/p1'), { name: 'Bà Tư', role: 'member', placeholder: true }))
+  })
+
+  it('tự khai người đi cùng, trưởng đoàn sửa hộ, tối đa 20 người', async () => {
+    await seed()
+    const c = { id: 'b', name: 'Bin', kind: 'child', age: 8, rel: 'Con', note: '' }
+    await assertSucceeds(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { companions: [c] }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg/members/tuan'), { companions: [c, { ...c, id: 'h', name: 'Hoa' }] }))
+    await assertFails(updateDoc(doc(db('lan'), 'trips/hg/members/tuan'), { companions: [] }))
+    await assertFails(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { companions: Array.from({ length: 21 }, (_, i) => ({ ...c, id: `x${i}` })) }))
+    await assertFails(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { companions: 'Bin' }))
+  })
+
+  it('vào chuyến kèm người đi cùng', async () => {
+    await seed()
+    await assertSucceeds(setDoc(doc(db('khach'), 'trips/hg/members/khach'), { role: 'member', name: 'Hà', inviteCode: 'HG27QX', companions: [{ id: 'a', name: 'An' }] }))
   })
 
   it('chỉ người nhận hoặc trưởng đoàn xác nhận đã nhận tiền', async () => {
@@ -252,7 +265,7 @@ describe('chuyến đã đi xong', () => {
     await assertFails(updateDoc(doc(db('minh'), 'trips/hg/members/tuan'), { role: 'treasurer' }))
     await assertFails(updateDoc(doc(db('minh'), 'trips/hg/members/tuan'), { vehicleId: 'v1' }))
     await assertFails(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { vehicleId: 'v1' }))
-    await assertFails(setDoc(doc(db('minh'), 'trips/hg/members/ba'), { name: 'Bà', role: 'member', placeholder: true }))
+    await assertFails(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { companions: [] }))
     await assertFails(deleteDoc(doc(db('minh'), 'trips/hg/members/tuan')))
   })
   it('vẫn mở lại chuyến, ghi chi tiêu, tự sửa tài khoản nhận tiền; trưởng đoàn sửa hộ', async () => {

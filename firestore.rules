@@ -136,6 +136,8 @@ service cloud.firestore {
       allow delete: if isLeader(tripId);
 
       match /members/{memberId} {
+        // Người đi cùng: tối đa 20 người (từng người không kiểm được ở đây, app đọc qua `readCompanions`).
+        function validCompanions(d) { return !('companions' in d) || (d.companions is list && d.companions.size() <= 20); }
         allow read: if isMember(tripId);
         // Người tạo chuyến tự thêm mình làm trưởng đoàn (cùng batch với tạo chuyến).
         allow create: if person() && memberId == uid() && (
@@ -144,13 +146,12 @@ service cloud.firestore {
           // Người được mời tự thêm mình bằng mã mời đúng.
           || (request.resource.data.role == 'member' && active(tripId)
             && request.resource.data.inviteCode == trip(tripId).inviteCode)
-        )
-        // Trưởng đoàn thêm hộ người không dùng app.
-        || (isLeader(tripId) && memberId != uid() && manageable(tripId)
-          && request.resource.data.role == 'member' && request.resource.data.placeholder == true);
+        ) && validCompanions(request.resource.data);
+        // Bản 2.0 bỏ thêm hộ người không dùng app: khai là người đi cùng (`companions`) của một thành viên.
         // Tự sửa tên, tài khoản nhận tiền; trưởng đoàn đổi vai trò, xếp xe (khi chuyến chưa đi xong, chưa huỷ).
         allow update: if (isLeader(tripId) || memberId == uid())
-          && (manageable(tripId) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'vehicleId']))
+          && validCompanions(request.resource.data)
+          && (manageable(tripId) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'vehicleId', 'companions']))
           && (isLeader(tripId) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
         // Trưởng đoàn bỏ người khác ra; ai cũng tự rời được, trừ trưởng đoàn (chuyến sẽ không còn ai quản lý),
         // trừ khi trưởng đoàn đang xoá cả chuyến.

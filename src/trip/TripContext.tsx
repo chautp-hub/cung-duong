@@ -4,6 +4,7 @@ import { useCollectionData, useDocData } from '../data/hooks'
 import type { BudgetDoc, ExpenseDoc, FundDoc, Member, SettlementDoc, Trip, Vehicle } from '../data/types'
 import { today } from '../lib/dates'
 import { tripAbilities, tripPhase, type TripAbilities, type TripPhase } from '../lib/phase'
+import { memberUnits, readChildShare, readCompanions, type ChildShare } from '../lib/companions'
 import { computeBalances, FUND, settle, settleViaTreasurer, type Dong, type Transfer } from '../lib/money'
 
 export interface TripState {
@@ -45,6 +46,10 @@ export interface TripState {
     error: string | null
   }
   vehicleRiders: Record<string, string[]>
+  /** Trẻ em đi cùng tính mấy phần (cài đặt chuyến). */
+  childShare: ChildShare
+  /** Số nửa phần của từng thành viên khi tính hết người đi cùng (chia theo xe, điền sẵn Theo phần). */
+  units: Record<string, number>
 }
 
 const Ctx = createContext<TripState | null>(null)
@@ -83,6 +88,9 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
     const vehicleRiders: Record<string, string[]> = {}
     for (const v of vehicles.data) vehicleRiders[v.id] = []
     for (const m of ms) if (m.vehicleId && vehicleRiders[m.vehicleId]) vehicleRiders[m.vehicleId].push(m.id)
+
+    const childShare = readChildShare(t.childShare)
+    const units = Object.fromEntries(ms.map((m) => [m.id, memberUnits(readCompanions(m.companions), childShare)]))
 
     const spentBy: Record<string, Dong> = {}
     const owedBy: Record<string, Dong> = {}
@@ -139,6 +147,8 @@ export function TripProvider({ tripId, children, fallback }: { tripId: string; c
       path: (sub) => `${base}${sub ? `/${sub}` : ''}`,
       money: { totalSpent, fundIn, fundLeft: fundIn - fundSpent, fundAfter: fundIn - totalSpent, spentBy, owedBy, balances, transfers, error },
       vehicleRiders,
+      childShare,
+      units,
     }
   }, [trip.data, members, vehicles, expenses, fund, budget.data, settlements.data, user?.uid, base])
 
