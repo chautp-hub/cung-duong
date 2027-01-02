@@ -7,6 +7,7 @@ import { CATEGORIES, type CategoryId } from '../data/types'
 import { shortDate, today, tripDays } from '../lib/dates'
 import { formatDong } from '../lib/format'
 import { computeShares, FUND, type Payer, type Split } from '../lib/money'
+import { memberUnits, partsText, readCompanions } from '../lib/companions'
 import { Avatar, Card, Chip, Field, Picker, SaveBar, Segmented, TopBar, inputCls } from '../ui'
 import { useTrip } from './TripContext'
 import { LockNote } from './LockNote'
@@ -30,11 +31,13 @@ export function ExpenseForm() {
 function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
   const goBack = useGoBack()
   const { user } = useAuth()
-  const { trip, members, vehicles, vehicleRiders, expenses, me, path, isTreasurer, can, treasurerId } = useTrip()
+  const { trip, members, vehicles, vehicleRiders, expenses, me, path, isTreasurer, can, treasurerId, childShare, units } = useTrip()
   const existing = expenses.find((e) => e.id === expenseId)
   const days = tripDays(trip.startDate, trip.endDate)
   const defaultDate = days.some((d) => d.date === today()) ? today() : days[0].date
   const allIds = members.map((m) => m.id)
+  const comps = useMemo(() => Object.fromEntries(members.map((m) => [m.id, readCompanions(m.companions)])), [members])
+  const anyCompanions = members.some((m) => comps[m.id].length > 0)
 
   const [amount, setAmount] = useState(existing?.amount ?? 0)
   const [title, setTitle] = useState(existing?.title ?? '')
@@ -46,16 +49,31 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
   const dateCols = dateOptions.length <= 3 ? dateOptions.length : dateOptions.length === 4 ? 2 : 3
   const [mode, setMode] = useState<Mode>(existing?.split.kind ?? 'equal')
   const [equalSet, setEqualSet] = useState<string[]>(existing?.split.kind === 'equal' ? existing.split.members : allIds)
+  // Người đi cùng được tính trong Chia đều, theo thành viên. Khoản cũ chưa ghi `with` thì tính tất cả.
+  const [withSet, setWithSet] = useState<Record<string, string[]>>(() =>
+    Object.fromEntries(
+      members.map((m) => [m.id, existing?.split.kind === 'equal' && existing.split.with ? (existing.split.with[m.id] ?? []) : comps[m.id].map((c) => c.id)]),
+    ),
+  )
   const [vehicleId, setVehicleId] = useState(existing?.split.kind === 'vehicle' ? existing.split.vehicleId : (vehicles[0]?.id ?? ''))
   const [exact, setExact] = useState<Record<string, number>>(existing?.split.kind === 'exact' ? existing.split.amounts : {})
   const [weights, setWeights] = useState<Record<string, number>>(
-    existing?.split.kind === 'shares' ? existing.split.weights : Object.fromEntries(allIds.map((id) => [id, 1])),
+    existing?.split.kind === 'shares' ? existing.split.weights : Object.fromEntries(allIds.map((id) => [id, (units[id] ?? 2) / 2])),
   )
 
   const split: Split = useMemo(() => {
     switch (mode) {
-      case 'equal':
-        return { kind: 'equal', members: allIds.filter((id) => equalSet.includes(id)) }
+      case 'equal': {
+        const picked = allIds.filter((id) => equalSet.includes(id))
+        if (!anyCompanions) return { kind: 'equal', members: picked }
+        const live = (id: string) => (withSet[id] ?? []).filter((c) => comps[id].some((x) => x.id === c))
+        return {
+          kind: 'equal',
+          members: picked,
+          units: Object.fromEntries(picked.map((id) => [id, memberUnits(comps[id], childShare, live(id))])),
+          with: Object.fromEntries(picked.filter((id) => comps[id].length).map((id) => [id, live(id)])),
+        }
+      }
       case 'vehicle':
         return { kind: 'vehicle', vehicleId }
       case 'exact':
@@ -63,16 +81,16 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
       case 'shares':
         return { kind: 'shares', weights: Object.fromEntries(Object.entries(weights).filter(([, v]) => v > 0)) }
     }
-  }, [mode, equalSet, vehicleId, exact, weights, allIds])
+  }, [mode, equalSet, vehicleId, exact, weights, allIds, anyCompanions, withSet, comps, childShare])
 
   const result = useMemo(() => {
     if (!amount) return { shares: null, error: 'Nhập số tiền' }
     try {
-      return { shares: computeShares(amount, split, paidBy, { vehicles: vehicleRiders }), error: null }
+      return { shares: computeShares(amount, split, paidBy, { vehicles: vehicleRiders, units }), error: null }
     } catch (e) {
       return { shares: null, error: e instanceof Error ? e.message : String(e) }
     }
-  }, [amount, split, paidBy, vehicleRiders])
+  }, [amount, split, paidBy, vehicleRiders, units])
 
   const exactSum = Object.values(exact).reduce((s, v) => s + v, 0)
   const canDelete = existing && can.editMoney && (isTreasurer || existing.createdBy === user?.uid)
@@ -193,18 +211,18 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
           <div className="flex flex-wrap gap-2">
             {vehicles.map((v) => (
               <Chip key={v.id} active={vehicleId === v.id} onClick={() => setVehicleId(v.id)}>
-                {v.name} · {vehicleRiders[v.id]?.length ?? 0} người
+                {v.name} · {(vehicleRiders[v.id] ?? []).reduce((n, id) => n + 1 + (comps[id]?.length ?? 0), 0)} người
               </Chip>
             ))}
           </div>
         )}
 
         <Card className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-hairline px-4 py-2.5 text-[0.7353rem]">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hairline px-4 py-2.5 text-[0.7353rem]">
             <span className="text-muted">
               {mode === 'equal' && (
                 <>
-                  Chia đều cho {split.kind === 'equal' ? split.members.length : 0} người ·{' '}
+                  Chia đều cho {split.kind === 'equal' ? (split.units ? partsText(Object.values(split.units).reduce((a, b) => a + b, 0)) : `${split.members.length} người`) : ''} ·{' '}
                   <button type="button" className="font-semibold text-sign" onClick={() => setEqualSet(equalSet.length === allIds.length ? [] : allIds)}>
                     {equalSet.length === allIds.length ? 'Bỏ hết' : 'Chọn hết'}
                   </button>
@@ -224,8 +242,12 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
             const share = result.shares?.[m.id] ?? 0
             const inVehicle = mode !== 'vehicle' || vehicleRiders[vehicleId]?.includes(m.id)
             if (!inVehicle) return null
+            const mine = comps[m.id]
+            const picked = equalSet.includes(m.id)
+            const u = split.kind === 'equal' ? split.units?.[m.id] : mode === 'vehicle' ? units[m.id] : undefined
             return (
-              <div key={m.id} className="flex min-h-[2.9412rem] items-center gap-3 border-b border-hairline px-4 py-1.5 last:border-b-0">
+              <div key={m.id} className="border-b border-hairline last:border-b-0">
+              <div className="flex min-h-[2.9412rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5">
                 {mode === 'equal' && (
                   <input
                     type="checkbox"
@@ -236,7 +258,10 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
                   />
                 )}
                 <Avatar name={m.name} id={m.id} look={m.avatar} size={28} />
-                <span className="flex-1 text-[0.8235rem] font-medium">{m.name}</span>
+                <span className="flex min-w-[min(100%,7rem)] flex-1 flex-col">
+                  <span className="text-[0.8235rem] font-medium">{m.name}</span>
+                  {mine.length > 0 && u != null && u !== 2 && <span className="text-[0.7059rem] text-muted">{partsText(u)}</span>}
+                </span>
                 {mode === 'exact' ? (
                   <input
                     inputMode="numeric"
@@ -252,14 +277,33 @@ function ExpenseFormInner({ expenseId }: { expenseId?: string }) {
                     <button type="button" aria-label={`Bớt phần của ${m.name}`} onClick={() => setWeights({ ...weights, [m.id]: Math.max(0, (weights[m.id] ?? 0) - 1) })} className="size-8 rounded-lg border border-edge text-[0.9412rem]">
                       −
                     </button>
-                    <span className="w-5 text-center text-[0.8824rem] font-bold">{weights[m.id] ?? 0}</span>
+                    <span className="min-w-5 text-center text-[0.8824rem] font-bold">{(weights[m.id] ?? 0).toLocaleString('vi-VN')}</span>
                     <button type="button" aria-label={`Thêm phần của ${m.name}`} onClick={() => setWeights({ ...weights, [m.id]: (weights[m.id] ?? 0) + 1 })} className="size-8 rounded-lg border border-edge text-[0.9412rem]">
                       +
                     </button>
                   </span>
                 ) : (
-                  <span className={`text-[0.8235rem] font-semibold ${share ? '' : 'text-muted'}`}>{share ? formatDong(share) : '—'}</span>
+                  <span className={`text-[0.8235rem] font-semibold whitespace-nowrap ${share ? '' : 'text-muted'}`}>{share ? formatDong(share) : '—'}</span>
                 )}
+              </div>
+              {mode === 'equal' &&
+                mine.map((c) => (
+                  <label key={c.id} className="flex min-h-11 items-center gap-3 py-1 pr-4 pl-12">
+                    <input
+                      type="checkbox"
+                      aria-label={`Tính cả ${c.name}`}
+                      disabled={!picked}
+                      checked={picked && (withSet[m.id] ?? []).includes(c.id)}
+                      onChange={(e) =>
+                        setWithSet({ ...withSet, [m.id]: e.target.checked ? [...(withSet[m.id] ?? []), c.id] : (withSet[m.id] ?? []).filter((x) => x !== c.id) })
+                      }
+                      className="size-5 accent-road"
+                    />
+                    <span className={`flex-1 text-[0.8235rem] ${picked ? '' : 'text-muted'}`}>
+                      {c.name} <span className="text-muted">· {c.kind === 'adult' ? 'người lớn' : 'trẻ em'}</span>
+                    </span>
+                  </label>
+                ))}
               </div>
             )
           })}

@@ -24,9 +24,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (!firebaseReady) return <SetupNotice />
   if (loading) return <Splash />
-  if (!user) return <Welcome invited={pathname.startsWith('/j/')} />
+  if (!user) return <Welcome invited={pathname.startsWith('/j/') ? 'trip' : pathname.startsWith('/c/') ? 'club' : null} />
   if (user.isAnonymous) {
-    const joining = pathname.startsWith('/j/') || pathname.startsWith('/tao-chuyen')
+    const joining = ['/j/', '/tao-chuyen', '/c/', '/clb'].some((p) => pathname.startsWith(p))
     if (!later || joining)
       return (
         <KeepGuest
@@ -65,7 +65,7 @@ function signInError(e: unknown): string {
   return 'Chưa đăng nhập được. Thử lại sau ít phút.'
 }
 
-function Welcome({ invited }: { invited: boolean }) {
+function Welcome({ invited }: { invited: 'trip' | 'club' | null }) {
   const { signInWithGoogle } = useAuth()
   const [error, setError] = useState('')
   return (
@@ -76,7 +76,7 @@ function Welcome({ invited }: { invited: boolean }) {
         <p className="display m-0 text-[1.4118rem] font-medium text-line">Cuộc đời là những chuyến đi</p>
         <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0 text-[0.9412rem] leading-snug text-white/80">
           <li>• Lên lịch trình, chia tiền cho cả đoàn</li>
-          <li>• Lưu chỗ muốn đi, rủ nhau đi chuyến mới</li>
+          <li>• Lập CLB, rủ nhau đi chuyến mới</li>
           <li>• Theo dõi xe: đăng kiểm, bảo hiểm, bảo dưỡng</li>
         </ul>
       </div>
@@ -93,7 +93,7 @@ function Welcome({ invited }: { invited: boolean }) {
         </button>
         {error && <p className="m-0 text-center text-[0.8824rem] font-semibold text-line">{error}</p>}
         <p className="m-0 text-center text-[0.8235rem] text-pretty text-white/65">
-          {invited ? 'Đăng nhập xong là vào tiếp chuyến bạn được mời.' : 'Được mời vào chuyến? Đăng nhập xong app đưa bạn vào thẳng chỗ đó.'}
+          {invited === 'trip' ? 'Đăng nhập xong là vào tiếp chuyến bạn được mời.' : invited === 'club' ? 'Đăng nhập xong là vào tiếp CLB bạn được mời.' : 'Được mời vào chuyến, CLB? Đăng nhập xong app đưa bạn vào thẳng chỗ đó.'}
         </p>
       </div>
     </main>
@@ -195,7 +195,7 @@ function KeepGuest({ uid, joining, onLater }: { uid: string; joining: boolean; o
           <GoogleMark /> {taken ? 'Chọn tài khoản Google khác' : 'Giữ bằng Google'}
         </button>
         {joining ? (
-          <p className="m-0 text-center text-[0.8235rem] text-pretty text-muted">Cần đăng nhập Google để tạo hoặc vào chuyến mới.</p>
+          <p className="m-0 text-center text-[0.8235rem] text-pretty text-muted">Cần đăng nhập Google để tạo, vào chuyến hay CLB.</p>
         ) : (
           <button type="button" className="py-2 text-[0.8824rem] font-semibold text-muted" onClick={onLater}>
             Để sau, chỉ xem chuyến cũ

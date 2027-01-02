@@ -61,6 +61,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 
 ## Quy tắc tiền (mục 5 `docs/dac-ta-yeu-cau.md`)
 - Tiền là số nguyên đồng (`Dong`), không bao giờ dùng số thực.
+- Người đi cùng (`src/lib/companions.ts`, có test; giao diện `src/trip/Companions.tsx`): chia đều, theo xe tính theo nửa phần nguyên
+  (`split.units` / `SplitContext.units`: thành viên 2, người lớn đi cùng 2, trẻ em theo `trip.childShare`: nửa phần 1, một phần 2, không tính 0).
+  `split.with` giữ id người đi cùng đã tính. Khoản chi cũ không có `units` thì mỗi người 1 phần. `shares` vẫn theo thành viên.
 - Mỗi khoản chi lưu sẵn `shares` (memberId → đồng), tổng đúng bằng `amount`. Chia lại chỉ khi sửa khoản chi.
 - Làm tròn từng phần đến 1.000 đ, phần lẻ dồn cho người trả (người trả không có trong danh sách → người đầu tiên).
 - Quỹ chung là thành viên ảo `FUND`; khi tất toán số dư quỹ cộng vào thủ quỹ.
@@ -70,7 +73,8 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 
 ## Dữ liệu Firestore
 `users/{uid}` (`tripIds`), `invites/{code}` → `{ tripId, tripName }`, `trips/{tripId}` với các collection con:
-`members` (id = uid; người không dùng app do trưởng đoàn thêm có `placeholder: true`; `role`: leader | treasurer | member),
+`members` (id = uid; `role`: leader | treasurer | member; `companions`: người đi cùng, đọc qua `readCompanions`; người không dùng app cũ có `placeholder: true`,
+không tạo mới được, trưởng đoàn chuyển bằng `MergeOld` trong `Members.tsx` → `mergeWrites` (`src/lib/mergeMember.ts`, có test) → `mergeMember`),
 `vehicles`, `stops` (theo `day` số thứ tự), `checklist`, `budget` (id = hạng mục), `expenses` (lưu cả `split` và `shares`),
 `fund`, `settlements` (id = `from_to`). Kiểu dữ liệu ở `src/data/types.ts`, luật ở `firestore.rules`.
 
@@ -182,14 +186,26 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   ghi bằng `copyTripPlan` ngay sau `createTrip` (batch tối đa 450 lần ghi).
 
 ## Nhóm chức năng (thanh tab)
-- Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`), hiện ba tab (tab CLB thêm ở giai đoạn 3 của bản 2.0), không trộn lẫn:
+- Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`), bốn tab, không trộn lẫn:
   - **Chuyến đi** (`TripsShell` trong `Home.tsx`, đầu trang có hai mục): Chuyến của tôi `/` (danh sách chuyến, tạo chuyến, nhập mã mời)
     và Muốn đi `/muon-di` (`Ideas.tsx`, chỗ đọc được trên mạng, xem mục Muốn đi).
+  - **CLB** `/clb` (`Clubs.tsx`, xem mục CLB); số yêu cầu đang chờ ở CLB mình quản lý hiện trên tab.
   - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khẩn cấp (`/khan-cap`), Tìm quanh đây (`/quanh-day`), Chia tiền nhanh (`/chia-nhanh`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
   - **Tôi** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
     và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
 - Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến, thêm/sửa chỗ muốn đi) không có thanh tab, quay lại bằng `TopBar back`.
+
+## CLB (bản 2.0 giai đoạn 3)
+- `clubs/{id}` (tên, khu vực, giới thiệu, `tint`, `listed`, `codeJoin` direct | approve, `code`, `ownerId`, `deleting`) với `members/{uid}` (`role` owner | admin | member),
+  `requests/{uid}` (pending | rejected, `decidedAt`), `blocked/{uid}`. `makers/{uid}.clubs` giữ CLB mình lập (luật chặn quá 3). Mã mời `invites/{code}` `kind: 'club'` (8 ký tự;
+  mã chuyến 6 ký tự) giữ `clubName`, `codeJoin` để người chưa vào đọc được. Phần thuần `src/lib/clubs.ts` (có test, `clubAbilities` là quyền theo vai trò), ghi `src/data/clubs.ts`,
+  màn `src/screens/Clubs.tsx` (`/clb`, `/clb/moi`, `/clb/:id`, `/clb/:id/thong-tin`, `/c/:code`).
+- Không sửa được dữ liệu người khác: `users/{uid}.clubIds` tự ghi khi lập, vào, xin vào; `useMyClubs` (`src/data/useClubs.ts`) theo dõi vai trò và yêu cầu của mình
+  (luật cho đọc `members/{uid}` của chính mình khi chưa vào), chỉ đọc CLB khi đã là thành viên (đọc khi chưa vào bị từ chối thì listener dừng hẳn), tự bỏ CLB
+  không còn vai trò lẫn yêu cầu sau khi hỏi lại máy chủ.
+- Duyệt, chặn, chuyển chủ nhiệm là batch; xoá CLB (`deleteClub`) cần mạng, đánh dấu `deleting` rồi xoá dữ liệu con (như xoá chuyến).
+- Emulator chỉ tự nạp lại luật cho project chạy lệnh (`demo-cung-duong`); app chạy thử dùng id thật nên đổi luật thì khởi động lại emulator.
 
 ## Hồ sơ cá nhân
 - `users/{uid}.profile` (`src/lib/profile.ts`, sửa ở `/ca-nhan/ho-so`): tên hay dùng, SĐT, tài khoản nhận tiền, 2 người thân
@@ -213,13 +229,13 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Kế hoạch: sửa lịch trình, AI, checklist, chưa có vị trí/SOS/nhật ký, chưa chốt sổ. Đang đi: đánh dấu đã qua, vị trí, SOS,
   nhật ký; tắt AI; không đổi ngày đi. Đã đi xong: lịch trình chỉ xem, tự tắt chia sẻ vị trí, vẫn thêm ảnh, ghi tiền, chốt sổ.
   Đã huỷ: chỉ xem, không mời; đã có khoản chi/góp quỹ thì vẫn chia tiền, chốt sổ (mất cọc).
-  `can.manage` (kế hoạch, đang đi, chưa chốt sổ): sửa thông tin chuyến, xe, ngân sách, vai trò, xếp xe, thêm hộ, bỏ người.
+  `can.manage` (kế hoạch, đang đi, chưa chốt sổ): sửa thông tin chuyến, xe, ngân sách, vai trò, xếp xe, người đi cùng, chuyển tên cũ, bỏ người.
   Đi xong, huỷ thì các màn trong Thêm chỉ xem; mỗi người vẫn tự sửa tên, số điện thoại, tài khoản nhận tiền (cần để tất toán).
 - Màn nào chỉ còn xem thì báo bằng `LockNote` (`src/trip/LockNote.tsx`, câu soạn ở `lockText`, có test): chữ xám, cùng một kiểu
   "Chuyến đã đi xong / đã huỷ / đã chốt sổ nên không <việc>. Cần sửa thì trưởng đoàn <mở lại chuyến / khôi phục / mở lại sổ>."
   Không tự viết câu báo riêng hay khung màu cho trường hợp này (khung vàng để dành cho lỗi, cảnh báo).
 - Luật Firestore chặn chuyến đã huỷ (`active()`): vào bằng mã mời, vị trí, SOS, đường đi, ảnh. Đã đi xong, huỷ hoặc chốt sổ
-  (`manageable()`): lịch trình, xe, ngân sách, checklist, thêm hộ, bỏ người, đổi `role`/`vehicleId`, sửa tên/ngày/nơi đi/nơi đến chuyến.
+  (`manageable()`): lịch trình, xe, ngân sách, checklist, bỏ người, đổi `role`/`vehicleId`/`companions`, sửa tên/ngày/nơi đi/nơi đến chuyến.
   Phần theo ngày (ẩn SOS trước ngày đi…) chỉ chặn trên giao diện.
   Trang chủ xếp nhóm Đang đi / Sắp đi / Đã đi / Đã huỷ (`groupTrips`), ngày có năm (`dateRange`), kèm "xuất phát → nơi đến" (`Trip.destination`, không bắt buộc).
 - `Stop.passed`: bấm "✓ Đã qua" (ai sửa được lịch trình) thì điểm dừng khoá, không sửa, không xoá; luật Firestore chặn,

@@ -6,6 +6,7 @@ import { formatDong } from '../lib/format'
 import { Bar, Card, TopBar } from '../ui'
 import { useTrip } from './TripContext'
 import { LockNote } from './LockNote'
+import { crowdOf } from '../lib/companions'
 
 export function Budget() {
   const { trip, budget, expenses, members, isLeader, path, money, can } = useTrip()
@@ -39,13 +40,13 @@ export function Budget() {
       {!can.manage && <LockNote cant="sửa ngân sách" />}
       <Card className="flex flex-col gap-2 bg-road! p-4 text-white">
         <span className="text-[0.7647rem] text-[#CFE3D7]">
-          Dự kiến · {members.length} người · {days} ngày
+          Dự kiến · {crowdOf(members).total} người · {days} ngày
         </span>
         <span className="text-[1.5294rem] font-bold">{formatDong(total)}</span>
         <span className="text-[0.7647rem] text-[#E4EFE8]">
           Đã chi {formatDong(money.totalSpent)}
           {total ? ` · còn ${formatDong(total - money.totalSpent)}` : ''}
-          {members.length && total ? ` · ~${formatDong(Math.round(total / members.length / 1000) * 1000)}/người` : ''}
+          {members.length && total ? ` · ~${formatDong(Math.round(total / crowdOf(members).total / 1000) * 1000)}/người` : ''}
         </span>
       </Card>
 

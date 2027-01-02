@@ -32,6 +32,19 @@ service cloud.firestore {
       return manageable(tripId) && (isLeader(tripId) || (isMember(tripId) && trip(tripId).membersCanEditPlan == true));
     }
 
+    // CLB (bản 2.0 giai đoạn 3, src/lib/clubs.ts). Vai trò: owner (chủ nhiệm, một người) | admin (quản lý) | member.
+    function clubPath(id) { return /databases/$(database)/documents/clubs/$(id); }
+    function clubMemberPath(id, u) { return /databases/$(database)/documents/clubs/$(id)/members/$(u); }
+    function inClub(id) { return signedIn() && exists(clubMemberPath(id, uid())); }
+    function clubRole(id) { return get(clubMemberPath(id, uid())).data.role; }
+    function clubAdmin(id) { return inClub(id) && clubRole(id) in ['owner', 'admin']; }
+    function clubOwner(id) { return inClub(id) && clubRole(id) == 'owner'; }
+    function clubAdminAfter(id) { return signedIn() && getAfter(clubMemberPath(id, uid())).data.role in ['owner', 'admin']; }
+    // Chủ nhiệm đang xoá CLB (`deleting: true`): được xoá mọi dữ liệu con.
+    function clubDeleting(id) { return clubOwner(id) && get(clubPath(id)).data.get('deleting', false) == true; }
+    function clubBlocked(id) { return exists(/databases/$(database)/documents/clubs/$(id)/blocked/$(uid())); }
+    function text(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+
     // Hồ sơ người dùng: tự đọc, tự sửa.
     match /users/{userId} {
       allow read, write: if signedIn() && uid() == userId;
@@ -61,6 +74,16 @@ service cloud.firestore {
       allow get: if signedIn();
       allow create: if isLeaderAfter(request.resource.data.tripId);
       allow delete: if isLeader(resource.data.tripId);
+      // Mã mời CLB (8 ký tự, `kind: 'club'`): chủ nhiệm, quản lý tạo, đổi, xoá; giữ tên CLB, cách vào để người chưa vào CLB đọc được.
+      function validClubInvite(d) {
+        return d.keys().hasOnly(['kind', 'clubId', 'clubName', 'codeJoin']) && d.kind == 'club'
+          && code.matches('^[A-HJ-NP-Z2-9]{8}$') && d.clubName is string && d.clubName.size() <= 60 && d.codeJoin in ['direct', 'approve']
+          && getAfter(clubPath(d.clubId)).data.code == code;
+      }
+      allow create: if request.resource.data.get('kind', '') == 'club' && clubAdminAfter(request.resource.data.clubId) && validClubInvite(request.resource.data);
+      allow update: if resource.data.get('kind', '') == 'club' && clubAdmin(resource.data.clubId)
+        && request.resource.data.clubId == resource.data.clubId && validClubInvite(request.resource.data);
+      allow delete: if resource.data.get('kind', '') == 'club' && (clubAdmin(resource.data.clubId) || clubDeleting(resource.data.clubId));
       // Trưởng đoàn đổi tên chuyến thì đổi luôn tên lưu ở mã mời.
       allow update: if isLeader(resource.data.tripId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tripName'])
@@ -125,6 +148,115 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.by == uid();
     }
 
+    // Danh sách CLB mình tạo, để giới hạn mỗi người tạo tối đa 3 CLB. Thêm: chỉ CLB đang tạo trong cùng lần ghi; bớt: chỉ CLB đã xoá.
+    match /makers/{userId} {
+      function validMakers() {
+        let next = request.resource.data.clubs;
+        let now = resource == null ? [] : resource.data.clubs;
+        let added = next.removeAll(now);
+        let gone = now.removeAll(next);
+        return request.resource.data.keys().hasOnly(['clubs']) && next is list && next.size() <= 3
+          && next.toSet().size() == next.size() && added.size() <= 1
+          && (added.size() == 0 || (!exists(clubPath(added[0])) && getAfter(clubPath(added[0])).data.ownerId == uid()))
+          && (gone.size() == 0 || (gone.size() == 1 && !existsAfter(clubPath(gone[0]))));
+      }
+      allow get: if signedIn() && uid() == userId;
+      allow create, update: if person() && uid() == userId && validMakers();
+    }
+
+    match /clubs/{clubId} {
+      function validClub(d) {
+        return d.keys().hasOnly(['name', 'region', 'intro', 'tint', 'listed', 'codeJoin', 'code', 'ownerId', 'createdAt', 'deleting'])
+          && text(d.name, 1, 60) && text(d.region, 0, 60) && text(d.intro, 0, 300) && text(d.tint, 0, 20)
+          && d.listed is bool && d.codeJoin in ['direct', 'approve'] && text(d.code, 8, 8) && d.ownerId is string
+          && d.get('deleting', false) is bool;
+      }
+      allow get: if inClub(clubId);
+      // Tạo: cùng lần ghi thêm mình làm chủ nhiệm và thêm CLB vào makers (luật makers giới hạn 3).
+      allow create: if person() && validClub(request.resource.data) && request.resource.data.ownerId == uid()
+        && request.resource.data.get('deleting', false) == false
+        && getAfter(clubMemberPath(clubId, uid())).data.role == 'owner'
+        && clubId in getAfter(/databases/$(database)/documents/makers/$(uid())).data.clubs;
+      // Quản lý sửa thông tin, đổi mã, cách vào. Chỉ chủ nhiệm đổi chủ nhiệm (cùng lần ghi đổi vai trò) hay bắt đầu xoá.
+      allow update: if clubAdmin(clubId) && validClub(request.resource.data)
+        && (request.resource.data.ownerId == resource.data.ownerId
+          || (clubOwner(clubId) && getAfter(clubMemberPath(clubId, request.resource.data.ownerId)).data.role == 'owner'))
+        && (request.resource.data.get('deleting', false) == resource.data.get('deleting', false) || clubOwner(clubId));
+      allow delete: if clubOwner(clubId);
+
+      match /members/{memberId} {
+        function validMember(d) {
+          return d.keys().hasOnly(['role', 'name', 'avatar', 'joinedAt', 'code', 'by'])
+            && d.role in ['owner', 'admin', 'member'] && text(d.name, 1, 40);
+        }
+        function target() { return resource.data.role; }
+        allow read: if inClub(clubId) || (signedIn() && memberId == uid());
+        allow create: if validMember(request.resource.data) && (
+          // Người tạo CLB tự thêm mình làm chủ nhiệm.
+          (memberId == uid() && request.resource.data.role == 'owner' && !exists(clubPath(clubId))
+            && getAfter(clubPath(clubId)).data.ownerId == uid())
+          // Có mã, CLB đặt "vào thẳng": tự vào.
+          || (person() && memberId == uid() && request.resource.data.role == 'member' && !clubBlocked(clubId)
+            && get(clubPath(clubId)).data.codeJoin == 'direct' && request.resource.data.code == get(clubPath(clubId)).data.code)
+          // Quản lý duyệt yêu cầu (người xin đang chờ).
+          || (clubAdmin(clubId) && memberId != uid() && request.resource.data.role == 'member'
+            && get(/databases/$(database)/documents/clubs/$(clubId)/requests/$(memberId)).data.status == 'pending')
+        );
+        allow update: if validMember(request.resource.data) && (
+          // Tự sửa tên, ảnh.
+          (memberId == uid() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'avatar']))
+          // Chủ nhiệm đặt, bỏ quản lý.
+          || (clubOwner(clubId) && memberId != uid() && target() != 'owner'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']) && request.resource.data.role in ['admin', 'member'])
+          // Chuyển chủ nhiệm: cùng lần ghi đổi `ownerId` của CLB; người cũ thành quản lý.
+          || (clubOwner(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+            && ((memberId != uid() && request.resource.data.role == 'owner' && getAfter(clubPath(clubId)).data.ownerId == memberId)
+              || (memberId == uid() && request.resource.data.role == 'admin' && getAfter(clubPath(clubId)).data.ownerId != uid())))
+        );
+        // Tự rời (chủ nhiệm phải chuyển quyền trước); quản lý bỏ thành viên thường; chủ nhiệm bỏ cả quản lý.
+        allow delete: if (memberId == uid() && target() != 'owner')
+          || (clubAdmin(clubId) && memberId != uid() && target() == 'member')
+          || (clubOwner(clubId) && memberId != uid() && target() == 'admin')
+          || clubDeleting(clubId);
+      }
+
+      // Yêu cầu vào CLB, id = uid người xin. Giai đoạn 3: có mã, CLB đặt "phải duyệt". Từ chối thì 7 ngày sau xin lại được.
+      match /requests/{userId} {
+        function validRequest(d) {
+          return d.keys().hasOnly(['name', 'note', 'code', 'clubName', 'at', 'status', 'decidedAt'])
+            && text(d.name, 1, 40) && text(d.note, 0, 200) && text(d.clubName, 0, 60) && d.at is int && d.status in ['pending', 'rejected'];
+        }
+        function freshAsk(d) {
+          let c = get(clubPath(clubId)).data;
+          return person() && userId == uid() && validRequest(d) && d.status == 'pending' && !d.keys().hasAny(['decidedAt'])
+            && !clubBlocked(clubId) && !inClub(clubId) && c.codeJoin == 'approve' && d.code == c.code && d.clubName == c.name
+            && math.abs(d.at - request.time.toMillis()) < 600000;
+        }
+        allow get: if (signedIn() && userId == uid()) || clubAdmin(clubId);
+        allow list: if clubAdmin(clubId);
+        allow create: if freshAsk(request.resource.data);
+        // Xin lại sau khi bị từ chối đủ 7 ngày.
+        allow update: if freshAsk(request.resource.data) && resource.data.status == 'rejected'
+          && request.time.toMillis() - resource.data.decidedAt >= 7 * 86400000;
+        // Quản lý từ chối.
+        allow update: if clubAdmin(clubId) && resource.data.status == 'pending' && validRequest(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt'])
+          && request.resource.data.status == 'rejected' && request.resource.data.decidedAt is int
+          && math.abs(request.resource.data.decidedAt - request.time.toMillis()) < 600000;
+        // Người xin huỷ; quản lý xoá sau khi duyệt hoặc chặn.
+        allow delete: if (signedIn() && userId == uid()) || clubAdmin(clubId) || clubDeleting(clubId);
+      }
+
+      // Người bị chặn: không vào bằng mã, không xin vào được nữa.
+      match /blocked/{userId} {
+        allow read: if clubAdmin(clubId);
+        allow create: if clubAdmin(clubId) && userId != uid()
+          && request.resource.data.keys().hasOnly(['name', 'at']) && text(request.resource.data.name, 1, 40) && request.resource.data.at is int
+          && (!exists(clubMemberPath(clubId, userId)) || get(clubMemberPath(clubId, userId)).data.role == 'member' || clubOwner(clubId));
+        allow delete: if clubAdmin(clubId) || clubDeleting(clubId);
+      }
+    }
+
     match /trips/{tripId} {
       allow read: if isMember(tripId);
       allow create: if person()
@@ -136,6 +268,8 @@ service cloud.firestore {
       allow delete: if isLeader(tripId);
 
       match /members/{memberId} {
+        // Người đi cùng: tối đa 20 người (từng người không kiểm được ở đây, app đọc qua `readCompanions`).
+        function validCompanions(d) { return !('companions' in d) || (d.companions is list && d.companions.size() <= 20); }
         allow read: if isMember(tripId);
         // Người tạo chuyến tự thêm mình làm trưởng đoàn (cùng batch với tạo chuyến).
         allow create: if person() && memberId == uid() && (
@@ -144,13 +278,12 @@ service cloud.firestore {
           // Người được mời tự thêm mình bằng mã mời đúng.
           || (request.resource.data.role == 'member' && active(tripId)
             && request.resource.data.inviteCode == trip(tripId).inviteCode)
-        )
-        // Trưởng đoàn thêm hộ người không dùng app.
-        || (isLeader(tripId) && memberId != uid() && manageable(tripId)
-          && request.resource.data.role == 'member' && request.resource.data.placeholder == true);
+        ) && validCompanions(request.resource.data);
+        // Bản 2.0 bỏ thêm hộ người không dùng app: khai là người đi cùng (`companions`) của một thành viên.
         // Tự sửa tên, tài khoản nhận tiền; trưởng đoàn đổi vai trò, xếp xe (khi chuyến chưa đi xong, chưa huỷ).
         allow update: if (isLeader(tripId) || memberId == uid())
-          && (manageable(tripId) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'vehicleId']))
+          && validCompanions(request.resource.data)
+          && (manageable(tripId) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'vehicleId', 'companions']))
           && (isLeader(tripId) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
         // Trưởng đoàn bỏ người khác ra; ai cũng tự rời được, trừ trưởng đoàn (chuyến sẽ không còn ai quản lý),
         // trừ khi trưởng đoàn đang xoá cả chuyến.

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
-import { copyTemplateStops, copyTripPlan, createTrip, update } from '../data/ops'
+import { copyTemplateStops, copyTripPlan, createTrip, rememberCompanions, update } from '../data/ops'
+import { CHILD_SHARE_OPTIONS, readChildShare, type ChildShare, type Companion } from '../lib/companions'
+import { CompanionList } from '../trip/Companions'
 import { useCollectionData, useDocData } from '../data/hooks'
 import type { BudgetDoc, ChecklistItem, DayDoc, Stop, Trip } from '../data/types'
 import { copyWrites, planSpan, type CopySource } from '../lib/copyTrip'
@@ -11,7 +13,7 @@ import { ShareChoices } from './ProfileShare'
 import { OriginField } from './OriginField'
 import { addDays, daysBetween, today } from '../lib/dates'
 import { templateDays, type TemplateDoc } from '../lib/templates'
-import { Card, Field, SaveBar, TopBar, inputCls } from '../ui'
+import { Card, Field, SaveBar, Segmented, TopBar, inputCls } from '../ui'
 import { Screen } from './Home'
 import { readIdea, type Idea } from '../lib/ideas'
 
@@ -67,6 +69,8 @@ function CreateTripForm({ template, source, idea }: { template: TemplateDoc | nu
   const [origin, setOrigin] = useState(from?.origin ?? '')
   const [destination, setDestination] = useState(template?.region ?? from?.destination ?? idea?.region ?? '')
   const [useFund, setUseFund] = useState(from?.useFund ?? true)
+  const [companions, setCompanions] = useState<Companion[]>([])
+  const [childShare, setChildShare] = useState<ChildShare>(readChildShare(from?.childShare))
   const [pick, setPick] = useState({ plan: true, checklist: true, budget: true })
   const choice = useShareChoice(user?.uid)
   const [typedName, setMyName] = useState<string | null>(null)
@@ -103,7 +107,9 @@ function CreateTripForm({ template, source, idea }: { template: TemplateDoc | nu
             destination: destination.trim(),
             useFund,
             membersCanEditPlan: from?.membersCanEditPlan ?? true,
-          }, choice.fields())
+            childShare,
+          }, { ...choice.fields(), ...(companions.length ? { companions } : {}) })
+          rememberCompanions(user.uid, companions)
           if (idea && user) update(`users/${user.uid}/ideas/${idea.id}`, { tripId: id })
           if (source) {
             copyTripPlan(id, copyWrites(source.data, pick, days))
@@ -135,6 +141,15 @@ function CreateTripForm({ template, source, idea }: { template: TemplateDoc | nu
           <input className={inputCls} value={myName} onChange={(e) => setMyName(e.target.value)} placeholder="Minh" />
         </Field>
         <ShareChoices choice={choice} />
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[0.8235rem] font-medium text-muted">Người đi cùng của bạn (không bắt buộc)</span>
+          <span className="-mt-1 text-[0.7647rem] text-pretty text-muted">Vợ, con, bố mẹ… không dùng app. Bạn chịu tiền thay họ.</span>
+          <CompanionList value={companions} onChange={setCompanions} childShare={childShare} uid={user.uid} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[0.8235rem] font-medium text-muted">Trẻ em đi cùng khi chia đều tính</span>
+          <Segmented<ChildShare> value={childShare} onChange={setChildShare} options={CHILD_SHARE_OPTIONS} />
+        </div>
         <label className="flex items-center justify-between gap-3 rounded-2xl border border-edge bg-card px-4 py-3">
           <span className="flex flex-col">
             <span className="text-[0.8824rem] font-semibold">Dùng quỹ chung</span>

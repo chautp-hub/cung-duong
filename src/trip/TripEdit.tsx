@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { CHILD_SHARE_OPTIONS, readChildShare, type ChildShare } from '../lib/companions'
 import { useCollectionData } from '../data/hooks'
 import { renameInvite, update } from '../data/ops'
 import type { Stop } from '../data/types'
 import { daysBetween } from '../lib/dates'
-import { Empty, Field, SaveBar, TopBar, inputCls } from '../ui'
+import { Empty, Field, SaveBar, Segmented, TopBar, inputCls } from '../ui'
 import { useGoBack } from '../useGoBack'
 import { useTrip } from './TripContext'
 import { LockNote } from './LockNote'
@@ -25,6 +26,7 @@ export function TripEdit() {
   const [destination, setDestination] = useState(trip.destination ?? '')
   const [useFund, setUseFund] = useState(trip.useFund)
   const [membersCanEditPlan, setMembersEdit] = useState(trip.membersCanEditPlan)
+  const [childShare, setChildShare] = useState<ChildShare>(readChildShare(trip.childShare))
 
   if (!isLeader) {
     return (
@@ -50,6 +52,7 @@ export function TripEdit() {
       destination: destination.trim(),
       useFund: useFund || hasFund,
       membersCanEditPlan,
+      childShare,
     })
     // Trang vào chuyến bằng mã mời hiện tên chuyến lưu ở mã mời.
     if (name.trim() !== trip.name) renameInvite(trip.inviteCode, name.trim())
@@ -115,6 +118,13 @@ export function TripEdit() {
           </span>
           <input type="checkbox" checked={membersCanEditPlan} onChange={(e) => setMembersEdit(e.target.checked)} className="size-5.5 shrink-0 accent-road" />
         </label>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[0.8235rem] font-medium text-muted">Trẻ em đi cùng khi chia đều tính</span>
+          <Segmented<ChildShare> value={childShare} onChange={setChildShare} options={CHILD_SHARE_OPTIONS} />
+          {childShare !== readChildShare(trip.childShare) && (
+            <span className="text-[0.7647rem] text-pretty text-muted">Chỉ áp dụng cho khoản chi ghi hoặc sửa sau khi lưu; các khoản đã ghi giữ nguyên.</span>
+          )}
+        </div>
         </fieldset>
         {can.manage && (
           <SaveBar>

@@ -9,7 +9,11 @@ export type Payer = MemberId | typeof FUND
 
 /** Bốn cách chia một khoản chi (mục 5.1 trong tài liệu đặc tả). */
 export type Split =
-  | { kind: 'equal'; members: MemberId[] }
+  /**
+   * Chia đều theo phần. `units` (nếu có) là số nửa phần của từng người: thành viên 2, cộng người đi cùng được tính
+   * (người lớn 2, trẻ em theo cài đặt chuyến); không có thì mỗi người 1 phần. `with` là id người đi cùng đã tính, để sửa lại đúng.
+   */
+  | { kind: 'equal'; members: MemberId[]; units?: Record<MemberId, number>; with?: Record<MemberId, string[]> }
   | { kind: 'vehicle'; vehicleId: string }
   | { kind: 'exact'; amounts: Record<MemberId, Dong> }
   | { kind: 'shares'; weights: Record<MemberId, number> }
