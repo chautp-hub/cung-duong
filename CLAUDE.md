@@ -17,7 +17,9 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 
 ## Kiến trúc
 - React 19 + TypeScript + Vite, Tailwind v4 (màu ở `@theme` trong `src/index.css`), react-router.
-- Firebase gói Spark: Hosting, Auth (Google + ẩn danh cho khách, nâng cấp bằng `linkWithPopup`),
+- Firebase gói Spark: Hosting, Auth (chỉ Google, bắt buộc từ bản 2.0: `AuthGate` trong `src/auth/Gate.tsx` chặn mọi màn khi chưa đăng nhập,
+  bắt tạo hồ sơ có tên lần đầu; không có chế độ khách, không có bước "Tôi là ai". Khách ẩn danh cũ liên kết bằng `linkWithPopup`;
+  luật `person()` chặn tài khoản ẩn danh tạo, vào chuyến. Thiết kế 2.0 ở `docs/thiet-ke-v2.md`),
   Firestore (asia-southeast1) có cache offline. Bản chạy thật dùng `authDomain` = `cungduong.web.app` (Hosting có sẵn `/__/auth/handler`)
   để khung đăng nhập Google hiện tên miền của app; OAuth client phải có redirect URI `https://cungduong.web.app/__/auth/handler`.
   Service worker không được trả `index.html` cho `/__/` (`navigateFallbackDenylist` trong `vite.config.ts`), nếu không khung đăng nhập hiện chính app. Không dùng Cloud Functions, Cloud Storage cho đến khi lên Blaze:
@@ -179,13 +181,13 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
   Không chép thành viên, chi phí, quỹ, ảnh, đường đã đi. Phần thuần `copyWrites` (`src/lib/copyTrip.ts`, có test);
   ghi bằng `copyTripPlan` ngay sau `createTrip` (batch tối đa 450 lần ghi).
 
-## Bốn nhóm chức năng
-- Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`) với bốn nhóm, không trộn lẫn:
-  - **Chuyến đi** `/`: danh sách chuyến, tạo chuyến, nhập mã mời.
-  - **Muốn đi** `/muon-di` (`Ideas.tsx`): chỗ đọc được trên mạng, để sau chọn chuyến (xem mục Muốn đi).
+## Nhóm chức năng (thanh tab)
+- Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`), hiện ba tab (tab CLB thêm ở giai đoạn 3 của bản 2.0), không trộn lẫn:
+  - **Chuyến đi** (`TripsShell` trong `Home.tsx`, đầu trang có hai mục): Chuyến của tôi `/` (danh sách chuyến, tạo chuyến, nhập mã mời)
+    và Muốn đi `/muon-di` (`Ideas.tsx`, chỗ đọc được trên mạng, xem mục Muốn đi).
   - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khẩn cấp (`/khan-cap`), Tìm quanh đây (`/quanh-day`), Chia tiền nhanh (`/chia-nhanh`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
-  - **Cá nhân** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
-    và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), liên kết Google, giao diện, cài app, đăng xuất.
+  - **Tôi** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
+    và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
 - Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến, thêm/sửa chỗ muốn đi) không có thanh tab, quay lại bằng `TopBar back`.
 

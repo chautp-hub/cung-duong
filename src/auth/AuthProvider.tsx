@@ -2,7 +2,7 @@ import {
   GoogleAuthProvider,
   linkWithPopup,
   onAuthStateChanged,
-  signInAnonymously,
+  signInWithCredential,
   signInWithPopup,
   signOut as fbSignOut,
   type User,
@@ -13,9 +13,10 @@ import { auth } from '../lib/firebase'
 interface AuthState {
   user: User | null
   loading: boolean
+  /** Đăng nhập Google. Tài khoản khách cũ thì liên kết để giữ dữ liệu; Google đó đã dùng app thì ném lỗi `auth/credential-already-in-use`. */
   signInWithGoogle: () => Promise<void>
-  /** Vào nhanh bằng link mời, không cần tài khoản (khách). */
-  signInAsGuest: () => Promise<void>
+  /** Sau lỗi `credential-already-in-use`: bỏ tài khoản khách, đăng nhập tài khoản Google đã có. */
+  switchToGoogle: (err: unknown) => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -24,6 +25,8 @@ const AuthContext = createContext<AuthState | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(Boolean(auth))
+  // Liên kết giữ nguyên đối tượng User (chỉ đổi isAnonymous), nên tự vẽ lại.
+  const [, bump] = useState(0)
 
   useEffect(() => {
     if (!auth) return
@@ -39,12 +42,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signInWithGoogle() {
       if (!auth) return
       const provider = new GoogleAuthProvider()
-      // Khách đã vào bằng link mời: nâng cấp lên tài khoản Google, giữ nguyên dữ liệu.
-      if (auth.currentUser?.isAnonymous) await linkWithPopup(auth.currentUser, provider)
-      else await signInWithPopup(auth, provider)
+      // Khách cũ (trước khi bắt buộc đăng nhập): liên kết vào tài khoản khách, giữ nguyên chuyến, tiền, vai trò.
+      if (auth.currentUser?.isAnonymous) {
+        await linkWithPopup(auth.currentUser, provider)
+        bump((n) => n + 1)
+      } else await signInWithPopup(auth, provider)
     },
-    async signInAsGuest() {
-      if (auth && !auth.currentUser) await signInAnonymously(auth)
+    async switchToGoogle(err) {
+      const cred = GoogleAuthProvider.credentialFromError(err as Parameters<typeof GoogleAuthProvider.credentialFromError>[0])
+      if (auth && cred) await signInWithCredential(auth, cred)
     },
     async signOut() {
       if (auth) await fbSignOut(auth)

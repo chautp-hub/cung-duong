@@ -8,8 +8,7 @@ import { fold } from '../lib/templates'
 import { domainOf, IDEA_KINDS, IDEA_LIMITS, ideaWrite, inSeason, kindLabel, monthsText, parseShared, readIdea, sortIdeas, type Idea, type IdeaKind } from '../lib/ideas'
 import { Card, Chip, Empty, Field, SaveBar, Segmented, TopBar, inputCls } from '../ui'
 import { useGoBack } from '../useGoBack'
-import { TabScreen } from './AppTabs'
-import { Screen } from './Home'
+import { Screen, TripsShell } from './Home'
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useIdeas(uid: string | undefined): { loading: boolean; data: Idea[] } {
@@ -28,7 +27,7 @@ function metaLines(i: Idea): [string, string] {
   ]
 }
 
-/** Tab Muốn đi: tour, địa danh, cung đường đọc được trên mạng, lưu lại để sau chọn chuyến. */
+/** Mục Muốn đi trong tab Chuyến đi: tour, địa danh, cung đường đọc được trên mạng, lưu lại để sau chọn chuyến. */
 export function Ideas() {
   const { user } = useAuth()
   const ideas = useIdeas(user?.uid)
@@ -46,9 +45,8 @@ export function Ideas() {
     month,
   )
   return (
-    <TabScreen>
-      <TopBar title="Muốn đi" />
-      <p className="-mt-2 m-0 text-[0.8235rem] text-pretty text-muted">
+    <TripsShell>
+      <p className="m-0 text-[0.8235rem] text-pretty text-muted">
         Đọc được tour, địa danh hay cung đường hay trên mạng thì lưu lại đây. Lúc định đi chơi, mở ra chọn: chỗ nào đang mùa đẹp hiện lên đầu.
       </p>
       {ideas.data.length > 0 && (
@@ -107,7 +105,7 @@ export function Ideas() {
           Lưu chỗ muốn đi
         </Link>
       </SaveBar>
-    </TabScreen>
+    </TripsShell>
   )
 }
 
