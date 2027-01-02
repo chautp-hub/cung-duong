@@ -54,6 +54,8 @@ import { useGoBack } from '../useGoBack'
 import { Avatar, BottomSheet, Card, Empty, Field, SaveBar, Segmented, TopBar, inputCls } from '../ui'
 import { TabScreen } from './AppTabs'
 import { Logo, Screen } from './Home'
+import { groupBoard, readBoardEntry, type BoardEntry } from '../lib/tripClub'
+import { dateRange } from '../lib/dates'
 
 /** Tên, ảnh của mình trong CLB (lấy từ hồ sơ). */
 function useMe(): Me | null {
@@ -471,6 +473,7 @@ export function ClubHome() {
         </span>
       </div>
       {club.intro && <p className="m-0 text-[0.8824rem] text-pretty">{club.intro}</p>}
+      {mine && <ClubBoard club={club} />}
       {can.approve && (
         <Segmented<ClubTab>
           value={tab}
@@ -917,5 +920,61 @@ function ClubPreview({ e, mine, onClose }: { e: DirEntry; mine: MyClub | null; o
         </>
       )}
     </BottomSheet>
+  )
+}
+
+/** Bảng chuyến: chuyến công khai của CLB (trưởng đoàn chuyến đó ghi). Chưa vào thì Vào chuyến, vào rồi thì Mở. */
+function ClubBoard({ club }: { club: Club }) {
+  const { user } = useAuth()
+  const list = useCollectionData<Record<string, unknown>>(`clubs/${club.id}/trips`)
+  const mine = useDocData<{ tripIds?: string[] }>(user ? `users/${user.uid}` : null)
+  const joined = new Set(mine.data?.tripIds ?? [])
+  const groups = groupBoard(list.data.map((x) => readBoardEntry(x, x.id)).filter((x): x is BoardEntry => Boolean(x)))
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="flex flex-wrap items-center justify-between gap-x-2 px-0.5">
+        <span className="display text-[1.1765rem] font-semibold whitespace-nowrap">Chuyến của CLB</span>
+        <Link to={`/tao-chuyen?clb=${club.id}`} className="flex min-h-11 items-center text-[0.8235rem] font-semibold whitespace-nowrap text-sign">
+          + Tạo chuyến
+        </Link>
+      </span>
+      {!list.loading && !groups.length && (
+        <p className="m-0 text-[0.8235rem] text-pretty text-muted">Chưa có chuyến công khai nào. Tạo chuyến cho CLB, chọn Công khai để mọi người trong CLB thấy và vào.</p>
+      )}
+      {groups.map((g) => (
+        <div key={g.label} className="flex flex-col gap-1">
+          <span className="px-0.5 text-[0.7647rem] font-semibold text-muted">{g.label}</span>
+          <Card className="overflow-hidden">
+            {g.items.map((e) => {
+              const inTrip = joined.has(e.id)
+              return (
+                <div key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline px-4 py-2.5 last:border-b-0">
+                  <span className="flex min-w-[min(100%,9rem)] flex-1 flex-col">
+                    <span className="text-[0.9412rem] font-semibold">{e.name}</span>
+                    <span className="text-[0.7647rem] text-muted">{[dateRange(e.startDate, e.endDate), e.destination].filter(Boolean).join(' · ')}</span>
+                    <span className="text-[0.7647rem] text-muted">
+                      {e.leaderName} · {e.count} người{e.phase === 'ongoing' ? ' · đang đi' : ''}
+                    </span>
+                  </span>
+                  {e.phase !== 'done' && (
+                    <Link
+                      to={inTrip ? `/t/${e.id}` : `/clb/${club.id}/chuyen/${e.id}`}
+                      className={`${inTrip ? 'btn-secondary' : 'btn-primary'} h-11! w-auto! shrink-0 px-4 whitespace-nowrap`}
+                    >
+                      {inTrip ? 'Mở' : 'Vào chuyến'}
+                    </Link>
+                  )}
+                  {e.phase === 'done' && inTrip && (
+                    <Link to={`/t/${e.id}`} className="btn-secondary h-11! w-auto! shrink-0 px-4">
+                      Mở
+                    </Link>
+                  )}
+                </div>
+              )
+            })}
+          </Card>
+        </div>
+      ))}
+    </div>
   )
 }

@@ -1,5 +1,5 @@
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, deleteDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch, deleteDoc } from 'firebase/firestore'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 
@@ -75,10 +75,23 @@ describe('bản 2.0: bắt buộc đăng nhập Google', () => {
 })
 
 describe('vào chuyến bằng mã mời', () => {
-  it('khách tra mã mời rồi tự thêm mình làm thành viên', async () => {
+  it('bản 2.0: có mã thì gửi yêu cầu, trưởng đoàn duyệt mới vào', async () => {
     await seed()
     await assertSucceeds(getDoc(doc(db('khach'), 'invites/HG27QX')))
-    await assertSucceeds(setDoc(doc(db('khach'), 'trips/hg/members/khach'), { role: 'member', name: 'Hà', inviteCode: 'HG27QX' }))
+    await assertFails(setDoc(doc(db('khach'), 'trips/hg/members/khach'), { role: 'member', name: 'Hà', inviteCode: 'HG27QX' }))
+    const ask = { name: 'Hà', member: { name: 'Hà' }, code: 'HG27QX', via: 'code', tripName: 'Hà Giang', at: Date.now(), status: 'pending' }
+    await assertFails(setDoc(doc(db('khach'), 'trips/hg/requests/khach'), { ...ask, code: 'SAIMA1' }))
+    await assertSucceeds(setDoc(doc(db('khach'), 'trips/hg/requests/khach'), ask))
+    await assertSucceeds(getDoc(doc(db('khach'), 'trips/hg/requests/khach')))
+    await assertFails(getDocs(collection(db('tuan'), 'trips/hg/requests')))
+    await assertSucceeds(getDocs(collection(db('minh'), 'trips/hg/requests')))
+    // Thủ quỹ không duyệt được; trưởng đoàn duyệt trong một lần ghi.
+    await assertFails(setDoc(doc(db('lan'), 'trips/hg/members/khach'), { role: 'member', name: 'Hà' }))
+    const d = db('minh')
+    const b = writeBatch(d)
+    b.set(doc(d, 'trips/hg/members/khach'), { role: 'member', name: 'Hà' })
+    b.delete(doc(d, 'trips/hg/requests/khach'))
+    await assertSucceeds(b.commit())
     await assertSucceeds(getDoc(doc(db('khach'), 'trips/hg')))
   })
 
@@ -158,9 +171,11 @@ describe('người đi cùng (bản 2.0) và tất toán', () => {
     await assertFails(updateDoc(doc(db('tuan'), 'trips/hg/members/tuan'), { companions: 'Bin' }))
   })
 
-  it('vào chuyến kèm người đi cùng', async () => {
+  it('xin vào chuyến kèm người đi cùng (tối đa 20)', async () => {
     await seed()
-    await assertSucceeds(setDoc(doc(db('khach'), 'trips/hg/members/khach'), { role: 'member', name: 'Hà', inviteCode: 'HG27QX', companions: [{ id: 'a', name: 'An' }] }))
+    const ask = { name: 'Hà', code: 'HG27QX', via: 'code', tripName: 'Hà Giang', at: Date.now(), status: 'pending' }
+    await assertFails(setDoc(doc(db('khach'), 'trips/hg/requests/khach'), { ...ask, member: { companions: Array.from({ length: 21 }, (_, i) => ({ id: `${i}` })) } }))
+    await assertSucceeds(setDoc(doc(db('khach'), 'trips/hg/requests/khach'), { ...ask, member: { name: 'Hà', companions: [{ id: 'a', name: 'An' }] } }))
   })
 
   it('chỉ người nhận hoặc trưởng đoàn xác nhận đã nhận tiền', async () => {
@@ -643,4 +658,88 @@ describe('CLB (bản 2.0)', () => {
     await assertSucceeds(b.commit())
   })
 
+})
+
+describe('chuyến trong CLB (bản 2.0 giai đoạn 5)', () => {
+  /** CLB c1: Minh (chủ nhiệm), Tuấn, Hà. Chuyến hg của Minh. Khách không ở CLB. */
+  async function seedClubTrip(trip: Record<string, unknown> = {}) {
+    await seed()
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const d = ctx.firestore()
+      await setDoc(doc(d, 'clubs/c1'), { name: 'Phượt HN', region: '', intro: '', tint: '#1A5DA8', listed: false, codeJoin: 'direct', code: 'CLBMA234', ownerId: 'minh', createdAt: 1 })
+      for (const [u, r] of [['minh', 'owner'], ['tuan', 'member'], ['ha', 'member']]) await setDoc(doc(d, `clubs/c1/members/${u}`), { role: r, name: u })
+      await updateDoc(doc(d, 'trips/hg'), { clubId: 'c1', clubName: 'Phượt HN', mode: 'private', ...trip })
+    })
+  }
+  const member = { role: 'member', name: 'Hà' }
+
+  it('gắn CLB: phải ở trong CLB; công khai chỉ khi có CLB', async () => {
+    await seed()
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'clubs/c1/members/minh'), { role: 'owner', name: 'Minh' }))
+    await assertFails(updateDoc(doc(db('minh'), 'trips/hg'), { mode: 'public' }))
+    await assertFails(updateDoc(doc(db('minh'), 'trips/hg'), { clubId: 'c2', mode: 'public' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg'), { clubId: 'c1', clubName: 'Phượt HN', mode: 'public' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg'), { clubId: null, mode: 'private' }))
+    const d = db('an')
+    const b = writeBatch(d)
+    b.set(doc(d, 'trips/t9'), { ownerId: 'an', inviteCode: 'ZZZ999', status: 'planning', clubId: 'c1', mode: 'public' })
+    b.set(doc(d, 'trips/t9/members/an'), { role: 'leader', name: 'An' })
+    await assertFails(b.commit())
+  })
+
+  it('chuyến công khai: người cùng CLB vào thẳng, người ngoài thì không', async () => {
+    await seedClubTrip({ mode: 'public' })
+    await assertSucceeds(setDoc(doc(db('ha'), 'trips/hg/members/ha'), member))
+    await assertFails(setDoc(doc(db('khach'), 'trips/hg/members/khach'), member))
+  })
+
+  it('chuyến riêng tư: người cùng CLB cũng phải xin', async () => {
+    await seedClubTrip()
+    await assertFails(setDoc(doc(db('ha'), 'trips/hg/members/ha'), member))
+  })
+
+  it('bị từ chối 7 ngày sau mới xin lại; bị chặn thì không xin, không vào thẳng được', async () => {
+    await seedClubTrip({ mode: 'public' })
+    const ask = { name: 'K', member: {}, code: 'HG27QX', via: 'code', tripName: 'Hà Giang', at: Date.now(), status: 'pending' }
+    await assertSucceeds(setDoc(doc(db('khach'), 'trips/hg/requests/khach'), ask))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'trips/hg/requests/khach'), { status: 'rejected', decidedAt: Date.now() }))
+    await assertFails(setDoc(doc(db('khach'), 'trips/hg/requests/khach'), { ...ask, at: Date.now() }))
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'trips/hg/requests/khach'), { decidedAt: Date.now() - 8 * 86400000 }))
+    await assertSucceeds(setDoc(doc(db('khach'), 'trips/hg/requests/khach'), { ...ask, at: Date.now() }))
+    await assertFails(setDoc(doc(db('lan'), 'trips/hg/blocked/ha'), { name: 'Hà', at: 1 }))
+    await assertSucceeds(setDoc(doc(db('minh'), 'trips/hg/blocked/ha'), { name: 'Hà', at: 1 }))
+    await assertFails(setDoc(doc(db('ha'), 'trips/hg/members/ha'), member))
+  })
+
+  it('mời người cùng CLB: lời mời của trưởng đoàn vào thẳng, của người khác thì thành yêu cầu', async () => {
+    await seedClubTrip()
+    const inv = (from: string, to: string, byLeader: boolean) => ({ to, from, fromName: from, tripId: 'hg', tripName: 'Hà Giang', clubId: 'c1', clubName: 'Phượt HN', byLeader, at: 1 })
+    // Người ngoài CLB, người đã ở chuyến, khai gian là trưởng đoàn: bị chặn.
+    await assertFails(setDoc(doc(db('minh'), 'tripInvites/hg_khach'), inv('minh', 'khach', true)))
+    await assertFails(setDoc(doc(db('minh'), 'tripInvites/hg_tuan'), inv('minh', 'tuan', true)))
+    await assertFails(setDoc(doc(db('tuan'), 'tripInvites/hg_ha'), inv('tuan', 'ha', true)))
+    // Tuấn (không phải trưởng đoàn) mời Hà: Hà chỉ xin vào được.
+    await assertSucceeds(setDoc(doc(db('tuan'), 'tripInvites/hg_ha'), inv('tuan', 'ha', false)))
+    await assertSucceeds(getDocs(query(collection(db('ha'), 'tripInvites'), where('to', '==', 'ha'))))
+    await assertFails(getDocs(query(collection(db('khach'), 'tripInvites'), where('to', '==', 'ha'))))
+    await assertFails(setDoc(doc(db('ha'), 'trips/hg/members/ha'), member))
+    await assertSucceeds(setDoc(doc(db('ha'), 'trips/hg/requests/ha'), { name: 'Hà', member: {}, code: '', via: 'invite', tripName: 'Hà Giang', at: Date.now(), status: 'pending' }))
+    // Trưởng đoàn mời lại: Hà vào thẳng, rồi xoá lời mời.
+    await assertSucceeds(setDoc(doc(db('minh'), 'tripInvites/hg_ha'), inv('minh', 'ha', true)))
+    await assertSucceeds(setDoc(doc(db('ha'), 'trips/hg/members/ha'), member))
+    await assertSucceeds(deleteDoc(doc(db('ha'), 'tripInvites/hg_ha')))
+  })
+
+  it('Bảng chuyến: trưởng đoàn đăng chuyến công khai, người trong CLB đọc', async () => {
+    await seedClubTrip({ mode: 'public' })
+    const entry = { name: 'Hà Giang', startDate: '2027-03-12', endDate: '2027-03-15', origin: '', destination: '', leaderId: 'minh', leaderName: 'Minh', count: 4, phase: 'planned', updatedAt: 1 }
+    await assertFails(setDoc(doc(db('tuan'), 'clubs/c1/trips/hg'), { ...entry, leaderId: 'tuan' }))
+    await assertSucceeds(setDoc(doc(db('minh'), 'clubs/c1/trips/hg'), entry))
+    await assertSucceeds(getDocs(collection(db('ha'), 'clubs/c1/trips')))
+    await assertFails(getDocs(collection(db('khach'), 'clubs/c1/trips')))
+    // Chuyển riêng tư: mục cũ ai trong CLB cũng xoá được.
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'trips/hg'), { mode: 'private' }))
+    await assertFails(setDoc(doc(db('minh'), 'clubs/c1/trips/hg'), entry))
+    await assertSucceeds(deleteDoc(doc(db('ha'), 'clubs/c1/trips/hg')))
+  })
 })

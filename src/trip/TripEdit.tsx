@@ -5,6 +5,10 @@ import { renameInvite, update } from '../data/ops'
 import type { Stop } from '../data/types'
 import { daysBetween } from '../lib/dates'
 import { Empty, Field, SaveBar, Segmented, TopBar, inputCls } from '../ui'
+import { ClubModeFields, type ClubLink } from './ClubMode'
+import { useClubName } from '../data/useTripClub'
+import { setTripClub } from '../data/tripClub'
+import { tripMode } from '../lib/tripClub'
 import { useGoBack } from '../useGoBack'
 import { useTrip } from './TripContext'
 import { LockNote } from './LockNote'
@@ -16,7 +20,7 @@ import { OriginField } from '../screens/OriginField'
  * rút ngắn chuyến thì điểm dừng ở các ngày bị cắt được giữ lại nhưng ẩn, kéo dài lại là hiện.
  */
 export function TripEdit() {
-  const { trip, isLeader, fund, path, can } = useTrip()
+  const { trip, isLeader, fund, path, can, me } = useTrip()
   const stops = useCollectionData<Stop>(path('stops'))
   const goBack = useGoBack()
   const [name, setName] = useState(trip.name)
@@ -27,6 +31,8 @@ export function TripEdit() {
   const [useFund, setUseFund] = useState(trip.useFund)
   const [membersCanEditPlan, setMembersEdit] = useState(trip.membersCanEditPlan)
   const [childShare, setChildShare] = useState<ChildShare>(readChildShare(trip.childShare))
+  const [link, setLink] = useState<ClubLink>({ clubId: trip.clubId || null, mode: tripMode(trip) })
+  const clubName = useClubName(me?.id ?? '', link.clubId)
 
   if (!isLeader) {
     return (
@@ -54,6 +60,8 @@ export function TripEdit() {
       membersCanEditPlan,
       childShare,
     })
+    if (link.clubId !== (trip.clubId || null) || link.mode !== tripMode(trip))
+      setTripClub(trip, { clubId: link.clubId, clubName: clubName || trip.clubName || '', mode: link.mode })
     // Trang vào chuyến bằng mã mời hiện tên chuyến lưu ở mã mời.
     if (name.trim() !== trip.name) renameInvite(trip.inviteCode, name.trim())
     goBack('..')
@@ -104,6 +112,7 @@ export function TripEdit() {
         <Field label="Nơi đến (không bắt buộc)">
           <input className={inputCls} value={destination} maxLength={80} onChange={(e) => setDestination(e.target.value)} placeholder="Hà Giang" />
         </Field>
+        {me && <ClubModeFields uid={me.id} value={link} onChange={setLink} />}
         <label className="flex items-center justify-between gap-3 rounded-lg border border-edge bg-card px-4 py-3">
           <span className="flex flex-col">
             <span className="text-[0.8824rem] font-semibold">Dùng quỹ chung</span>

@@ -203,6 +203,10 @@ Chia sẻ lên Khám phá, Xoá chuyến. Trong chuyến chỉ có chức năng 
 - **YC-CLB-06** Tìm CLB (`/clb/tim`): CLB công khai, tìm không dấu theo tên, khu vực, giới thiệu, đông người lên trước; hiện tên, khu vực, số thành viên, giới thiệu, không thấy thành viên. Xin vào từ đây luôn phải duyệt (kể cả CLB đặt mã "vào thẳng"), kèm lời nhắn; yêu cầu ghi "Từ Tìm CLB" hay "Có mã".
 - **YC-CLB-05** Xoá CLB cần mạng, chạy trên máy chủ nhiệm (không có Cloud Functions): xoá yêu cầu, người bị chặn, thành viên, mã mời rồi CLB; hỏng giữa chừng thì bấm lại. Tab CLB tự bỏ CLB đã xoá, đã rời, bị bỏ khỏi danh sách.
 
+- **YC-CLB-07** Chuyến của CLB: khi tạo, sửa chuyến, trưởng đoàn chọn CLB mình đang ở (hoặc không) và chế độ Công khai / Riêng tư (công khai chỉ khi có CLB; chuyến cũ là riêng tư, không gắn CLB). Chuyến công khai hiện ở mục "Chuyến của CLB" trên trang CLB (tên, ngày, nơi đến, trưởng đoàn, số người); người trong CLB bấm Vào chuyến là vào thẳng. Trang CLB có nút "+ Tạo chuyến" (chọn sẵn CLB, công khai).
+- **YC-CLB-08** Vào bằng mã mời (`/j/<mã>`) nay là **gửi yêu cầu**: người xin khai tên, thông tin chép vào thành viên, người đi cùng; trưởng đoàn duyệt, từ chối (7 ngày sau xin lại) hoặc chặn ở màn Thành viên; trang chủ của trưởng đoàn có số đỏ "n xin vào" trên chuyến. Người xin thấy chuyến "Đang chờ trưởng đoàn duyệt" ở đầu tab Chuyến đi, huỷ được; duyệt xong chuyến tự hiện.
+- **YC-CLB-09** Mời từ CLB: ai trong chuyến cũng mời được người cùng CLB với mình (màn Thành viên › Mời từ CLB › tick người › Gửi). Người được mời thấy lời mời ở đầu tab Chuyến đi (số đỏ trên tab): Vào chuyến / Bỏ qua. Lời mời của trưởng đoàn thì vào thẳng; của người khác thì thành yêu cầu chờ duyệt.
+
 ### 4.16 Cài app và giao diện (GD)
 
 - **YC-GD-01** Hướng dẫn cài lên màn hình chính theo từng môi trường (iPhone, Android, máy tính, trình duyệt trong Facebook/Zalo); đã cài thì không nhắc.
@@ -300,12 +304,15 @@ Các dịch vụ dùng chung không có cam kết chất lượng: gọi ít, ch
 
 | Nơi lưu | Nội dung | Ai đọc |
 | --- | --- | --- |
-| `users/{uid}` | Danh sách chuyến, CLB (`clubIds`), hồ sơ | Chính chủ |
+| `users/{uid}` | Danh sách chuyến, chuyến đang xin vào (`tripAsks`), CLB (`clubIds`), hồ sơ | Chính chủ |
 | `users/{uid}/cars` (+ `logs`, `fuel`) | Xe, sổ bảo dưỡng, đổ xăng | Chính chủ |
 | `users/{uid}/ideas` | Chỗ muốn đi | Chính chủ |
 | `invites/{code}` | Mã mời → chuyến hoặc CLB (`kind: 'club'`) | Ai đăng nhập tra được một mã |
 | `clubs/{id}` (+ `members`, `requests`, `blocked`) | CLB, thành viên, yêu cầu vào, người bị chặn | Thành viên CLB (yêu cầu, chặn: chủ nhiệm, quản lý; người xin đọc yêu cầu của mình) |
 | `makers/{uid}` | CLB mình đã lập (tối đa 3) | Chính chủ |
+| `clubs/{id}/trips/{tripId}` | Bảng chuyến: chuyến công khai của CLB (tóm tắt) | Thành viên CLB |
+| `trips/{id}/requests`, `trips/{id}/blocked` | Yêu cầu vào chuyến, người bị chặn | Trưởng đoàn (người xin đọc yêu cầu của mình) |
+| `tripInvites/{tripId}_{uid}` | Lời mời vào chuyến trong app | Người mời, người được mời |
 | `clubDirectory/{id}` | CLB công khai: tên, khu vực, giới thiệu, màu, số thành viên | Ai đăng nhập |
 | `trips/{id}` | Thông tin chuyến | Thành viên |
 | `trips/{id}/members, vehicles, stops, days, checklist, budget, expenses, fund, settlements` | Dữ liệu chuyến | Thành viên |

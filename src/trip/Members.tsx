@@ -14,6 +14,8 @@ import { LockNote } from './LockNote'
 import { prefLabel, prefSummary } from '../lib/profile'
 import { useShareChoice } from '../data/profile'
 import { ShareChoices } from '../screens/ProfileShare'
+import { InviteFromClub, TripRequests } from './TripRequests'
+import { tripMode } from '../lib/tripClub'
 
 const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer: 'Thủ quỹ', member: '' }
 
@@ -68,9 +70,16 @@ export function Members() {
         </button>
         </span>
       </Card>
-      <p className="-mt-1 m-0 text-[0.7353rem] text-muted">Người được mời mở link, đăng nhập Google là vào được. Vợ con, bố mẹ không dùng app thì khai là người đi cùng của một thành viên.</p>
+      <p className="-mt-1 m-0 text-[0.7353rem] text-pretty text-muted">
+        {tripMode(trip) === 'public'
+          ? `Chuyến công khai của ${trip.clubName || 'CLB'}: người trong CLB vào thẳng từ Bảng chuyến; người ngoài mở link mời rồi chờ trưởng đoàn duyệt.`
+          : 'Người được mời mở link, gửi yêu cầu; trưởng đoàn duyệt ở màn này.'}{' '}
+        Vợ con, bố mẹ không dùng app thì khai là người đi cùng của một thành viên.
+      </p>
+      <InviteFromClub />
       </>
       )}
+      {isLeader && <TripRequests />}
 
       {crowd.total > crowd.accounts && <p className="-mt-2 m-0 text-[0.8235rem] font-semibold">{crowdText(crowd)}</p>}
       {notes && (

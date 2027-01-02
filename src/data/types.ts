@@ -26,6 +26,11 @@ export interface Trip {
   settleVia?: 'pairs' | 'treasurer'
   /** Trẻ em đi cùng tính nửa phần (mặc định), một phần, hay không tính khi chia đều. Đọc qua `readChildShare`. */
   childShare?: import('../lib/companions').ChildShare
+  /** CLB của chuyến (bản 2.0 giai đoạn 5) và tên lưu kèm; không có thì chuyến riêng, không gắn CLB. */
+  clubId?: string | null
+  clubName?: string
+  /** Công khai (người cùng CLB vào thẳng, hiện trên Bảng chuyến) hay riêng tư (cần mã mời, trưởng đoàn duyệt). Đọc qua `tripMode`. */
+  mode?: import('../lib/tripClub').TripMode
 }
 
 export interface BankInfo {

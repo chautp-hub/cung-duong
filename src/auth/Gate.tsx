@@ -26,7 +26,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (loading) return <Splash />
   if (!user) return <Welcome invited={pathname.startsWith('/j/') ? 'trip' : pathname.startsWith('/c/') ? 'club' : null} />
   if (user.isAnonymous) {
-    const joining = ['/j/', '/tao-chuyen', '/c/', '/clb'].some((p) => pathname.startsWith(p))
+    const joining = ['/j/', '/tao-chuyen', '/c/', '/clb', '/loi-moi/'].some((p) => pathname.startsWith(p))
     if (!later || joining)
       return (
         <KeepGuest

@@ -244,7 +244,7 @@ export async function deleteClub(c: Club, me: string) {
   const d = fs()
   await updateDoc(doc(d, 'clubs', c.id), { deleting: true })
   await deleteDoc(doc(d, 'clubDirectory', c.id)).catch(() => {})
-  for (const sub of ['requests', 'blocked', 'members'] as const) {
+  for (const sub of ['requests', 'blocked', 'trips', 'members'] as const) {
     const snap = await getDocsFromServer(collection(d, 'clubs', c.id, sub))
     for (const x of snap.docs) if (!(sub === 'members' && x.id === me)) await deleteDoc(x.ref)
   }

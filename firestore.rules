@@ -28,6 +28,18 @@ service cloud.firestore {
     // Kế hoạch hoặc đang đi, chưa chốt sổ: còn sửa lịch trình, xe, ngân sách, vai trò. Đi xong, huỷ thì chỉ xem.
     function openTrip(t) { return !(t.get('phase', null) in ['done', 'cancelled']) && t.get('status', 'open') != 'settled'; }
     function manageable(tripId) { return openTrip(trip(tripId)); }
+    // Bản 2.0 giai đoạn 5: chuyến gắn CLB (`clubId`), chế độ `mode` public | private (công khai chỉ khi có CLB; phải ở trong CLB mới gắn).
+    function hasClub(d) { return d.get('clubId', null) is string && d.get('clubId', '').size() > 0; }
+    function validClubLink(d) {
+      return d.get('mode', 'private') in ['public', 'private'] && (d.get('mode', 'private') == 'private' || hasClub(d))
+        && (!hasClub(d) || inClub(d.clubId));
+    }
+    function tripBlocked(tripId) { return exists(/databases/$(database)/documents/trips/$(tripId)/blocked/$(uid())); }
+    function tripInvitePath(tripId, u) { return /databases/$(database)/documents/tripInvites/$(tripId + '_' + u); }
+    // Lời mời trong app do trưởng đoàn gửi: người được mời vào thẳng.
+    function leaderInvite(tripId) {
+      return exists(tripInvitePath(tripId, uid())) && get(tripInvitePath(tripId, uid())).data.byLeader == true;
+    }
     function canEditPlan(tripId) {
       return manageable(tripId) && (isLeader(tripId) || (isMember(tripId) && trip(tripId).membersCanEditPlan == true));
     }
@@ -249,6 +261,22 @@ service cloud.firestore {
         allow delete: if (signedIn() && userId == uid()) || clubAdmin(clubId) || clubDeleting(clubId);
       }
 
+      // Bảng chuyến (giai đoạn 5): chuyến công khai của CLB, trưởng đoàn chuyến đó ghi (phải ở trong CLB). Chuyến thôi công khai,
+      // đổi CLB hay bị xoá thì ai cũng xoá được mục cũ.
+      match /trips/{tripId} {
+        function tripAfter() { return getAfter(/databases/$(database)/documents/trips/$(tripId)).data; }
+        function tripPath() { return /databases/$(database)/documents/trips/$(tripId); }
+        function validBoard(d) {
+          return d.keys().hasOnly(['name', 'startDate', 'endDate', 'origin', 'destination', 'leaderId', 'leaderName', 'count', 'phase', 'updatedAt'])
+            && text(d.name, 1, 80) && d.count is int && d.count >= 0 && d.count <= 1000 && d.updatedAt is int && d.leaderId == uid();
+        }
+        allow read: if inClub(clubId);
+        allow create, update: if inClub(clubId) && isLeader(tripId) && validBoard(request.resource.data)
+          && tripAfter().get('clubId', '') == clubId && tripAfter().get('mode', 'private') == 'public';
+        allow delete: if isLeader(tripId) || clubAdmin(clubId) || clubDeleting(clubId)
+          || (inClub(clubId) && (!exists(tripPath()) || get(tripPath()).data.get('clubId', '') != clubId || get(tripPath()).data.get('mode', 'private') != 'public'));
+      }
+
       // Người bị chặn: không vào bằng mã, không xin vào được nữa.
       match /blocked/{userId} {
         allow read: if clubAdmin(clubId);
@@ -277,14 +305,31 @@ service cloud.firestore {
       allow delete: if clubAdmin(clubId) || !exists(clubPath(clubId));
     }
 
+    // Lời mời vào chuyến trong app (id = tripId_uid người được mời): người trong chuyến mời người cùng CLB với mình.
+    // Người được mời thấy ở đầu tab Chuyến đi; lời mời của trưởng đoàn thì vào thẳng (`leaderInvite`).
+    match /tripInvites/{inviteId} {
+      function validTripInvite(d) {
+        return d.keys().hasOnly(['to', 'from', 'fromName', 'tripId', 'tripName', 'clubId', 'clubName', 'byLeader', 'at'])
+          && inviteId == d.tripId + '_' + d.to && d.from == uid() && d.to != uid() && isMember(d.tripId) && active(d.tripId)
+          && inClub(d.clubId) && exists(clubMemberPath(d.clubId, d.to))
+          && !exists(/databases/$(database)/documents/trips/$(d.tripId)/members/$(d.to))
+          && d.byLeader == isLeader(d.tripId) && text(d.fromName, 1, 40) && text(d.tripName, 0, 80) && text(d.clubName, 0, 60) && d.at is int;
+      }
+      allow create, update: if person() && validTripInvite(request.resource.data);
+      allow read: if signedIn() && (resource.data.to == uid() || resource.data.from == uid());
+      allow delete: if signedIn() && (resource.data.to == uid() || resource.data.from == uid() || isLeader(resource.data.tripId));
+    }
+
     match /trips/{tripId} {
       allow read: if isMember(tripId);
       allow create: if person()
         && request.resource.data.ownerId == uid()
-        && getAfter(memberDoc(tripId)).data.role == 'leader';
+        && getAfter(memberDoc(tripId)).data.role == 'leader'
+        && validClubLink(request.resource.data);
       // Đi xong, huỷ thì không sửa tên, ngày, nơi đi, nơi đến, quyền sửa lịch trình; vẫn chuyển trạng thái, tất toán được.
       allow update: if isLeader(tripId) && (openTrip(resource.data)
-        || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['name', 'startDate', 'endDate', 'origin', 'destination', 'membersCanEditPlan']));
+        || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['name', 'startDate', 'endDate', 'origin', 'destination', 'membersCanEditPlan']))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['clubId', 'mode']) || validClubLink(request.resource.data));
       allow delete: if isLeader(tripId);
 
       match /members/{memberId} {
@@ -295,10 +340,17 @@ service cloud.firestore {
         allow create: if person() && memberId == uid() && (
           (request.resource.data.role == 'leader'
             && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == uid())
-          // Người được mời tự thêm mình bằng mã mời đúng.
-          || (request.resource.data.role == 'member' && active(tripId)
-            && request.resource.data.inviteCode == trip(tripId).inviteCode)
+          // Bản 2.0 giai đoạn 5: có mã mời thì gửi yêu cầu (`requests`), trưởng đoàn duyệt. Tự vào thẳng chỉ khi chuyến công khai
+          // và mình ở cùng CLB, hoặc có lời mời của trưởng đoàn.
+          || (request.resource.data.role == 'member' && active(tripId) && !tripBlocked(tripId) && (
+            (trip(tripId).get('mode', 'private') == 'public' && hasClub(trip(tripId)) && inClub(trip(tripId).clubId))
+            || leaderInvite(tripId)))
         ) && validCompanions(request.resource.data);
+        // Trưởng đoàn duyệt yêu cầu: thêm người xin vào (cùng batch xoá yêu cầu).
+        allow create: if isLeader(tripId) && memberId != uid() && active(tripId) && request.resource.data.role == 'member'
+          && exists(/databases/$(database)/documents/trips/$(tripId)/requests/$(memberId))
+          && get(/databases/$(database)/documents/trips/$(tripId)/requests/$(memberId)).data.status == 'pending'
+          && validCompanions(request.resource.data);
         // Bản 2.0 bỏ thêm hộ người không dùng app: khai là người đi cùng (`companions`) của một thành viên.
         // Tự sửa tên, tài khoản nhận tiền; trưởng đoàn đổi vai trò, xếp xe (khi chuyến chưa đi xong, chưa huỷ).
         allow update: if (isLeader(tripId) || memberId == uid())
@@ -312,6 +364,41 @@ service cloud.firestore {
       }
 
       // Lịch trình: ngày, điểm dừng, xe, checklist, ngân sách.
+
+      // Yêu cầu vào chuyến (có mã mời, hoặc lời mời trong app của người không phải trưởng đoàn). `member`: phần thông tin
+      // người xin chọn chép vào thành viên (tên, người đi cùng, SĐT…), trưởng đoàn duyệt thì chép nguyên vào `members/{uid}`.
+      match /requests/{userId} {
+        function validAsk(d) {
+          return d.keys().hasOnly(['name', 'member', 'code', 'via', 'tripName', 'at', 'status', 'decidedAt'])
+            && text(d.name, 1, 40) && d.member is map && d.member.size() <= 30 && d.via in ['code', 'invite']
+            && d.status in ['pending', 'rejected'] && d.at is int && text(d.tripName, 0, 80)
+            && (!('companions' in d.member) || (d.member.companions is list && d.member.companions.size() <= 20));
+        }
+        function freshAsk(d) {
+          return person() && userId == uid() && validAsk(d) && d.status == 'pending' && !d.keys().hasAny(['decidedAt'])
+            && active(tripId) && !isMember(tripId) && !tripBlocked(tripId) && math.abs(d.at - request.time.toMillis()) < 600000
+            && ((d.via == 'code' && d.code == trip(tripId).inviteCode) || (d.via == 'invite' && exists(tripInvitePath(tripId, uid()))));
+        }
+        allow get: if (signedIn() && userId == uid()) || isLeader(tripId);
+        allow list: if isLeader(tripId);
+        allow create: if freshAsk(request.resource.data);
+        // Xin lại sau khi bị từ chối đủ 7 ngày.
+        allow update: if freshAsk(request.resource.data) && resource.data.status == 'rejected'
+          && request.time.toMillis() - resource.data.decidedAt >= 7 * 86400000;
+        allow update: if isLeader(tripId) && resource.data.status == 'pending' && validAsk(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt'])
+          && request.resource.data.status == 'rejected' && request.resource.data.decidedAt is int
+          && math.abs(request.resource.data.decidedAt - request.time.toMillis()) < 600000;
+        allow delete: if (signedIn() && userId == uid()) || isLeader(tripId);
+      }
+
+      // Người bị trưởng đoàn chặn: không xin vào, không vào thẳng được nữa.
+      match /blocked/{userId} {
+        allow read: if isLeader(tripId);
+        allow create: if isLeader(tripId) && userId != uid()
+          && request.resource.data.keys().hasOnly(['name', 'at']) && text(request.resource.data.name, 1, 40) && request.resource.data.at is int;
+        allow delete: if isLeader(tripId);
+      }
       match /{coll}/{docId} {
         allow read: if isMember(tripId)
           && coll in ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements', 'live', 'alerts', 'tracks', 'photos', 'photoFull'];

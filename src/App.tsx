@@ -18,7 +18,7 @@ import { Settle } from './trip/Settle'
 import { TripLayout } from './trip/TripLayout'
 import { CreateTrip } from './screens/CreateTrip'
 import { Home } from './screens/Home'
-import { Join } from './screens/Join'
+import { Join, JoinFromBoard, JoinFromInvite } from './screens/Join'
 import { Account } from './screens/Account'
 import { Tools } from './screens/Tools'
 import { ProfileEdit } from './screens/ProfileEdit'
@@ -43,6 +43,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/tao-chuyen" element={<CreateTrip />} />
           <Route path="/j/:code" element={<Join />} />
+          <Route path="/loi-moi/:tripId" element={<JoinFromInvite />} />
+          <Route path="/clb/:clubId/chuyen/:tripId" element={<JoinFromBoard />} />
           <Route path="/clb" element={<Clubs />} />
           <Route path="/clb/moi" element={<ClubCreate />} />
           <Route path="/clb/tim" element={<ClubFind />} />
