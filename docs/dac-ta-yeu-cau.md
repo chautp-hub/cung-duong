@@ -207,6 +207,11 @@ Chia sẻ lên Khám phá, Xoá chuyến. Trong chuyến chỉ có chức năng 
 - **YC-CLB-08** Vào bằng mã mời (`/j/<mã>`) nay là **gửi yêu cầu**: người xin khai tên, thông tin chép vào thành viên, người đi cùng; trưởng đoàn duyệt, từ chối (7 ngày sau xin lại) hoặc chặn ở màn Thành viên; trang chủ của trưởng đoàn có số đỏ "n xin vào" trên chuyến. Người xin thấy chuyến "Đang chờ trưởng đoàn duyệt" ở đầu tab Chuyến đi, huỷ được; duyệt xong chuyến tự hiện.
 - **YC-CLB-09** Mời từ CLB: ai trong chuyến cũng mời được người cùng CLB với mình (màn Thành viên › Mời từ CLB › tick người › Gửi). Người được mời thấy lời mời ở đầu tab Chuyến đi (số đỏ trên tab): Vào chuyến / Bỏ qua. Lời mời của trưởng đoàn thì vào thẳng; của người khác thì thành yêu cầu chờ duyệt.
 
+- **YC-NG-01** Thẻ người: bấm vào một người ở danh sách thành viên CLB (ai cũng bấm được; quản lý có thêm nút quản lý) hoặc "Xem thẻ người" ở màn Thành viên của chuyến
+  thì hiện tên, ảnh, xe đang đi (tên, kiểu, màu), các CLB chung, nút gọi và biển số nếu người đó cho hiện. Người chưa mở app bản mới thì chỉ hiện tên, ảnh đã biết.
+- **YC-NG-02** Tôi › Thẻ người: chọn xe hiện trên thẻ (hoặc không hiện xe), bật tắt hiện số điện thoại, biển số (mặc định tắt), xem trước thẻ.
+- **YC-NG-04** Trưởng đoàn thêm xe cho chuyến từ thẻ của thành viên ("+ Xe của Tuấn: Xpander" ở mục Xe), tự xếp người đó vào xe.
+
 ### 4.16 Cài app và giao diện (GD)
 
 - **YC-GD-01** Hướng dẫn cài lên màn hình chính theo từng môi trường (iPhone, Android, máy tính, trình duyệt trong Facebook/Zalo); đã cài thì không nhắc.
@@ -310,6 +315,7 @@ Các dịch vụ dùng chung không có cam kết chất lượng: gọi ít, ch
 | `invites/{code}` | Mã mời → chuyến hoặc CLB (`kind: 'club'`) | Ai đăng nhập tra được một mã |
 | `clubs/{id}` (+ `members`, `requests`, `blocked`) | CLB, thành viên, yêu cầu vào, người bị chặn | Thành viên CLB (yêu cầu, chặn: chủ nhiệm, quản lý; người xin đọc yêu cầu của mình) |
 | `makers/{uid}` | CLB mình đã lập (tối đa 3) | Chính chủ |
+| `people/{uid}` | Thẻ người: tên, ảnh, xe, SĐT và biển số nếu cho hiện | Ai đăng nhập cũng đọc được khi biết uid (không liệt kê được); chỉ chính chủ ghi |
 | `clubs/{id}/trips/{tripId}` | Bảng chuyến: chuyến công khai của CLB (tóm tắt) | Thành viên CLB |
 | `trips/{id}/requests`, `trips/{id}/blocked` | Yêu cầu vào chuyến, người bị chặn | Trưởng đoàn (người xin đọc yêu cầu của mình) |
 | `tripInvites/{tripId}_{uid}` | Lời mời vào chuyến trong app | Người mời, người được mời |

@@ -108,6 +108,8 @@ export interface Vehicle {
   fuel?: number | null
   /** Xe lấy từ "Xe của tôi" của ai đó (users/{uid}/cars/{carId}). */
   carId?: string | null
+  /** Xe của thành viên này, thêm từ thẻ người của họ. */
+  ownerId?: string | null
 }
 
 export const STOP_KINDS = ['Ăn', 'Ngủ', 'Ngắm cảnh', 'Đổ xăng', 'Nghỉ', 'Khác'] as const

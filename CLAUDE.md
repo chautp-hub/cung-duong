@@ -234,6 +234,14 @@ không tạo mới được, trưởng đoàn chuyển bằng `MergeOld` trong `
 - Sổ cung đường `/ca-nhan/so-cung-duong` (`src/lib/roadbook.ts`, `RoadBook.tsx`): đọc một lần mọi chuyến trong `tripIds`;
   km theo lịch trình (`days`), tỉnh đã qua so từng đoạn địa chỉ điểm dừng với 63 tỉnh thành cũ (`provincesOf`), bản đồ mọi cung đường.
 
+## Thẻ người (bản 2.0 giai đoạn 6)
+- `people/{uid}` (`PersonCard`, phần thuần `src/lib/personCard.ts` có test; `src/lib/people.ts` là màu ảnh đại diện, khác): tên, ảnh, xe (`car`: tên, kiểu, màu, biển số nếu cho hiện),
+  SĐT nếu cho hiện. Ai đăng nhập cũng `get` được, không `list`; chỉ chính chủ ghi (`validPerson`). Luôn đọc qua `readPerson`.
+- Không có máy chủ: thanh tab ngoài chuyến (`AppTabs` → `usePeopleSync`, `src/data/personCard.ts`) soạn thẻ từ hồ sơ, "Xe của tôi" và lựa chọn `users/{uid}.card`
+  (`CardPrefs`: `showPhone`, `showPlate` mặc định tắt; `carId` rỗng là xe đầu tiên theo tên, `'none'` là không hiện xe) rồi ghi khi khác thẻ đang lưu.
+- Màn `src/screens/PersonCard.tsx`: `PersonSheet` (thẻ + CLB chung: CLB của mình mà người đó có `members/{uid}`, `useCommonClubs`), `CardEdit` (`/ca-nhan/the`).
+  Mở từ danh sách thành viên CLB (`MemberSheet`) và "Xem thẻ người" ở màn Thành viên của chuyến. Trưởng đoàn thêm xe từ thẻ thành viên (`MemberCars`, `Vehicle.ownerId`).
+
 ## Trạng thái chuyến, điểm dừng đã qua
 - `Trip.phase` (`src/lib/phase.ts`): kế hoạch / đang đi / đã đi xong / đã huỷ. Trưởng đoàn chuyển bằng nút ở Tổng quan (`PhaseCard`,
   `phaseActions`, `phasePatch`): Bắt đầu, Kết thúc (dẫn sang Tất toán), Huỷ (ghi `cancelledAt`, `cancelReason`; link đỏ ở cuối Tổng quan, `CancelTrip`), Khôi phục, Mở lại.

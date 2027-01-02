@@ -77,6 +77,26 @@ service cloud.firestore {
       }
     }
 
+    // Thẻ người (bản 2.0 giai đoạn 6, src/lib/personCard.ts): phần công khai của một người. Ai đăng nhập cũng đọc được khi biết uid,
+    // không liệt kê được; chỉ chính chủ ghi. App luôn đọc qua readPerson.
+    function validPerson(d) {
+      return d.keys().hasOnly(['name', 'avatar', 'car', 'phone', 'updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 20))
+        && (!('car' in d) || d.car == null
+            || (d.car is map && d.car.keys().hasOnly(['name', 'body', 'color', 'plate'])
+                && d.car.name is string && d.car.name.size() <= 40
+                && d.car.get('plate', '') is string && d.car.get('plate', '').size() <= 15))
+        && (!('avatar' in d) || d.avatar == null
+            || (d.avatar is map && d.avatar.keys().hasOnly(['color', 'photo'])
+                && (d.avatar.get('photo', null) == null || (d.avatar.photo is string && d.avatar.photo.size() < 40000))));
+    }
+    match /people/{userId} {
+      allow get: if signedIn();
+      allow create, update: if person() && uid() == userId && validPerson(request.resource.data);
+      allow delete: if signedIn() && uid() == userId;
+    }
+
     // Mã mời → tripId. Ai đã đăng nhập (kể cả khách) cũng tra được một mã cụ thể,
     // nhưng không liệt kê được toàn bộ.
     match /invites/{code} {

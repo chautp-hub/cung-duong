@@ -16,6 +16,8 @@ import { useShareChoice } from '../data/profile'
 import { ShareChoices } from '../screens/ProfileShare'
 import { InviteFromClub, TripRequests } from './TripRequests'
 import { tripMode } from '../lib/tripClub'
+import { PersonSheet } from '../screens/PersonCard'
+import { usePerson } from '../data/personCard'
 
 const ROLE_LABEL: Record<Role, string> = { leader: 'Trưởng đoàn', treasurer: 'Thủ quỹ', member: '' }
 
@@ -173,8 +175,14 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
   const [holder, setHolder] = useState(m.bank?.holder ?? '')
   const [phone, setPhone] = useState(m.phone ?? '')
 
+  const card = !self && !m.placeholder && <CardButton m={m} />
   if (!canEdit) {
-    return <p className="m-0 px-4 pb-3 text-[0.7647rem] text-muted">Chỉ {m.name} hoặc trưởng đoàn sửa được thông tin này.</p>
+    return (
+      <div className="flex flex-col gap-2 px-4 pb-3">
+        {card}
+        <p className="m-0 text-[0.7647rem] text-muted">Chỉ {m.name} hoặc trưởng đoàn sửa được thông tin này.</p>
+      </div>
+    )
   }
 
   function save() {
@@ -186,6 +194,7 @@ function MemberEditor({ m, onDone }: { m: Member; onDone: () => void }) {
   return (
     <div className="flex flex-col gap-3 bg-paper/60 px-4 pt-1 pb-4">
       {self && <FromProfile onDone={onDone} />}
+      {card}
       <Field label="Tên">
         <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
@@ -291,6 +300,7 @@ function VehicleEditor() {
           ))}
         </div>
       )}
+      <MemberCars />
       <form
         className="flex flex-col gap-2"
         onSubmit={(e) => {
@@ -416,5 +426,52 @@ function MergeOld({ m, onDone }: { m: Member; onDone: () => void }) {
         {busy ? 'Đang chuyển…' : 'Chuyển'}
       </button>
     </div>
+  )
+}
+
+/** Mở thẻ người của một thành viên (xe, CLB chung, nút gọi nếu họ cho hiện). */
+function CardButton({ m }: { m: Member }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 items-center self-start text-[0.8235rem] font-semibold text-sign">
+        Xem thẻ người của {m.name}
+      </button>
+      {open && <PersonSheet uid={m.id} name={m.name} look={m.avatar} sub={ROLE_LABEL[m.role] || 'Thành viên'} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+/** Trưởng đoàn thêm xe từ thẻ người của thành viên (xe họ khai trong "Xe của tôi"), xếp luôn họ vào xe đó. */
+function MemberCars() {
+  const { members, vehicles, me } = useTrip()
+  const others = members.filter((m) => !m.placeholder && m.id !== me?.id && !vehicles.some((v) => v.ownerId === m.id))
+  if (!others.length) return null
+  return (
+    <div className="flex flex-wrap gap-2" aria-label="Xe của thành viên">
+      {others.map((m) => (
+        <MemberCarChip key={m.id} m={m} />
+      ))}
+    </div>
+  )
+}
+
+function MemberCarChip({ m }: { m: Member }) {
+  const { path } = useTrip()
+  const { card } = usePerson(m.id)
+  if (!card?.car) return null
+  const car = card.car
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const id = newId(path('vehicles'))
+        setAt(path(`vehicles/${id}`), { name: `${car.name} (${m.name})`, plate: car.plate, ownerId: m.id })
+        update(path(`members/${m.id}`), { vehicleId: id })
+      }}
+      className="h-11 rounded-full border border-edge-strong bg-card px-3.5 text-[0.8235rem] font-semibold text-sign"
+    >
+      + Xe của {m.name}: {car.name}
+    </button>
   )
 }

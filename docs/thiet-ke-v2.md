@@ -291,7 +291,7 @@ Ghi chú gói Spark (không có Cloud Functions):
 | 3 ✓ | **CLB cơ bản** (đã làm) | Thêm tab CLB; Tạo (tối đa 3), sửa, mã mời vào thẳng/phải duyệt, thành viên, vai trò, rời, bỏ, chặn, xoá | Luật Firestore nhiều |
 | 4 ✓ | **Tìm CLB, xin vào** (đã làm) | Danh sách công khai, xin vào, duyệt, từ chối, chặn | |
 | 5 ✓ | **Chuyến trong CLB** (đã làm) | Công khai/riêng tư, Bảng chuyến, vào chuyến có duyệt, lời mời trong app | Đổi hành vi mã mời chuyến (từ vào thẳng sang phải duyệt) |
-| 6 | **Thẻ người** | `people/{uid}`, thẻ người, thêm xe cho thành viên từ xe họ khai | |
+| 6 ✓ | **Thẻ người** (đã làm) | `people/{uid}`, thẻ người, thêm xe cho thành viên từ xe họ khai | |
 
 Mỗi giai đoạn dùng được ngay sau khi merge.
 

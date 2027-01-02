@@ -743,3 +743,22 @@ describe('chuyến trong CLB (bản 2.0 giai đoạn 5)', () => {
     await assertSucceeds(deleteDoc(doc(db('ha'), 'clubs/c1/trips/hg')))
   })
 })
+
+describe('thẻ người (bản 2.0 giai đoạn 6)', () => {
+  const card = { name: 'Minh', avatar: { color: '#123456', photo: null }, car: { name: 'Fortuner', body: 'SUV', color: 'black', plate: '' }, phone: '', updatedAt: 1 }
+  it('chỉ chính chủ ghi, ai đăng nhập cũng đọc một thẻ, không liệt kê', async () => {
+    await assertSucceeds(setDoc(doc(db('minh'), 'people/minh'), card))
+    await assertFails(setDoc(doc(db('tuan'), 'people/minh'), card))
+    await assertFails(setDoc(doc(anon('khach'), 'people/khach'), card))
+    await assertSucceeds(getDoc(doc(db('tuan'), 'people/minh')))
+    await assertFails(getDoc(doc(db(), 'people/minh')))
+    await assertFails(getDocs(collection(db('tuan'), 'people')))
+  })
+  it('chặn trường lạ, tên rỗng, ảnh quá cỡ', async () => {
+    await assertFails(setDoc(doc(db('minh'), 'people/minh'), { ...card, email: 'x' }))
+    await assertFails(setDoc(doc(db('minh'), 'people/minh'), { ...card, name: '' }))
+    await assertFails(setDoc(doc(db('minh'), 'people/minh'), { ...card, car: { ...card.car, odo: 5 } }))
+    await assertFails(setDoc(doc(db('minh'), 'people/minh'), { ...card, avatar: { photo: 'x'.repeat(40001) } }))
+    await assertSucceeds(setDoc(doc(db('minh'), 'people/minh'), { ...card, car: null, avatar: null }))
+  })
+})

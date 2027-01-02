@@ -7,6 +7,8 @@ import { useProfile } from '../data/profile'
 import { licenseDue } from '../lib/profile'
 import { useMyClubs } from '../data/useClubs'
 import { useTripInvites } from '../data/useTripClub'
+import { usePeopleSync } from '../data/personCard'
+import type { Car } from '../lib/cars'
 
 /**
  * Thanh tab ngoài chuyến (bản 2.0): Chuyến đi (gồm Muốn đi), CLB, Tiện ích, Tôi (hồ sơ, xe, cài đặt).
@@ -23,7 +25,8 @@ export function AppTabs() {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const cars = useMyCars(user?.uid)
-  const { profile } = useProfile(user?.uid)
+  const { profile, loading: profileLoading } = useProfile(user?.uid)
+  usePeopleSync(user?.uid, user?.displayName ?? '', profile, !profileLoading && !cars.loading, cars.data as Car[])
   const clubs = useMyClubs(user?.uid)
   const invites = useTripInvites(user?.uid).length
   const due = reminders(cars.data, today()).length + (licenseDue(profile.license, today()) != null ? 1 : 0)

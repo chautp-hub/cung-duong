@@ -54,6 +54,7 @@ import { useGoBack } from '../useGoBack'
 import { Avatar, BottomSheet, Card, Empty, Field, SaveBar, Segmented, TopBar, inputCls } from '../ui'
 import { TabScreen } from './AppTabs'
 import { Logo, Screen } from './Home'
+import { PersonSheet } from './PersonCard'
 import { groupBoard, readBoardEntry, type BoardEntry } from '../lib/tripClub'
 import { dateRange } from '../lib/dates'
 
@@ -499,7 +500,6 @@ function MemberList({ club, ms, me }: { club: Club; ms: ClubMember[]; me: ClubMe
     <>
       <Card className="overflow-hidden">
         {ms.map((m) => {
-          const actionable = me && m.id !== me.id && (can.remove(m.role) || can.setAdmin)
           const body = (
             <>
               <Avatar name={m.name} id={m.id} look={m.avatar} size={36} />
@@ -517,39 +517,28 @@ function MemberList({ club, ms, me }: { club: Club; ms: ClubMember[]; me: ClubMe
             </>
           )
           const cls = 'flex min-h-[3.2rem] w-full items-center gap-3 border-b border-hairline px-4 py-1.5 text-left last:border-b-0'
-          return actionable ? (
+          return (
             <button key={m.id} type="button" className={cls} onClick={() => setActing(m)}>
               {body}
               <span className="text-muted" aria-hidden="true">›</span>
             </button>
-          ) : (
-            <div key={m.id} className={cls}>
-              {body}
-            </div>
           )
         })}
       </Card>
-      {acting && me && <MemberSheet club={club} m={acting} me={me} onClose={() => setActing(null)} />}
+      {acting && <MemberSheet club={club} m={acting} me={me} onClose={() => setActing(null)} />}
       {can.approve && <BlockedList club={club} />}
     </>
   )
 }
 
-function MemberSheet({ club, m, me, onClose }: { club: Club; m: ClubMember; me: ClubMember; onClose: () => void }) {
-  const can = clubAbilities(me.role)
+function MemberSheet({ club, m, me, onClose }: { club: Club; m: ClubMember; me: ClubMember | null; onClose: () => void }) {
+  const can = clubAbilities(m.id === me?.id ? null : (me?.role ?? null))
   const done = (f: () => void) => () => {
     f()
     onClose()
   }
   return (
-    <BottomSheet title={m.name} onClose={onClose}>
-      <div className="flex items-center gap-3">
-        <Avatar name={m.name} id={m.id} look={m.avatar} size={48} />
-        <span className="flex flex-col">
-          <span className="display text-[1.4118rem] font-semibold">{m.name}</span>
-          <span className="text-[0.8235rem] text-muted">{ROLE_LABEL[m.role]}</span>
-        </span>
-      </div>
+    <PersonSheet uid={m.id} name={m.name} look={m.avatar} sub={ROLE_LABEL[m.role] || 'Thành viên'} onClose={onClose}>
       {can.setAdmin && m.role === 'member' && (
         <button type="button" className="btn-secondary" onClick={done(() => setClubRole(club.id, m.id, 'admin'))}>
           Đặt làm quản lý
@@ -564,7 +553,7 @@ function MemberSheet({ club, m, me, onClose }: { club: Club; m: ClubMember; me: 
         <button
           type="button"
           className="btn-secondary"
-          onClick={() => confirm(`Chuyển chủ nhiệm cho ${m.name}? Bạn sẽ thành quản lý.`) && done(() => transferClub(club.id, me.id, m.id))()}
+          onClick={() => me && confirm(`Chuyển chủ nhiệm cho ${m.name}? Bạn sẽ thành quản lý.`) && done(() => transferClub(club.id, me.id, m.id))()}
         >
           Chuyển chủ nhiệm cho {m.name}
         </button>
@@ -583,7 +572,7 @@ function MemberSheet({ club, m, me, onClose }: { club: Club; m: ClubMember; me: 
           </button>
         </>
       )}
-    </BottomSheet>
+    </PersonSheet>
   )
 }
 
