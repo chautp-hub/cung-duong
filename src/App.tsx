@@ -32,7 +32,7 @@ import { Garage } from './screens/Garage'
 import { CarBook, ServiceForm } from './screens/CarService'
 import { FuelForm } from './screens/FuelLog'
 import { IdeaForm, Ideas } from './screens/Ideas'
-import { ClubCreate, ClubHome, ClubInfo, ClubJoin, Clubs } from './screens/Clubs'
+import { ClubCreate, ClubFind, ClubHome, ClubInfo, ClubJoin, Clubs } from './screens/Clubs'
 
 export default function App() {
   return (
@@ -45,6 +45,7 @@ export default function App() {
           <Route path="/j/:code" element={<Join />} />
           <Route path="/clb" element={<Clubs />} />
           <Route path="/clb/moi" element={<ClubCreate />} />
+          <Route path="/clb/tim" element={<ClubFind />} />
           <Route path="/clb/:clubId" element={<ClubHome />} />
           <Route path="/clb/:clubId/thong-tin" element={<ClubInfo />} />
           <Route path="/c/:code" element={<ClubJoin />} />

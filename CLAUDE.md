@@ -196,7 +196,7 @@ không tạo mới được, trưởng đoàn chuyển bằng `MergeOld` trong `
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
 - Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến, thêm/sửa chỗ muốn đi) không có thanh tab, quay lại bằng `TopBar back`.
 
-## CLB (bản 2.0 giai đoạn 3)
+## CLB (bản 2.0 giai đoạn 3, 4)
 - `clubs/{id}` (tên, khu vực, giới thiệu, `tint`, `listed`, `codeJoin` direct | approve, `code`, `ownerId`, `deleting`) với `members/{uid}` (`role` owner | admin | member),
   `requests/{uid}` (pending | rejected, `decidedAt`), `blocked/{uid}`. `makers/{uid}.clubs` giữ CLB mình lập (luật chặn quá 3). Mã mời `invites/{code}` `kind: 'club'` (8 ký tự;
   mã chuyến 6 ký tự) giữ `clubName`, `codeJoin` để người chưa vào đọc được. Phần thuần `src/lib/clubs.ts` (có test, `clubAbilities` là quyền theo vai trò), ghi `src/data/clubs.ts`,
@@ -205,6 +205,10 @@ không tạo mới được, trưởng đoàn chuyển bằng `MergeOld` trong `
   (luật cho đọc `members/{uid}` của chính mình khi chưa vào), chỉ đọc CLB khi đã là thành viên (đọc khi chưa vào bị từ chối thì listener dừng hẳn), tự bỏ CLB
   không còn vai trò lẫn yêu cầu sau khi hỏi lại máy chủ.
 - Duyệt, chặn, chuyển chủ nhiệm là batch; xoá CLB (`deleteClub`) cần mạng, đánh dấu `deleting` rồi xoá dữ liệu con (như xoá chuyến).
+- Tìm CLB `/clb/tim` (`ClubFind`): đọc `clubDirectory/{id}` (id = id CLB; tên, khu vực, giới thiệu, `tint`, `members`), tìm bằng `searchDir`. Không có máy chủ nên
+  mục này do máy người dùng ghi: lập, sửa CLB (`createClub`, `updateClub`) ghi kèm hoặc xoá khi chuyển Ẩn; chủ nhiệm, quản lý mở trang CLB thì `syncDirectory` sửa cho khớp
+  và đếm lại số thành viên; thành viên tự vào, tự rời chỉ được cộng, trừ 1 (`countDir`; rời thì trừ trước khi xoá mình). Xin vào từ Tìm CLB là yêu cầu có `code` rỗng,
+  luật chỉ nhận khi CLB `listed`, luôn phải duyệt.
 - Emulator chỉ tự nạp lại luật cho project chạy lệnh (`demo-cung-duong`); app chạy thử dùng id thật nên đổi luật thì khởi động lại emulator.
 
 ## Hồ sơ cá nhân

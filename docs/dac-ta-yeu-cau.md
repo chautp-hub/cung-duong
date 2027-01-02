@@ -67,7 +67,7 @@ dùng được cả lúc mất sóng trên đèo.
 | Tab | Đường dẫn | Nội dung |
 | --- | --- | --- |
 | Chuyến đi | `/`, `/muon-di` | Hai mục: Chuyến của tôi (Đang đi / Sắp đi / Đã đi / Đã huỷ, tạo chuyến, nhập mã mời) và Muốn đi (tour, địa danh, cung đường đọc được trên mạng) |
-| CLB | `/clb`, `/c/:mã` | CLB của tôi (kể cả đang chờ duyệt, bị từ chối), nhập mã CLB, lập CLB mới (tối đa 3); trang CLB: thành viên, yêu cầu, mã mời |
+| CLB | `/clb`, `/c/:mã` | CLB của tôi (kể cả đang chờ duyệt, bị từ chối), nhập mã CLB, lập CLB mới (tối đa 3); Tìm CLB; trang CLB: thành viên, yêu cầu, mã mời |
 | Tiện ích | `/tien-ich` | Khẩn cấp, Tìm quanh đây, Chia tiền nhanh, Khám phá, Cảnh báo đường |
 | Tôi | `/ca-nhan` | Hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn, giao diện, cài app, đăng xuất |
 
@@ -196,10 +196,11 @@ Chia sẻ lên Khám phá, Xoá chuyến. Trong chuyến chỉ có chức năng 
 
 ### 4.15 Câu lạc bộ (CLB)
 
-- **YC-CLB-01** Mỗi người lập tối đa 3 CLB (người lập là chủ nhiệm); vào CLB của người khác không giới hạn. CLB có tên, khu vực, giới thiệu, màu huy hiệu, Ẩn/Công khai (Tìm CLB làm ở giai đoạn 4).
+- **YC-CLB-01** Mỗi người lập tối đa 3 CLB (người lập là chủ nhiệm); vào CLB của người khác không giới hạn. CLB có tên, khu vực, giới thiệu, màu huy hiệu, Ẩn (chỉ vào bằng mã) hay Công khai (hiện trong Tìm CLB).
 - **YC-CLB-02** Mã mời 8 ký tự, link `/c/<mã>`, QR, gửi Zalo, chép; đổi mã thì mã cũ hết hiệu lực. CLB tự chọn người có mã "Vào thẳng" hay "Phải duyệt".
 - **YC-CLB-03** Phải duyệt: người xin kèm lời nhắn; chủ nhiệm, quản lý duyệt, từ chối (7 ngày sau mới xin lại được) hoặc chặn. Người xin thấy CLB "Đang chờ duyệt" ở tab CLB và huỷ được.
 - **YC-CLB-04** Vai trò: chủ nhiệm (một người) đặt, bỏ quản lý, chuyển chủ nhiệm, xoá CLB; quản lý sửa thông tin, mời, duyệt, bỏ và chặn thành viên thường; ai cũng tự rời được trừ chủ nhiệm (phải chuyển quyền trước). Người bị chặn không vào, không xin vào được cho đến khi được bỏ chặn.
+- **YC-CLB-06** Tìm CLB (`/clb/tim`): CLB công khai, tìm không dấu theo tên, khu vực, giới thiệu, đông người lên trước; hiện tên, khu vực, số thành viên, giới thiệu, không thấy thành viên. Xin vào từ đây luôn phải duyệt (kể cả CLB đặt mã "vào thẳng"), kèm lời nhắn; yêu cầu ghi "Từ Tìm CLB" hay "Có mã".
 - **YC-CLB-05** Xoá CLB cần mạng, chạy trên máy chủ nhiệm (không có Cloud Functions): xoá yêu cầu, người bị chặn, thành viên, mã mời rồi CLB; hỏng giữa chừng thì bấm lại. Tab CLB tự bỏ CLB đã xoá, đã rời, bị bỏ khỏi danh sách.
 
 ### 4.16 Cài app và giao diện (GD)
@@ -305,6 +306,7 @@ Các dịch vụ dùng chung không có cam kết chất lượng: gọi ít, ch
 | `invites/{code}` | Mã mời → chuyến hoặc CLB (`kind: 'club'`) | Ai đăng nhập tra được một mã |
 | `clubs/{id}` (+ `members`, `requests`, `blocked`) | CLB, thành viên, yêu cầu vào, người bị chặn | Thành viên CLB (yêu cầu, chặn: chủ nhiệm, quản lý; người xin đọc yêu cầu của mình) |
 | `makers/{uid}` | CLB mình đã lập (tối đa 3) | Chính chủ |
+| `clubDirectory/{id}` | CLB công khai: tên, khu vực, giới thiệu, màu, số thành viên | Ai đăng nhập |
 | `trips/{id}` | Thông tin chuyến | Thành viên |
 | `trips/{id}/members, vehicles, stops, days, checklist, budget, expenses, fund, settlements` | Dữ liệu chuyến | Thành viên |
 | `trips/{id}/live, alerts, tracks, photos, photoFull` | Vị trí, SOS, đường đi, ảnh | Thành viên |

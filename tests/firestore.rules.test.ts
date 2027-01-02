@@ -607,4 +607,40 @@ describe('CLB (bản 2.0)', () => {
     b.set(doc(d, 'makers/minh'), { clubs: [] })
     await assertSucceeds(b.commit())
   })
+
+  it('Tìm CLB: chỉ quản lý đăng CLB công khai; ai cũng đọc; xin vào không mã luôn phải duyệt', async () => {
+    await seedClub({ listed: true })
+    const entry = { name: 'Phượt Hà Nội', region: 'Hà Nội', intro: '', tint: 'sign', members: 3, updatedAt: 1 }
+    await assertFails(setDoc(doc(db('tuan'), 'clubDirectory/c1'), entry))
+    await assertFails(setDoc(doc(db('lan'), 'clubDirectory/c1'), { ...entry, name: 'Tên khác' }))
+    await assertSucceeds(setDoc(doc(db('lan'), 'clubDirectory/c1'), entry))
+    await assertSucceeds(getDocs(collection(db('ha'), 'clubDirectory')))
+    // Thành viên chỉ cộng, trừ 1; người ngoài không sửa được.
+    await assertSucceeds(updateDoc(doc(db('tuan'), 'clubDirectory/c1'), { members: 2, updatedAt: 2 }))
+    await assertFails(updateDoc(doc(db('tuan'), 'clubDirectory/c1'), { members: 9, updatedAt: 3 }))
+    await assertFails(updateDoc(doc(db('tuan'), 'clubDirectory/c1'), { intro: 'X', updatedAt: 3 }))
+    await assertFails(updateDoc(doc(db('ha'), 'clubDirectory/c1'), { members: 3, updatedAt: 3 }))
+    // CLB vào thẳng bằng mã, nhưng xin từ Tìm CLB (không mã) vẫn thành yêu cầu.
+    const ask = { name: 'Hà', note: '', code: '', clubName: 'Phượt Hà Nội', at: Date.now(), status: 'pending' }
+    await assertFails(setDoc(doc(db('ha'), 'clubs/c1/members/ha'), { role: 'member', name: 'Hà', code: '' }))
+    await assertSucceeds(setDoc(doc(db('ha'), 'clubs/c1/requests/ha'), ask))
+  })
+
+  it('CLB ẩn: không đăng lên Tìm CLB, không xin vào không mã', async () => {
+    await seedClub({ listed: false })
+    await assertFails(setDoc(doc(db('lan'), 'clubDirectory/c1'), { name: 'Phượt Hà Nội', region: '', intro: '', tint: 'sign', updatedAt: 1 }))
+    await assertFails(setDoc(doc(db('ha'), 'clubs/c1/requests/ha'), { name: 'Hà', note: '', code: '', clubName: 'Phượt Hà Nội', at: Date.now(), status: 'pending' }))
+  })
+
+  it('tạo CLB công khai kèm mục Tìm CLB trong cùng lần ghi', async () => {
+    const d = db('an')
+    const b = writeBatch(d)
+    b.set(doc(d, 'clubs/k1'), club({ ownerId: 'an', code: 'AAAAAAA2', listed: true }))
+    b.set(doc(d, 'clubs/k1/members/an'), { role: 'owner', name: 'An', joinedAt: 1 })
+    b.set(doc(d, 'makers/an'), { clubs: ['k1'] })
+    b.set(doc(d, 'invites/AAAAAAA2'), { kind: 'club', clubId: 'k1', clubName: 'Phượt Hà Nội', codeJoin: 'direct' })
+    b.set(doc(d, 'clubDirectory/k1'), { name: 'Phượt Hà Nội', region: 'Hà Nội', intro: '', tint: 'sign', members: 1, updatedAt: 1 })
+    await assertSucceeds(b.commit())
+  })
+
 })

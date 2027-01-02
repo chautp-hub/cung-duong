@@ -2,6 +2,7 @@
  * CLB (bản 2.0 giai đoạn 3, mục 4 `docs/thiet-ke-v2.md`). Phần thuần, có test; ghi ở `src/data/clubs.ts`, luật ở `firestore.rules`.
  */
 import { TINTS } from './people'
+import { fold } from './templates'
 
 export type ClubRole = 'owner' | 'admin' | 'member'
 export type CodeJoin = 'direct' | 'approve'
@@ -131,4 +132,37 @@ export function isClubCode(code: string): boolean {
 export function clubInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean)
   return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '?').slice(0, 2)).toUpperCase()
+}
+
+/** Một CLB trong Tìm CLB (`clubDirectory/{id}`, id = id CLB). */
+export interface DirEntry {
+  id: string
+  name: string
+  region: string
+  intro: string
+  tint: string
+  members: number
+}
+
+export function readDirEntry(x: unknown, id: string): DirEntry | null {
+  const c = readClub(x, id)
+  if (!c) return null
+  const m = (x as Record<string, unknown>).members
+  return { id, name: c.name, region: c.region, intro: c.intro, tint: c.tint, members: typeof m === 'number' && m > 0 ? Math.floor(m) : 0 }
+}
+
+/** Tìm không dấu theo tên, khu vực, giới thiệu; mọi từ đều phải có. Đông người lên trước, rồi theo tên. */
+export function searchDir(list: DirEntry[], query: string): DirEntry[] {
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  return list
+    .filter((e) => {
+      const hay = fold(`${e.name} ${e.region} ${e.intro}`)
+      return words.every((w) => hay.includes(w))
+    })
+    .sort((a, b) => b.members - a.members || a.name.localeCompare(b.name, 'vi'))
+}
+
+/** Nội dung mục Tìm CLB của một CLB (không có số thành viên: quản lý đếm riêng). */
+export function dirFields(c: Pick<Club, 'name' | 'region' | 'intro' | 'tint'>) {
+  return { name: c.name, region: c.region, intro: c.intro, tint: c.tint, updatedAt: Date.now() }
 }

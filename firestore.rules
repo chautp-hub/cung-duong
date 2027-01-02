@@ -229,7 +229,9 @@ service cloud.firestore {
         function freshAsk(d) {
           let c = get(clubPath(clubId)).data;
           return person() && userId == uid() && validRequest(d) && d.status == 'pending' && !d.keys().hasAny(['decidedAt'])
-            && !clubBlocked(clubId) && !inClub(clubId) && c.codeJoin == 'approve' && d.code == c.code && d.clubName == c.name
+            && !clubBlocked(clubId) && !inClub(clubId) && d.clubName == c.name
+            // Có mã (CLB đặt phải duyệt), hoặc xin từ Tìm CLB (CLB công khai, không mã: luôn phải duyệt).
+            && ((c.codeJoin == 'approve' && d.code == c.code) || (c.get('listed', false) == true && d.code == ''))
             && math.abs(d.at - request.time.toMillis()) < 600000;
         }
         allow get: if (signedIn() && userId == uid()) || clubAdmin(clubId);
@@ -255,6 +257,24 @@ service cloud.firestore {
           && (!exists(clubMemberPath(clubId, userId)) || get(clubMemberPath(clubId, userId)).data.role == 'member' || clubOwner(clubId));
         allow delete: if clubAdmin(clubId) || clubDeleting(clubId);
       }
+    }
+
+    // Danh sách CLB công khai (Tìm CLB, giai đoạn 4): id = id CLB. Người đã đăng nhập đọc; chủ nhiệm, quản lý ghi khi CLB công khai.
+    // Thành viên tự vào, tự rời chỉ được cộng, trừ 1 vào số thành viên (quản lý mở CLB thì đếm lại đúng).
+    match /clubDirectory/{clubId} {
+      function validDir(d) {
+        return d.keys().hasOnly(['name', 'region', 'intro', 'tint', 'members', 'updatedAt'])
+          && text(d.name, 1, 60) && text(d.region, 0, 60) && text(d.intro, 0, 300) && text(d.tint, 0, 20)
+          && (!('members' in d) || (d.members is int && d.members >= 0 && d.members <= 100000)) && d.updatedAt is int;
+      }
+      allow read: if signedIn();
+      allow create, update: if clubAdminAfter(clubId) && validDir(request.resource.data)
+        && getAfter(clubPath(clubId)).data.get('listed', false) == true
+        && getAfter(clubPath(clubId)).data.name == request.resource.data.name;
+      allow update: if inClub(clubId) && validDir(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'updatedAt'])
+        && math.abs(request.resource.data.get('members', 0) - resource.data.get('members', 0)) == 1;
+      allow delete: if clubAdmin(clubId) || !exists(clubPath(clubId));
     }
 
     match /trips/{tripId} {
