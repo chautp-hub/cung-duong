@@ -11,12 +11,13 @@ import {
   getDoc,
   getDocFromServer,
   getDocsFromServer,
+  increment,
   setDoc,
   updateDoc,
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../lib/firebase'
-import type { Club, ClubMember, ClubRequest, ClubRole, CodeJoin } from '../lib/clubs'
+import { dirFields, type Club, type ClubMember, type ClubRequest, type ClubRole, type CodeJoin, type DirEntry } from '../lib/clubs'
 import type { AvatarLook } from '../lib/profile'
 import { fire, newId } from './ops'
 
@@ -69,6 +70,7 @@ export function createClub(me: Me, input: ClubInput): string {
   b.set(doc(d, 'makers', me.uid), { clubs: arrayUnion(id) }, { merge: true })
   b.set(doc(d, 'invites', code), { kind: 'club', clubId: id, clubName: input.name, codeJoin: input.codeJoin } satisfies ClubInvite)
   b.set(doc(d, 'users', me.uid), { clubIds: arrayUnion(id) }, { merge: true })
+  if (input.listed) b.set(doc(d, 'clubDirectory', id), { ...dirFields(input), members: 1 })
   fire(b.commit())
   return id
 }
@@ -102,10 +104,20 @@ export async function joinClub(me: Me, code: string, inv: ClubInvite) {
   const d = fs()
   await setDoc(doc(d, 'clubs', inv.clubId, 'members', me.uid), { ...memberFields(me), role: 'member', code, joinedAt: Date.now() })
   await setDoc(doc(d, 'users', me.uid), { clubIds: arrayUnion(inv.clubId) }, { merge: true })
+  // CLB công khai: cộng 1 vào số thành viên ở Tìm CLB (vào rồi mới đọc được CLB).
+  const club = await getDoc(doc(d, 'clubs', inv.clubId)).catch(() => null)
+  if (club?.data()?.listed === true) countDir(inv.clubId, 1)
 }
 
-/** Xin vào CLB (có mã, CLB đặt "phải duyệt"). Ghi đè yêu cầu cũ đã bị từ chối quá 7 ngày. */
-export async function askToJoin(me: Me, code: string, inv: ClubInvite, note: string) {
+function countDir(clubId: string, by: 1 | -1) {
+  updateDoc(doc(fs(), 'clubDirectory', clubId), { members: increment(by), updatedAt: Date.now() }).catch(() => {})
+}
+
+/**
+ * Xin vào CLB: có mã (CLB đặt "phải duyệt"), hoặc từ Tìm CLB (`code` rỗng, luôn phải duyệt).
+ * Ghi đè yêu cầu cũ đã bị từ chối quá 7 ngày.
+ */
+export async function askToJoin(me: Me, code: string, inv: Pick<ClubInvite, 'clubId' | 'clubName'>, note: string) {
   const d = fs()
   await setDoc(doc(d, 'clubs', inv.clubId, 'requests', me.uid), {
     name: me.name.slice(0, 40),
@@ -167,10 +179,31 @@ export function transferClub(clubId: string, me: string, to: string) {
   fire(b.commit())
 }
 
-export function leaveClub(clubId: string, uid: string) {
+export function leaveClub(club: Club, uid: string) {
   const d = fs()
-  fire(deleteDoc(doc(d, 'clubs', clubId, 'members', uid)))
-  forgetClub(uid, clubId)
+  // Trừ số thành viên ở Tìm CLB trước khi rời (rời rồi không sửa được nữa). Lệnh ghi của một máy đến máy chủ theo thứ tự.
+  if (club.listed) countDir(club.id, -1)
+  fire(deleteDoc(doc(d, 'clubs', club.id, 'members', uid)))
+  forgetClub(uid, club.id)
+}
+
+/** Xin vào từ Tìm CLB. */
+export function askFromDirectory(me: Me, e: DirEntry, note: string) {
+  return askToJoin(me, '', { clubId: e.id, clubName: e.name }, note)
+}
+
+/**
+ * Chủ nhiệm, quản lý mở CLB thì giữ mục Tìm CLB khớp với CLB: công khai thì tạo hoặc sửa (kể cả số thành viên), ẩn thì xoá.
+ * `entry` là mục đang có (null: chưa có).
+ */
+export function syncDirectory(c: Club, count: number, entry: DirEntry | null) {
+  const ref = doc(fs(), 'clubDirectory', c.id)
+  if (!c.listed) {
+    if (entry) fire(deleteDoc(ref))
+    return
+  }
+  const same = entry && entry.name === c.name && entry.region === c.region && entry.intro === c.intro && entry.tint === c.tint && entry.members === count
+  if (!same) fire(setDoc(ref, { ...dirFields(c), members: count }))
 }
 
 /** Bỏ CLB khỏi danh sách của mình (đã rời, bị bỏ, CLB đã xoá). */
@@ -183,6 +216,9 @@ export function updateClub(c: Club, patch: Partial<ClubInput>) {
   const d = fs()
   const b = writeBatch(d)
   b.update(doc(d, 'clubs', c.id), patch)
+  const next = { ...c, ...patch }
+  if (next.listed) b.set(doc(d, 'clubDirectory', c.id), dirFields(next), { merge: true })
+  else if (c.listed) b.delete(doc(d, 'clubDirectory', c.id))
   if ((patch.name && patch.name !== c.name) || (patch.codeJoin && patch.codeJoin !== c.codeJoin))
     b.update(doc(d, 'invites', c.code), { clubName: patch.name ?? c.name, codeJoin: patch.codeJoin ?? c.codeJoin })
   fire(b.commit())
@@ -207,7 +243,8 @@ export function renewClubCode(c: Club) {
 export async function deleteClub(c: Club, me: string) {
   const d = fs()
   await updateDoc(doc(d, 'clubs', c.id), { deleting: true })
-  for (const sub of ['requests', 'blocked', 'members'] as const) {
+  await deleteDoc(doc(d, 'clubDirectory', c.id)).catch(() => {})
+  for (const sub of ['requests', 'blocked', 'trips', 'members'] as const) {
     const snap = await getDocsFromServer(collection(d, 'clubs', c.id, sub))
     for (const x of snap.docs) if (!(sub === 'members' && x.id === me)) await deleteDoc(x.ref)
   }

@@ -72,7 +72,7 @@ Slogan: "Cuộc đời là những chuyến đi". Giao diện và nội dung b�
 - Trưởng đoàn chọn cách tất toán (`trip.settleVia`): `treasurer` (mặc định, `settleViaTreasurer`: ai âm chuyển cho thủ quỹ, ai dương được thủ quỹ chuyển lại) hoặc `pairs` (`settle`). Chưa chọn mà đã có khoản xác nhận (chuyến cũ) thì coi là `pairs`. Đã có khoản xác nhận thì không đổi cách nữa.
 
 ## Dữ liệu Firestore
-`users/{uid}` (`tripIds`), `invites/{code}` → `{ tripId, tripName }`, `trips/{tripId}` với các collection con:
+`users/{uid}` (`tripIds`, `tripAsks`), `invites/{code}` → `{ tripId, tripName }`, `trips/{tripId}` với các collection con:
 `members` (id = uid; `role`: leader | treasurer | member; `companions`: người đi cùng, đọc qua `readCompanions`; người không dùng app cũ có `placeholder: true`,
 không tạo mới được, trưởng đoàn chuyển bằng `MergeOld` trong `Members.tsx` → `mergeWrites` (`src/lib/mergeMember.ts`, có test) → `mergeMember`),
 `vehicles`, `stops` (theo `day` số thứ tự), `checklist`, `budget` (id = hạng mục), `expenses` (lưu cả `split` và `shares`),
@@ -196,7 +196,7 @@ không tạo mới được, trưởng đoàn chuyển bằng `MergeOld` trong `
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
 - Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến, thêm/sửa chỗ muốn đi) không có thanh tab, quay lại bằng `TopBar back`.
 
-## CLB (bản 2.0 giai đoạn 3)
+## CLB (bản 2.0 giai đoạn 3, 4, 5)
 - `clubs/{id}` (tên, khu vực, giới thiệu, `tint`, `listed`, `codeJoin` direct | approve, `code`, `ownerId`, `deleting`) với `members/{uid}` (`role` owner | admin | member),
   `requests/{uid}` (pending | rejected, `decidedAt`), `blocked/{uid}`. `makers/{uid}.clubs` giữ CLB mình lập (luật chặn quá 3). Mã mời `invites/{code}` `kind: 'club'` (8 ký tự;
   mã chuyến 6 ký tự) giữ `clubName`, `codeJoin` để người chưa vào đọc được. Phần thuần `src/lib/clubs.ts` (có test, `clubAbilities` là quyền theo vai trò), ghi `src/data/clubs.ts`,
@@ -205,6 +205,21 @@ không tạo mới được, trưởng đoàn chuyển bằng `MergeOld` trong `
   (luật cho đọc `members/{uid}` của chính mình khi chưa vào), chỉ đọc CLB khi đã là thành viên (đọc khi chưa vào bị từ chối thì listener dừng hẳn), tự bỏ CLB
   không còn vai trò lẫn yêu cầu sau khi hỏi lại máy chủ.
 - Duyệt, chặn, chuyển chủ nhiệm là batch; xoá CLB (`deleteClub`) cần mạng, đánh dấu `deleting` rồi xoá dữ liệu con (như xoá chuyến).
+- Tìm CLB `/clb/tim` (`ClubFind`): đọc `clubDirectory/{id}` (id = id CLB; tên, khu vực, giới thiệu, `tint`, `members`), tìm bằng `searchDir`. Không có máy chủ nên
+  mục này do máy người dùng ghi: lập, sửa CLB (`createClub`, `updateClub`) ghi kèm hoặc xoá khi chuyển Ẩn; chủ nhiệm, quản lý mở trang CLB thì `syncDirectory` sửa cho khớp
+  và đếm lại số thành viên; thành viên tự vào, tự rời chỉ được cộng, trừ 1 (`countDir`; rời thì trừ trước khi xoá mình). Xin vào từ Tìm CLB là yêu cầu có `code` rỗng,
+  luật chỉ nhận khi CLB `listed`, luôn phải duyệt.
+- Chuyến trong CLB (giai đoạn 5; phần thuần `src/lib/tripClub.ts` có test, ghi `src/data/tripClub.ts`, hook `src/data/useTripClub.ts`): `trip.clubId`, `clubName`,
+  `mode` (đọc qua `tripMode`: không có CLB thì luôn riêng tư; luật `validClubLink`: phải ở trong CLB mới gắn). Chọn ở Tạo, Sửa chuyến (`ClubModeFields`, `src/trip/ClubMode.tsx`;
+  đổi bằng `setTripClub`, xoá mục Bảng chuyến cũ).
+- Bảng chuyến `clubs/{clubId}/trips/{tripId}` (`BoardEntry`): máy trưởng đoàn ghi khi mở chuyến công khai (`BoardSync` trong `TripLayout` → `syncBoard`), hiện ở
+  `ClubBoard` trên trang CLB; người trong CLB vào thẳng ở `/clb/:clubId/chuyen/:tripId` (`JoinFromBoard`). Xoá chuyến thì `removeBoard` trước.
+- Vào bằng mã `/j/:code` nay là yêu cầu `trips/{id}/requests/{uid}` (`member`: thông tin chép vào thành viên khi duyệt); trưởng đoàn duyệt, từ chối, chặn (`trips/{id}/blocked`)
+  ở `TripRequests` (màn Thành viên). Người xin tự ghi `users/{uid}.tripAsks`; `InvitesAndAsks` (`src/screens/TripAsks.tsx`, đầu tab Chuyến đi) theo dõi yêu cầu,
+  yêu cầu biến mất thì `settleTripAsk` hỏi máy chủ rồi chuyển sang `tripIds`. Đã là thành viên mà mở lại mã thì chỉ thêm lại vào `tripIds` (`rememberTrip`).
+  Luật: tự thêm mình làm thành viên chỉ khi chuyến công khai và ở cùng CLB, hoặc có lời mời của trưởng đoàn (`leaderInvite`); trưởng đoàn thêm người khi có yêu cầu đang chờ.
+- Lời mời trong app `tripInvites/{tripId}_{uid}` (`InviteFromClub`, chỉ mời người cùng CLB với mình; `byLeader` luật kiểm đúng vai trò): người nhận mở `/loi-moi/:tripId`
+  (`JoinFromInvite`): của trưởng đoàn thì vào thẳng, của người khác thì gửi yêu cầu `via: 'invite'`. Số lời mời hiện trên tab Chuyến đi.
 - Emulator chỉ tự nạp lại luật cho project chạy lệnh (`demo-cung-duong`); app chạy thử dùng id thật nên đổi luật thì khởi động lại emulator.
 
 ## Hồ sơ cá nhân
@@ -218,6 +233,14 @@ không tạo mới được, trưởng đoàn chuyển bằng `MergeOld` trong `
 - Màn Thành viên hiện tóm tắt cả đoàn (`prefSummary`: "2 người ăn chay"), hạng bằng lái từng người.
 - Sổ cung đường `/ca-nhan/so-cung-duong` (`src/lib/roadbook.ts`, `RoadBook.tsx`): đọc một lần mọi chuyến trong `tripIds`;
   km theo lịch trình (`days`), tỉnh đã qua so từng đoạn địa chỉ điểm dừng với 63 tỉnh thành cũ (`provincesOf`), bản đồ mọi cung đường.
+
+## Thẻ người (bản 2.0 giai đoạn 6)
+- `people/{uid}` (`PersonCard`, phần thuần `src/lib/personCard.ts` có test; `src/lib/people.ts` là màu ảnh đại diện, khác): tên, ảnh, xe (`car`: tên, kiểu, màu, biển số nếu cho hiện),
+  SĐT nếu cho hiện. Ai đăng nhập cũng `get` được, không `list`; chỉ chính chủ ghi (`validPerson`). Luôn đọc qua `readPerson`.
+- Không có máy chủ: thanh tab ngoài chuyến (`AppTabs` → `usePeopleSync`, `src/data/personCard.ts`) soạn thẻ từ hồ sơ, "Xe của tôi" và lựa chọn `users/{uid}.card`
+  (`CardPrefs`: `showPhone`, `showPlate` mặc định tắt; `carId` rỗng là xe đầu tiên theo tên, `'none'` là không hiện xe) rồi ghi khi khác thẻ đang lưu.
+- Màn `src/screens/PersonCard.tsx`: `PersonSheet` (thẻ + CLB chung: CLB của mình mà người đó có `members/{uid}`, `useCommonClubs`), `CardEdit` (`/ca-nhan/the`).
+  Mở từ danh sách thành viên CLB (`MemberSheet`) và "Xem thẻ người" ở màn Thành viên của chuyến. Trưởng đoàn thêm xe từ thẻ thành viên (`MemberCars`, `Vehicle.ownerId`).
 
 ## Trạng thái chuyến, điểm dừng đã qua
 - `Trip.phase` (`src/lib/phase.ts`): kế hoạch / đang đi / đã đi xong / đã huỷ. Trưởng đoàn chuyển bằng nút ở Tổng quan (`PhaseCard`,

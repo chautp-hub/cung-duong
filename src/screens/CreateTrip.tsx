@@ -14,6 +14,8 @@ import { OriginField } from './OriginField'
 import { addDays, daysBetween, today } from '../lib/dates'
 import { templateDays, type TemplateDoc } from '../lib/templates'
 import { Card, Field, SaveBar, Segmented, TopBar, inputCls } from '../ui'
+import { ClubModeFields, type ClubLink } from '../trip/ClubMode'
+import { useClubName } from '../data/useTripClub'
 import { Screen } from './Home'
 import { readIdea, type Idea } from '../lib/ideas'
 
@@ -56,6 +58,7 @@ function useCopySource(tripId: string | null, uid: string | undefined): { loadin
 
 function CreateTripForm({ template, source, idea }: { template: TemplateDoc | null; source: Source | null; idea: Idea | null }) {
   const { user } = useAuth()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
   const from = source?.trip
   const span = template
@@ -72,6 +75,8 @@ function CreateTripForm({ template, source, idea }: { template: TemplateDoc | nu
   const [companions, setCompanions] = useState<Companion[]>([])
   const [childShare, setChildShare] = useState<ChildShare>(readChildShare(from?.childShare))
   const [pick, setPick] = useState({ plan: true, checklist: true, budget: true })
+  const [link, setLink] = useState<ClubLink>(() => (params.get('clb') ? { clubId: params.get('clb'), mode: 'public' } : { clubId: null, mode: 'private' }))
+  const clubName = useClubName(user?.uid ?? '', link.clubId)
   const choice = useShareChoice(user?.uid)
   const [typedName, setMyName] = useState<string | null>(null)
   const myName = typedName ?? (choice.profile.name || source?.myName || user?.displayName || '')
@@ -108,6 +113,7 @@ function CreateTripForm({ template, source, idea }: { template: TemplateDoc | nu
             useFund,
             membersCanEditPlan: from?.membersCanEditPlan ?? true,
             childShare,
+            ...(link.clubId ? { clubId: link.clubId, clubName, mode: link.mode } : { mode: 'private' as const }),
           }, { ...choice.fields(), ...(companions.length ? { companions } : {}) })
           rememberCompanions(user.uid, companions)
           if (idea && user) update(`users/${user.uid}/ideas/${idea.id}`, { tripId: id })
@@ -137,6 +143,7 @@ function CreateTripForm({ template, source, idea }: { template: TemplateDoc | nu
         <Field label="Nơi đến (không bắt buộc)">
           <input className={inputCls} value={destination} maxLength={80} onChange={(e) => setDestination(e.target.value)} placeholder="Hà Giang" />
         </Field>
+        <ClubModeFields uid={user.uid} value={link} onChange={setLink} />
         <Field label="Tên bạn trong đoàn">
           <input className={inputCls} value={myName} onChange={(e) => setMyName(e.target.value)} placeholder="Minh" />
         </Field>

@@ -4,6 +4,8 @@ import { useAuth } from '../auth/AuthProvider'
 import { useDocData } from '../data/hooks'
 import { useProfile } from '../data/profile'
 import { forgetTripIfGone } from '../data/ops'
+import { InvitesAndAsks } from './TripAsks'
+import { usePendingTripAsks } from '../data/useTripClub'
 import type { Trip } from '../data/types'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { dateRange, today } from '../lib/dates'
@@ -19,6 +21,7 @@ export function Home() {
   return (
     <TripsShell>
       <InstallPill inline />
+      <InvitesAndAsks uid={user.uid} />
       <TripList uid={user.uid} />
       {/* Nút ngay dưới danh sách: ít chuyến thì không để khoảng trống lớn ở giữa màn. */}
       <div className="flex flex-col gap-3 pt-2">
@@ -150,7 +153,7 @@ function TripList({ uid }: { uid: string }) {
           </h2>
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {g.trips.map((t) => (
-              <TripSign key={t.id} trip={t} phase={g.phase} />
+              <TripSign key={t.id} trip={t} phase={g.phase} uid={uid} />
             ))}
           </ul>
         </section>
@@ -160,7 +163,8 @@ function TripList({ uid }: { uid: string }) {
 }
 
 /** Mỗi chuyến là một biển chỉ dẫn: đang đi xanh lá, sắp đi xanh biển, đã đi xám. */
-function TripSign({ trip: t, phase }: { trip: Trip; phase: TripPhase }) {
+function TripSign({ trip: t, phase, uid }: { trip: Trip; phase: TripPhase; uid: string }) {
+  const asks = usePendingTripAsks(t.id, t.ownerId === uid && phase !== 'done' && phase !== 'cancelled')
   const from = t.origin?.trim()
   const to = t.destination?.trim()
   const route = from && to ? `${from} → ${to}` : to ? `Đi ${to}` : from ? `Từ ${from}` : ''
@@ -179,6 +183,11 @@ function TripSign({ trip: t, phase }: { trip: Trip; phase: TripPhase }) {
               {cancelled ? ' · đã huỷ' : settled ? ' · đã tất toán' : ''}
             </span>
           </span>
+          {asks > 0 && (
+            <span className="rounded-full bg-danger px-2 py-0.5 text-[0.7647rem] font-bold whitespace-nowrap text-white" aria-label={`${asks} người xin vào`}>
+              {asks} xin vào
+            </span>
+          )}
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 12h13M13 6l6 6-6 6" />
           </svg>

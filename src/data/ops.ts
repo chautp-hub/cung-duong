@@ -123,7 +123,7 @@ export function remove(path: string) {
 }
 
 /** Các collection con của một chuyến, để xoá sạch khi xoá chuyến. `photoFull` cùng id với `photos`. */
-const TRIP_COLLECTIONS = ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements', 'live', 'alerts', 'tracks', 'photos'] as const
+const TRIP_COLLECTIONS = ['days', 'stops', 'vehicles', 'checklist', 'budget', 'expenses', 'fund', 'settlements', 'live', 'alerts', 'tracks', 'photos', 'requests', 'blocked'] as const
 
 /**
  * Xoá hẳn một chuyến (chỉ trưởng đoàn). Không có Cloud Functions nên máy trưởng đoàn tự xoá từng document;

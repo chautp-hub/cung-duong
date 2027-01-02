@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clubAbilities, clubInitials, isClubCode, readClub, retryAt, sortClubMembers } from './clubs'
+import { clubAbilities, clubInitials, isClubCode, readClub, readDirEntry, retryAt, searchDir, sortClubMembers } from './clubs'
 
 describe('CLB', () => {
   it('đọc dữ liệu lạ', () => {
@@ -34,4 +34,17 @@ describe('CLB', () => {
     expect(clubInitials('phượt Hà Nội')).toBe('PH')
     expect(clubInitials('Offroad')).toBe('OF')
   })
+
+  it('Tìm CLB: không dấu, đông người lên trước', () => {
+    const list = [
+      readDirEntry({ name: 'Offroad Sài Gòn', region: 'TP.HCM', members: 40 }, 'a')!,
+      readDirEntry({ name: 'Phượt Hà Nội', region: 'Hà Nội', intro: 'núi phía Bắc', members: 12 }, 'b')!,
+      readDirEntry({ name: 'Hà Giang Lovers', region: 'Hà Giang', members: 30 }, 'c')!,
+    ]
+    expect(readDirEntry({ name: 'x', members: -3 }, 'd')!.members).toBe(0)
+    expect(searchDir(list, '').map((e) => e.id)).toEqual(['a', 'c', 'b'])
+    expect(searchDir(list, 'ha').map((e) => e.id)).toEqual(['c', 'b'])
+    expect(searchDir(list, 'nui bac').map((e) => e.id)).toEqual(['b'])
+  })
+
 })

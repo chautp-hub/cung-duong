@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { removeBoard } from '../data/tripClub'
 import { useNavigate } from 'react-router'
 import { deleteTrip, leaveTrip, removeMember } from '../data/ops'
 import type { Member } from '../data/types'
@@ -94,6 +95,7 @@ function DeleteTripSheet({ onClose }: { onClose: () => void }) {
     setError(null)
     setProgress({ done: 0, total: 0 })
     try {
+      await removeBoard(trip)
       await deleteTrip(trip.id, trip.inviteCode, me.id, (done, total) => setProgress({ done, total }))
       navigate('/', { replace: true })
     } catch (e) {

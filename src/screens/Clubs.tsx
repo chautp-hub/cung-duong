@@ -15,6 +15,8 @@ import {
   lookupClubInvite,
   myRequest,
   rejectRequest,
+  askFromDirectory,
+  syncDirectory,
   removeClubMember,
   renewClubCode,
   setClubRole,
@@ -37,11 +39,14 @@ import {
   readClub,
   readClubMember,
   readClubRequest,
+  readDirEntry,
   retryAt,
+  searchDir,
   sortClubMembers,
   type Club,
   type ClubMember,
   type CodeJoin,
+  type DirEntry,
 } from '../lib/clubs'
 import { shortDate } from '../lib/dates'
 import { TINTS } from '../lib/people'
@@ -49,6 +54,9 @@ import { useGoBack } from '../useGoBack'
 import { Avatar, BottomSheet, Card, Empty, Field, SaveBar, Segmented, TopBar, inputCls } from '../ui'
 import { TabScreen } from './AppTabs'
 import { Logo, Screen } from './Home'
+import { PersonSheet } from './PersonCard'
+import { groupBoard, readBoardEntry, type BoardEntry } from '../lib/tripClub'
+import { dateRange } from '../lib/dates'
 
 /** Tên, ảnh của mình trong CLB (lấy từ hồ sơ). */
 function useMe(): Me | null {
@@ -85,7 +93,7 @@ export function Clubs() {
     <TabScreen>
       <TopBar title="CLB" />
       {!loading && clubs.length === 0 && (
-        <Empty title="Chưa ở CLB nào">Nhận link hay mã CLB từ bạn bè để vào, hoặc tự lập CLB cho nhóm hay đi cùng nhau.</Empty>
+        <Empty title="Chưa ở CLB nào">Nhận link hay mã CLB từ bạn bè, tìm CLB công khai để xin vào, hoặc tự lập CLB cho nhóm hay đi cùng nhau.</Empty>
       )}
       {clubs.length > 0 && (
         <div className="flex flex-col gap-1.5">
@@ -103,6 +111,17 @@ export function Clubs() {
         </label>
         <CodeInput onGo={(code) => navigate(`/c/${code}`)} />
       </div>
+      <Link to="/clb/tim" className="flex min-h-[3.2rem] items-center gap-3 rounded-lg border border-edge bg-card px-4 py-2.5">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-sign" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[0.9412rem] font-semibold">Tìm CLB</span>
+          <span className="text-[0.7647rem] text-pretty text-muted">CLB công khai, xin vào và chờ duyệt</span>
+        </span>
+        <span className="text-muted" aria-hidden="true">›</span>
+      </Link>
       <SaveBar aboveTabs>
         {full ? (
           <p className="m-0 w-full text-center text-[0.8235rem] text-pretty text-muted">Bạn đã lập đủ {MAX_CLUBS} CLB. Xoá bớt một CLB mới lập thêm được.</p>
@@ -240,7 +259,7 @@ function ClubFields({ value, onChange }: { value: ClubInput; onChange: (v: ClubI
           ]}
         />
         <span className="text-[0.7647rem] text-pretty text-muted">
-          {value.listed ? 'Sẽ hiện trong Tìm CLB (có ở bản sau) để người khác xin vào.' : 'Chỉ vào được bằng link, mã mời.'}
+          {value.listed ? 'Hiện trong Tìm CLB để người khác xin vào (luôn phải duyệt).' : 'Chỉ vào được bằng link, mã mời.'}
         </span>
       </div>
     </>
@@ -413,6 +432,15 @@ export function ClubHome() {
   const requests = useCollectionData<Record<string, unknown>>(club && can.approve ? `clubs/${clubId}/requests` : null)
   const pending = requests.data.map((r) => readClubRequest(r, r.id)!).filter((r) => r.status === 'pending')
   const [tab, setTab] = useState<ClubTab>('members')
+  const dir = useDocData<Record<string, unknown>>(club && can.edit ? `clubDirectory/${clubId}` : null)
+  const entry = dir.data ? readDirEntry(dir.data, clubId) : null
+  const ready = club && can.edit && !club.deleting && !members.loading && !dir.loading && ms.length > 0
+  const count = ms.length
+  // Quản lý mở CLB thì giữ mục Tìm CLB khớp (tạo, sửa, đếm lại số thành viên, ẩn thì xoá).
+  useEffect(() => {
+    if (ready && club) syncDirectory(club, count, entry)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, count, club?.listed, club?.name, club?.region, club?.intro, club?.tint, entry?.members, entry?.name, entry?.region, entry?.intro, entry?.tint, Boolean(dir.data)])
 
   if (c.loading) return null
   if (!club || club.deleting) {
@@ -446,6 +474,7 @@ export function ClubHome() {
         </span>
       </div>
       {club.intro && <p className="m-0 text-[0.8824rem] text-pretty">{club.intro}</p>}
+      {mine && <ClubBoard club={club} />}
       {can.approve && (
         <Segmented<ClubTab>
           value={tab}
@@ -471,7 +500,6 @@ function MemberList({ club, ms, me }: { club: Club; ms: ClubMember[]; me: ClubMe
     <>
       <Card className="overflow-hidden">
         {ms.map((m) => {
-          const actionable = me && m.id !== me.id && (can.remove(m.role) || can.setAdmin)
           const body = (
             <>
               <Avatar name={m.name} id={m.id} look={m.avatar} size={36} />
@@ -489,39 +517,28 @@ function MemberList({ club, ms, me }: { club: Club; ms: ClubMember[]; me: ClubMe
             </>
           )
           const cls = 'flex min-h-[3.2rem] w-full items-center gap-3 border-b border-hairline px-4 py-1.5 text-left last:border-b-0'
-          return actionable ? (
+          return (
             <button key={m.id} type="button" className={cls} onClick={() => setActing(m)}>
               {body}
               <span className="text-muted" aria-hidden="true">›</span>
             </button>
-          ) : (
-            <div key={m.id} className={cls}>
-              {body}
-            </div>
           )
         })}
       </Card>
-      {acting && me && <MemberSheet club={club} m={acting} me={me} onClose={() => setActing(null)} />}
+      {acting && <MemberSheet club={club} m={acting} me={me} onClose={() => setActing(null)} />}
       {can.approve && <BlockedList club={club} />}
     </>
   )
 }
 
-function MemberSheet({ club, m, me, onClose }: { club: Club; m: ClubMember; me: ClubMember; onClose: () => void }) {
-  const can = clubAbilities(me.role)
+function MemberSheet({ club, m, me, onClose }: { club: Club; m: ClubMember; me: ClubMember | null; onClose: () => void }) {
+  const can = clubAbilities(m.id === me?.id ? null : (me?.role ?? null))
   const done = (f: () => void) => () => {
     f()
     onClose()
   }
   return (
-    <BottomSheet title={m.name} onClose={onClose}>
-      <div className="flex items-center gap-3">
-        <Avatar name={m.name} id={m.id} look={m.avatar} size={48} />
-        <span className="flex flex-col">
-          <span className="display text-[1.4118rem] font-semibold">{m.name}</span>
-          <span className="text-[0.8235rem] text-muted">{ROLE_LABEL[m.role]}</span>
-        </span>
-      </div>
+    <PersonSheet uid={m.id} name={m.name} look={m.avatar} sub={ROLE_LABEL[m.role] || 'Thành viên'} onClose={onClose}>
       {can.setAdmin && m.role === 'member' && (
         <button type="button" className="btn-secondary" onClick={done(() => setClubRole(club.id, m.id, 'admin'))}>
           Đặt làm quản lý
@@ -536,7 +553,7 @@ function MemberSheet({ club, m, me, onClose }: { club: Club; m: ClubMember; me: 
         <button
           type="button"
           className="btn-secondary"
-          onClick={() => confirm(`Chuyển chủ nhiệm cho ${m.name}? Bạn sẽ thành quản lý.`) && done(() => transferClub(club.id, me.id, m.id))()}
+          onClick={() => me && confirm(`Chuyển chủ nhiệm cho ${m.name}? Bạn sẽ thành quản lý.`) && done(() => transferClub(club.id, me.id, m.id))()}
         >
           Chuyển chủ nhiệm cho {m.name}
         </button>
@@ -555,7 +572,7 @@ function MemberSheet({ club, m, me, onClose }: { club: Club; m: ClubMember; me: 
           </button>
         </>
       )}
-    </BottomSheet>
+    </PersonSheet>
   )
 }
 
@@ -571,7 +588,9 @@ function RequestList({ club, pending }: { club: Club; pending: ReturnType<typeof
               <Avatar name={r.name} id={r.id} size={36} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-[0.8824rem] font-semibold">{r.name}</span>
-                <span className="text-[0.7647rem] text-muted">Xin vào {dateOf(r.at)}</span>
+                <span className="text-[0.7647rem] text-muted">
+                  {r.code ? 'Có mã' : 'Từ Tìm CLB'} · {dateOf(r.at)}
+                </span>
               </span>
             </span>
             {r.note && <span className="text-[0.8235rem] text-pretty">“{r.note}”</span>}
@@ -733,7 +752,7 @@ function ClubInfoInner({ club, uid, role, onDone, onGone }: { club: Club; uid: s
             className="btn-secondary text-danger!"
             onClick={() => {
               if (!confirm(`Rời CLB ${club.name}? Muốn vào lại thì cần mã mời.`)) return
-              leaveClub(club.id, uid)
+              leaveClub(club, uid)
               onGone()
             }}
           >
@@ -769,5 +788,182 @@ function ClubInfoInner({ club, uid, role, onDone, onGone }: { club: Club; uid: s
         )}
       </div>
     </Screen>
+  )
+}
+
+/** Tìm CLB: CLB công khai (`clubDirectory`), tìm không dấu. Xin vào luôn phải duyệt. */
+export function ClubFind() {
+  const { user } = useAuth()
+  const list = useCollectionData<Record<string, unknown>>('clubDirectory')
+  const mine = useMyClubs(user?.uid)
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState<DirEntry | null>(null)
+  if (!user) return null
+  const all = list.data.map((x) => readDirEntry(x, x.id)).filter((x): x is DirEntry => Boolean(x))
+  const found = searchDir(all, q)
+  return (
+    <Screen>
+      <TopBar title="Tìm CLB" back="/clb" />
+      <input
+        type="search"
+        className={inputCls}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Tên CLB, khu vực…"
+        aria-label="Tìm CLB"
+      />
+      {!list.loading && all.length === 0 && <Empty title="Chưa có CLB công khai nào">CLB chọn "Công khai" khi lập hoặc sửa thông tin thì hiện ở đây.</Empty>}
+      {all.length > 0 && found.length === 0 && <Empty title="Không thấy CLB nào">Thử tên khác, hoặc hỏi mã mời từ người trong CLB.</Empty>}
+      {found.length > 0 && (
+        <Card className="overflow-hidden">
+          {found.map((e) => {
+            const m = mine.clubs.find((c) => c.id === e.id)
+            const tag = m?.role ? 'Đã vào' : m?.request?.status === 'pending' ? 'Chờ duyệt' : null
+            return (
+              <button
+                key={e.id}
+                type="button"
+                onClick={() => setOpen(e)}
+                className="flex min-h-[4rem] w-full items-center gap-3 border-b border-hairline px-4 py-2.5 text-left last:border-b-0"
+              >
+                <ClubBadge club={e} size={44} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-[0.9412rem] font-semibold">{e.name}</span>
+                  <span className="text-[0.7647rem] text-muted">{[e.region, e.members ? `${e.members} thành viên` : ''].filter(Boolean).join(' · ')}</span>
+                  {e.intro && <span className="line-clamp-2 text-[0.7647rem] text-pretty text-muted">{e.intro}</span>}
+                </span>
+                {tag && <span className="rounded-full bg-road-soft px-2.5 py-0.5 text-[0.6765rem] font-semibold whitespace-nowrap text-sign">{tag}</span>}
+              </button>
+            )
+          })}
+        </Card>
+      )}
+      {open && <ClubPreview e={open} mine={mine.clubs.find((c) => c.id === open.id) ?? null} onClose={() => setOpen(null)} />}
+    </Screen>
+  )
+}
+
+function ClubPreview({ e, mine, onClose }: { e: DirEntry; mine: MyClub | null; onClose: () => void }) {
+  const me = useMe()
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [now] = useState(() => Date.now())
+  if (!me) return null
+  const r = mine?.request ?? null
+  const until = r ? retryAt(r, now) : null
+  async function ask() {
+    if (!me) return
+    setBusy(true)
+    setError('')
+    try {
+      await askFromDirectory(me, e, note)
+    } catch (err) {
+      console.error(err)
+      setError('Chưa gửi được. Có thể CLB vừa chuyển sang ẩn hoặc bạn không được xin vào CLB này.')
+    }
+    setBusy(false)
+  }
+  return (
+    <BottomSheet title={e.name} onClose={busy ? undefined : onClose}>
+      <div className="flex items-center gap-3">
+        <ClubBadge club={e} size={56} />
+        <span className="flex min-w-0 flex-col">
+          <span className="display text-[1.4118rem] leading-tight font-semibold text-balance">{e.name}</span>
+          <span className="text-[0.8235rem] text-muted">{[e.region, e.members ? `${e.members} thành viên` : ''].filter(Boolean).join(' · ')}</span>
+        </span>
+      </div>
+      {e.intro && <p className="m-0 text-[0.8824rem] text-pretty">{e.intro}</p>}
+      {mine?.role ? (
+        <Link to={`/clb/${e.id}`} className="btn-primary">
+          Bạn đã ở CLB này · Mở CLB
+        </Link>
+      ) : r?.status === 'pending' ? (
+        <>
+          <p className="m-0 text-[0.8824rem] font-semibold">Đã gửi yêu cầu, đang chờ duyệt.</p>
+          <button type="button" className="btn-secondary" onClick={() => cancelRequest(e.id, me.uid)}>
+            Huỷ yêu cầu
+          </button>
+        </>
+      ) : until ? (
+        <p className="m-0 text-[0.8824rem] text-pretty text-amber-ink">Yêu cầu trước bị từ chối. Bạn xin lại được từ {dateOf(until)}.</p>
+      ) : (
+        <>
+          <p className="m-0 text-[0.8235rem] text-pretty text-muted">
+            Chủ nhiệm hoặc quản lý duyệt xong thì CLB hiện trong tab CLB. Bạn vào với tên <b className="text-ink">{me.name}</b>.
+          </p>
+          <Field label="Lời nhắn (không bắt buộc)">
+            <input
+              className={inputCls}
+              value={note}
+              maxLength={200}
+              onChange={(ev) => setNote(ev.target.value)}
+              onKeyDown={(ev) => ev.key === 'Enter' && !busy && void ask()}
+              placeholder="Em ở Cầu Giấy, hay đi cuối tuần"
+            />
+          </Field>
+          {error && <p className="m-0 text-[0.7647rem] text-danger">{error}</p>}
+          <button type="button" className="btn-primary" disabled={busy} onClick={() => void ask()}>
+            {busy ? 'Đang gửi…' : 'Xin vào CLB'}
+          </button>
+        </>
+      )}
+    </BottomSheet>
+  )
+}
+
+/** Bảng chuyến: chuyến công khai của CLB (trưởng đoàn chuyến đó ghi). Chưa vào thì Vào chuyến, vào rồi thì Mở. */
+function ClubBoard({ club }: { club: Club }) {
+  const { user } = useAuth()
+  const list = useCollectionData<Record<string, unknown>>(`clubs/${club.id}/trips`)
+  const mine = useDocData<{ tripIds?: string[] }>(user ? `users/${user.uid}` : null)
+  const joined = new Set(mine.data?.tripIds ?? [])
+  const groups = groupBoard(list.data.map((x) => readBoardEntry(x, x.id)).filter((x): x is BoardEntry => Boolean(x)))
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="flex flex-wrap items-center justify-between gap-x-2 px-0.5">
+        <span className="display text-[1.1765rem] font-semibold whitespace-nowrap">Chuyến của CLB</span>
+        <Link to={`/tao-chuyen?clb=${club.id}`} className="flex min-h-11 items-center text-[0.8235rem] font-semibold whitespace-nowrap text-sign">
+          + Tạo chuyến
+        </Link>
+      </span>
+      {!list.loading && !groups.length && (
+        <p className="m-0 text-[0.8235rem] text-pretty text-muted">Chưa có chuyến công khai nào. Tạo chuyến cho CLB, chọn Công khai để mọi người trong CLB thấy và vào.</p>
+      )}
+      {groups.map((g) => (
+        <div key={g.label} className="flex flex-col gap-1">
+          <span className="px-0.5 text-[0.7647rem] font-semibold text-muted">{g.label}</span>
+          <Card className="overflow-hidden">
+            {g.items.map((e) => {
+              const inTrip = joined.has(e.id)
+              return (
+                <div key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline px-4 py-2.5 last:border-b-0">
+                  <span className="flex min-w-[min(100%,9rem)] flex-1 flex-col">
+                    <span className="text-[0.9412rem] font-semibold">{e.name}</span>
+                    <span className="text-[0.7647rem] text-muted">{[dateRange(e.startDate, e.endDate), e.destination].filter(Boolean).join(' · ')}</span>
+                    <span className="text-[0.7647rem] text-muted">
+                      {e.leaderName} · {e.count} người{e.phase === 'ongoing' ? ' · đang đi' : ''}
+                    </span>
+                  </span>
+                  {e.phase !== 'done' && (
+                    <Link
+                      to={inTrip ? `/t/${e.id}` : `/clb/${club.id}/chuyen/${e.id}`}
+                      className={`${inTrip ? 'btn-secondary' : 'btn-primary'} h-11! w-auto! shrink-0 px-4 whitespace-nowrap`}
+                    >
+                      {inTrip ? 'Mở' : 'Vào chuyến'}
+                    </Link>
+                  )}
+                  {e.phase === 'done' && inTrip && (
+                    <Link to={`/t/${e.id}`} className="btn-secondary h-11! w-auto! shrink-0 px-4">
+                      Mở
+                    </Link>
+                  )}
+                </div>
+              )
+            })}
+          </Card>
+        </div>
+      ))}
+    </div>
   )
 }

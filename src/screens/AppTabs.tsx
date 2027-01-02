@@ -6,6 +6,9 @@ import { useMyCars } from './Garage'
 import { useProfile } from '../data/profile'
 import { licenseDue } from '../lib/profile'
 import { useMyClubs } from '../data/useClubs'
+import { useTripInvites } from '../data/useTripClub'
+import { usePeopleSync } from '../data/personCard'
+import type { Car } from '../lib/cars'
 
 /**
  * Thanh tab ngoài chuyến (bản 2.0): Chuyến đi (gồm Muốn đi), CLB, Tiện ích, Tôi (hồ sơ, xe, cài đặt).
@@ -22,8 +25,10 @@ export function AppTabs() {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const cars = useMyCars(user?.uid)
-  const { profile } = useProfile(user?.uid)
+  const { profile, loading: profileLoading } = useProfile(user?.uid)
+  usePeopleSync(user?.uid, user?.displayName ?? '', profile, !profileLoading && !cars.loading, cars.data as Car[])
   const clubs = useMyClubs(user?.uid)
+  const invites = useTripInvites(user?.uid).length
   const due = reminders(cars.data, today()).length + (licenseDue(profile.license, today()) != null ? 1 : 0)
   return (
     <nav aria-label="Điều hướng chính" className="fixed inset-x-0 bottom-0 z-10 border-t border-edge bg-card pb-[max(env(safe-area-inset-bottom),6.4px)]">
@@ -40,6 +45,11 @@ export function AppTabs() {
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {t.icon}
               </svg>
+              {t.to === '/' && invites > 0 && (
+                <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10.5px] font-bold text-white" aria-label={`${invites} lời mời vào chuyến`}>
+                  {invites}
+                </span>
+              )}
               {t.to === '/clb' && clubs.pending > 0 && (
                 <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10.5px] font-bold text-white" aria-label={`${clubs.pending} yêu cầu vào CLB`}>
                   {clubs.pending}

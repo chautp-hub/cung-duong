@@ -76,6 +76,12 @@ export function Account() {
           <span className="text-amber-ink">›</span>
         </Link>
       )}
+      <BigRow
+        to="/ca-nhan/the"
+        title="Thẻ người"
+        sub="Người cùng CLB, cùng chuyến thấy gì về bạn: tên, ảnh, xe, số điện thoại"
+        icon={<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2.2" /><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14 10h4M14 13.5h3" /></>}
+      />
       <CarReminders uid={user.uid} />
       <BigRow
         to="/ca-nhan/so-cung-duong"

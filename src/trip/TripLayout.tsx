@@ -4,6 +4,7 @@ import { Logo } from '../screens/Home'
 import { useEffect } from 'react'
 import { shareState, startSharing, stopSharing, wasSharing } from './liveShare'
 import { SosAlerts } from './Sos'
+import { BoardSync } from './BoardSync'
 import { TripProvider, useTrip } from './TripContext'
 import { InstallPill } from '../InstallGuide'
 
@@ -41,6 +42,7 @@ export function TripLayout() {
       )}
     >
       <ResumeShare />
+      <BoardSync />
       <SosAlerts />
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
         <main className={`flex flex-1 flex-col gap-3.5 px-5 pt-[max(env(safe-area-inset-top),1.1765rem)] ${isForm ? 'pb-[max(env(safe-area-inset-bottom),1.1765rem)]' : 'pb-24'}`}>
