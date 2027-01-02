@@ -170,33 +170,58 @@ thành viên đó **chịu trách nhiệm thay** họ: tiền, chỗ ngồi trê
 
 ```
 ┌ Thành viên ────────────────────┐    ┌ Người đi cùng của tôi ────────┐
-│ Đoàn 11 người: 6 tài khoản,    │    │ Số người          [ − ] 2 [+] │
-│ 5 người đi cùng                │    │ Ghi chú  Vợ, con trai 8 tuổi  │
-│                                │    │                               │
-│ Tuấn · Trưởng đoàn   +2        │    │ Khi chia đều, phần của bạn    │
-│   Vợ, con trai 8 tuổi          │    │ tính cho 3 người.             │
-│ Lan · Thủ quỹ                  │    │                               │
-│ Dũng                 +3        │    │ ┌ SaveBar ──────────────────┐ │
-│ …                              │    │ │          Lưu              │ │
-└────────────────────────────────┘    │ └───────────────────────────┘ │
+│ Đoàn 11 người: 6 tài khoản,    │    │ Hoa · Người lớn · Vợ/chồng    │
+│ 3 người lớn, 2 trẻ em đi cùng  │    │   Ăn chay                  ›  │
+│                                │    │ Bin · Trẻ em · Con · 8 tuổi   │
+│ Tuấn · Trưởng đoàn             │    │   Say xe                   ›  │
+│   + Hoa (NL), Bin (TE)         │    │                               │
+│ Lan · Thủ quỹ                  │    │ [ + Thêm người đi cùng ]      │
+│ Dũng                           │    │                               │
+│   + 2 người lớn, 1 trẻ em      │    │ Khi chia đều, phần của bạn    │
+│ …                              │    │ tính 2,5 phần (trẻ em nửa     │
+└────────────────────────────────┘    │ phần, theo cài đặt chuyến).   │
                                       └───────────────────────────────┘
+┌ Thêm người đi cùng ────────────┐
+│ Tên gọi   [ Bin              ] │
+│ [ Người lớn ] [ Trẻ em ]       │
+│ Tuổi (trẻ em)  [ 8 ]           │
+│ Quan hệ                        │
+│ [Vợ/chồng][Con][Bố mẹ]         │
+│ [Anh chị em][Bạn][Khác]        │
+│ Lưu ý  [ Say xe, dị ứng tôm  ] │
+│ ┌ SaveBar ───────────────────┐ │
+│ │           Lưu              │ │
+│ └────────────────────────────┘ │
+└────────────────────────────────┘
 ```
 
-- **YC-DC-01** Mỗi thành viên tự khai **số người đi cùng** (0 đến 20) và ghi chú (tuỳ chọn). Khai khi vào chuyến, sửa được sau đó trong màn Thành viên.
-  Trưởng đoàn sửa hộ được. Chuyến đã đi xong, huỷ, chốt sổ thì khoá như các thông tin khác.
-- **YC-DC-02** Số người của đoàn = số tài khoản + tổng người đi cùng; hiện ở Tổng quan, Thành viên, Bảng chuyến.
-- **YC-DC-03** Xếp xe: một thành viên chiếm 1 + số người đi cùng chỗ trên xe.
-- **YC-DC-04 Tiền:** người đi cùng **không** có số dư riêng. Mọi phần tiền của họ cộng vào thành viên chịu trách nhiệm; tất toán, VietQR vẫn giữa các tài khoản.
-  Quy tắc chia ở mục 5.4.
+- **YC-DC-01** Mỗi thành viên khai **danh sách người đi cùng** (tối đa 20 người). Mỗi người có thông tin sơ bộ:
+  - **Tên gọi** (bắt buộc, tối đa 40 ký tự);
+  - **Người lớn / Trẻ em** (bắt buộc); trẻ em có **tuổi** (0–15, không bắt buộc);
+  - **Quan hệ** với thành viên: Vợ/chồng, Con, Bố mẹ, Anh chị em, Bạn, Khác;
+  - **Lưu ý** (tuỳ chọn, tối đa 100 ký tự): ăn chay, say xe, dị ứng…
+  Khai khi vào chuyến, sửa được sau đó ở màn Thành viên. Trưởng đoàn sửa hộ được. Chuyến đã đi xong, huỷ, chốt sổ thì khoá như các thông tin khác.
+- **YC-DC-02** Số người của đoàn = số tài khoản + người lớn đi cùng + trẻ em đi cùng; hiện ở Tổng quan, Thành viên, Bảng chuyến (ví dụ "11 người: 6 TK, 3 NL, 2 TE").
+- **YC-DC-03** Xếp xe: một thành viên chiếm 1 + số người đi cùng chỗ trên xe (trẻ em cũng chiếm chỗ).
+- **YC-DC-04** Tóm tắt đoàn ở màn Thành viên gộp cả lưu ý của người đi cùng ("3 người ăn chay, 2 người say xe").
+- **YC-DC-05** Thông tin người đi cùng chỉ thành viên chuyến đó thấy; không đưa lên Bảng chuyến CLB, không chép sang chuyến khác.
+  Chuyến mới: nút "Lấy người đi cùng từ chuyến trước" để khỏi nhập lại (chọn từng người).
+- **YC-DC-06 Tiền:** người đi cùng **không** có số dư riêng. Mọi phần tiền của họ cộng vào thành viên chịu trách nhiệm; tất toán, VietQR vẫn giữa các tài khoản.
 
 ### 5.4 Chia tiền khi có người đi cùng (bổ sung mục 5 của tài liệu đặc tả)
 
-- **Chia đều:** chia theo **đầu người**. Thành viên có k người đi cùng nhận phần gấp (1 + k) lần một người. Ví dụ 600.000 đ chia đều cho Tuấn (+2) và Lan: 4 đầu người, mỗi đầu 150.000 đ, Tuấn chịu 450.000 đ, Lan 150.000 đ.
-- **Theo xe:** như cũ (chia theo xe rồi chia trong xe theo đầu người).
-- **Theo số tiền, theo phần:** như cũ. Form gợi ý sẵn số phần = 1 + k, sửa được (ví dụ trẻ em nửa phần: Tuấn +2 mà một người là trẻ em thì nhập 2,5 phần).
-- Số người đi cùng của khoản chi **lấy tại lúc ghi** và lưu trong `shares` như mọi khoản chi; sửa số người đi cùng sau đó **không** làm đổi khoản chi cũ (giữ đúng quy tắc "chia lại chỉ khi sửa khoản chi"). App nhắc: "Bạn vừa đổi số người đi cùng. Các khoản đã ghi giữ nguyên; muốn chia lại thì mở từng khoản."
-- Vẫn làm tròn 1.000 đ theo từng thành viên, phần lẻ dồn cho người trả.
-- Thư viện tiền `src/lib/money/` thêm trọng số đầu người, có test.
+- **Cài đặt chuyến "Trẻ em tính":** nửa phần (mặc định), một phần, hoặc không tính. Trưởng đoàn đổi được; chỉ áp dụng cho khoản chi ghi hoặc sửa sau đó.
+- **Chia đều:** theo **phần**. Thành viên = 1 phần, mỗi người lớn đi cùng = 1 phần, mỗi trẻ em = theo cài đặt.
+  Ví dụ 600.000 đ chia đều cho Tuấn (+ vợ, + con 8 tuổi) và Lan, trẻ em nửa phần: Tuấn 2,5 phần, Lan 1 phần, tổng 3,5 phần;
+  Tuấn chịu 429.000 đ, Lan 171.000 đ (làm tròn 1.000 đ, phần lẻ dồn người trả).
+- **Chọn người trong khoản chi:** danh sách chọn hiện cả người đi cùng dưới tên thành viên, bỏ tick được từng người
+  (ví dụ vé cáp treo chỉ người lớn). Phần của người bị bỏ tick không tính.
+- **Theo xe:** như cũ, chia trong xe theo phần như trên.
+- **Theo số tiền, theo phần:** như cũ; form điền sẵn số phần của từng thành viên, sửa được.
+- Phần tính bằng số nguyên (đơn vị nửa phần) để không dùng số thực; `shares` vẫn lưu theo thành viên, tổng đúng bằng số tiền.
+- Sửa người đi cùng sau khi đã ghi khoản chi **không** làm đổi khoản chi cũ (giữ đúng quy tắc "chia lại chỉ khi sửa khoản chi").
+  App nhắc: "Các khoản đã ghi giữ nguyên; muốn chia lại thì mở từng khoản." Khoản chi lưu danh sách người đi cùng đã tính để sửa lại đúng.
+- Thư viện tiền `src/lib/money/` thêm trọng số theo phần, có test.
 
 ---
 
@@ -206,7 +231,7 @@ Hai loại tên cũ không còn trong 2.0: **người không dùng app** (trư�
 
 - **YC-CU-01** Chuyến cũ vẫn hiện đúng các tên đó và số tiền của họ; không tạo thêm được người thêm hộ mới.
 - **YC-CU-02** Trưởng đoàn bấm vào tên cũ › **"Chuyển thành người đi cùng của…"** › chọn một thành viên có tài khoản › xác nhận.
-  Máy trưởng đoàn cộng mọi khoản chi, góp quỹ, tất toán của tên cũ vào thành viên đó, tăng số người đi cùng của họ thêm 1, rồi xoá tên cũ (một lần ghi, tối đa 450 thay đổi; cần có mạng).
+  Máy trưởng đoàn cộng mọi khoản chi, góp quỹ, tất toán của tên cũ vào thành viên đó, thêm tên cũ vào danh sách người đi cùng của họ (trưởng đoàn chọn người lớn hay trẻ em), rồi xoá tên cũ (một lần ghi, tối đa 450 thay đổi; cần có mạng).
 - **YC-CU-03** Khách cũ đã vào lại bằng tài khoản mới: trưởng đoàn chọn **"Chuyển sang tài khoản…"** để cộng phần tiền của tên khách cũ vào tài khoản mới (không tăng người đi cùng).
 - **YC-CU-04** Không có bước người dùng tự nhận tên; chỉ trưởng đoàn chuyển.
 
@@ -245,9 +270,9 @@ Chỉ **thêm**, không đổi cấu trúc cũ. `members/{uid}` của chuyến v
 | `clubs/{id}/trips/{tripId}` | Bảng chuyến (chỉ chuyến công khai): tên, ngày, nơi đến, trưởng đoàn, số người | Thành viên CLB | Trưởng đoàn chuyến đó |
 | `clubDirectory/{id}` **mới** | CLB công khai: tên, khu vực, giới thiệu, số thành viên | Người đã đăng nhập | Chủ nhiệm, quản lý |
 | `invites/{code}` | thêm loại `club` bên cạnh loại chuyến | Ai có mã | Quản lý CLB / trưởng đoàn |
-| `trips/{id}` | thêm `clubId`, `visibility`: `public` / `private` | Như cũ | Trưởng đoàn |
-| `trips/{id}/members/{uid}` | thêm `companions` (số người đi cùng), `companionNote` | Như cũ | Chính mình, trưởng đoàn |
-| `trips/{id}/requests/{uid}` **mới** | Yêu cầu vào chuyến: số người đi cùng, lời nhắn, người mời, chờ / từ chối | Người xin, trưởng đoàn | Người xin tạo; trưởng đoàn duyệt |
+| `trips/{id}` | thêm `clubId`, `visibility`: `public` / `private`, `childShare`: 0 / 1 / 2 (nửa phần) | Như cũ | Trưởng đoàn |
+| `trips/{id}/members/{uid}` | thêm `companions`: danh sách người đi cùng (id, tên gọi, người lớn/trẻ em, tuổi, quan hệ, lưu ý) | Thành viên chuyến | Chính mình, trưởng đoàn |
+| `trips/{id}/requests/{uid}` **mới** | Yêu cầu vào chuyến: người đi cùng, lời nhắn, người mời, chờ / từ chối | Người xin, trưởng đoàn | Người xin tạo; trưởng đoàn duyệt |
 | `trips/{id}/blocked/{uid}` **mới** | Người bị chặn khỏi chuyến | Trưởng đoàn | Trưởng đoàn |
 
 Ghi chú gói Spark (không có Cloud Functions):
@@ -261,9 +286,9 @@ Ghi chú gói Spark (không có Cloud Functions):
 
 | # | Giai đoạn | Nội dung | Rủi ro |
 | --- | --- | --- | --- |
-| 0 | **Chuẩn bị Apple** (chủ dự án) | Đăng ký Apple Developer Program, tạo Services ID, khoá; bật Apple trong Firebase Auth | Chưa có thì giai đoạn 1 làm Google trước, Apple thêm sau |
-| 1 | **Đăng nhập bắt buộc, 5 tab** | Màn chào, Google + Apple, tạo hồ sơ lần đầu, link mời nhớ mã, khách cũ liên kết, luật chặn ẩn danh; thanh tab mới, Muốn đi vào Chuyến đi, Xe lên tab | Thử kỹ luồng liên kết của khách cũ |
-| 2 | **Người đi cùng** | Khai số người đi cùng, chia đều theo đầu người, xếp xe theo chỗ, chuyển tên cũ thành người đi cùng; bỏ thêm hộ | Phần tiền: test đầy đủ |
+| 1 | **Đăng nhập bắt buộc, 5 tab** | Màn chào, Google (Apple thêm ở 1b), tạo hồ sơ lần đầu, link mời nhớ mã, khách cũ liên kết, luật chặn ẩn danh; thanh tab mới, Muốn đi vào Chuyến đi, Xe lên tab | Thử kỹ luồng liên kết của khách cũ |
+| 1b | **Thêm Apple** (sau, khi có tài khoản) | Chủ dự án đăng ký Apple Developer Program; tạo Services ID, khoá; bật Apple trong Firebase Auth; thêm nút Apple | Làm khi chủ dự án có tài khoản |
+| 2 | **Người đi cùng** | Danh sách người đi cùng (người lớn/trẻ em, thông tin sơ bộ), chia theo phần, cài đặt trẻ em, xếp xe theo chỗ, chuyển tên cũ thành người đi cùng; bỏ thêm hộ | Phần tiền: test đầy đủ |
 | 3 | **CLB cơ bản** | Tạo (tối đa 3), sửa, mã mời vào thẳng/phải duyệt, thành viên, vai trò, rời, bỏ, chặn, xoá | Luật Firestore nhiều |
 | 4 | **Tìm CLB, xin vào** | Danh sách công khai, xin vào, duyệt, từ chối, chặn | |
 | 5 | **Chuyến trong CLB** | Công khai/riêng tư, Bảng chuyến, vào chuyến có duyệt, lời mời trong app | Đổi hành vi mã mời chuyến (từ vào thẳng sang phải duyệt) |
@@ -278,13 +303,9 @@ Mỗi giai đoạn dùng được ngay sau khi merge.
 1. Đăng nhập chỉ bằng **Google** hoặc **Apple ID**.
 2. Mã mời CLB: **CLB tự đặt** vào thẳng hay phải duyệt. Xin vào từ Tìm CLB luôn phải duyệt.
 3. **5 tab**: Chuyến đi · CLB · Xe · Tiện ích · Tôi.
-4. **Ai trong chuyến cũng có tài khoản.** Mỗi người khai số **người đi cùng** và chịu trách nhiệm thay họ (tiền và việc liên quan).
+4. **Ai trong chuyến cũng có tài khoản.** Mỗi người khai **người đi cùng** (tách người lớn / trẻ em, có thông tin sơ bộ) và chịu trách nhiệm thay họ (tiền và việc liên quan).
 5. Chuyến **công khai** (ai trong CLB cũng vào) hoặc **riêng tư** (cần mã mời và trưởng đoàn duyệt).
 6. Mỗi người **tạo tối đa 3 CLB**.
 7. Không có bước "Tôi là ai".
-
-### Còn cần chốt
-
-- **A.** Chủ dự án đã có tài khoản Apple Developer chưa? Nếu chưa, giai đoạn 1 làm Google trước, thêm Apple khi có tài khoản.
-- **B.** Chuyến **riêng tư** không gắn CLB mà người vào có mã: vẫn phải duyệt (theo mục 5.1). Đồng ý đổi hành vi này cho cả chuyến cũ?
-- **C.** Người đi cùng có cần tách **người lớn / trẻ em** (trẻ em mặc định nửa phần) hay chỉ một con số, trẻ em chỉnh bằng "theo phần"?
+8. Chưa có tài khoản Apple Developer: **làm Google trước**, thêm Apple khi có tài khoản.
+9. Chuyến riêng tư, kể cả chuyến cũ: có mã vẫn **phải trưởng đoàn duyệt**.
