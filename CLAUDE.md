@@ -186,14 +186,26 @@ không tạo mới được, trưởng đoàn chuyển bằng `MergeOld` trong `
   ghi bằng `copyTripPlan` ngay sau `createTrip` (batch tối đa 450 lần ghi).
 
 ## Nhóm chức năng (thanh tab)
-- Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`), hiện ba tab (tab CLB thêm ở giai đoạn 3 của bản 2.0), không trộn lẫn:
+- Ngoài chuyến có thanh tab `AppTabs` (`src/screens/AppTabs.tsx`), bốn tab, không trộn lẫn:
   - **Chuyến đi** (`TripsShell` trong `Home.tsx`, đầu trang có hai mục): Chuyến của tôi `/` (danh sách chuyến, tạo chuyến, nhập mã mời)
     và Muốn đi `/muon-di` (`Ideas.tsx`, chỗ đọc được trên mạng, xem mục Muốn đi).
+  - **CLB** `/clb` (`Clubs.tsx`, xem mục CLB); số yêu cầu đang chờ ở CLB mình quản lý hiện trên tab.
   - **Tiện ích** `/tien-ich` (`Tools.tsx`): Khẩn cấp (`/khan-cap`), Tìm quanh đây (`/quanh-day`), Chia tiền nhanh (`/chia-nhanh`), Khám phá, Cảnh báo đường quanh mình (`/canh-bao`, `RoadAlerts.tsx`).
   - **Tôi** `/ca-nhan` (`Account.tsx`; `/tai-khoan` chuyển về đây): hồ sơ, Sổ cung đường, Xe của tôi, nhắc hạn bằng lái
     và đăng kiểm/bảo dưỡng (số việc sắp đến hạn hiện trên tab), giao diện, cài app, đăng xuất.
 - Trong chuyến (`/t/:id`) chỉ có chức năng của chuyến đó; mục Thêm không đặt tài khoản, cài app hay tiện ích chung.
 - Màn con (Khám phá, Xe, Cảnh báo, Tạo chuyến, thêm/sửa chỗ muốn đi) không có thanh tab, quay lại bằng `TopBar back`.
+
+## CLB (bản 2.0 giai đoạn 3)
+- `clubs/{id}` (tên, khu vực, giới thiệu, `tint`, `listed`, `codeJoin` direct | approve, `code`, `ownerId`, `deleting`) với `members/{uid}` (`role` owner | admin | member),
+  `requests/{uid}` (pending | rejected, `decidedAt`), `blocked/{uid}`. `makers/{uid}.clubs` giữ CLB mình lập (luật chặn quá 3). Mã mời `invites/{code}` `kind: 'club'` (8 ký tự;
+  mã chuyến 6 ký tự) giữ `clubName`, `codeJoin` để người chưa vào đọc được. Phần thuần `src/lib/clubs.ts` (có test, `clubAbilities` là quyền theo vai trò), ghi `src/data/clubs.ts`,
+  màn `src/screens/Clubs.tsx` (`/clb`, `/clb/moi`, `/clb/:id`, `/clb/:id/thong-tin`, `/c/:code`).
+- Không sửa được dữ liệu người khác: `users/{uid}.clubIds` tự ghi khi lập, vào, xin vào; `useMyClubs` (`src/data/useClubs.ts`) theo dõi vai trò và yêu cầu của mình
+  (luật cho đọc `members/{uid}` của chính mình khi chưa vào), chỉ đọc CLB khi đã là thành viên (đọc khi chưa vào bị từ chối thì listener dừng hẳn), tự bỏ CLB
+  không còn vai trò lẫn yêu cầu sau khi hỏi lại máy chủ.
+- Duyệt, chặn, chuyển chủ nhiệm là batch; xoá CLB (`deleteClub`) cần mạng, đánh dấu `deleting` rồi xoá dữ liệu con (như xoá chuyến).
+- Emulator chỉ tự nạp lại luật cho project chạy lệnh (`demo-cung-duong`); app chạy thử dùng id thật nên đổi luật thì khởi động lại emulator.
 
 ## Hồ sơ cá nhân
 - `users/{uid}.profile` (`src/lib/profile.ts`, sửa ở `/ca-nhan/ho-so`): tên hay dùng, SĐT, tài khoản nhận tiền, 2 người thân

@@ -1,5 +1,5 @@
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc, updateDoc, writeBatch, deleteDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, deleteDoc } from 'firebase/firestore'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 
@@ -467,5 +467,144 @@ describe('lịch trình chia sẻ', () => {
     await assertSucceeds(setDoc(doc(db('minh'), 'templates/hg'), tpl('minh', { copies: 5, title: 'Hà Giang 3 ngày' })))
     await assertFails(deleteDoc(doc(db('lan'), 'templates/hg')))
     await assertSucceeds(deleteDoc(doc(db('minh'), 'templates/hg')))
+  })
+})
+
+describe('CLB (bản 2.0)', () => {
+  const club = (o: Record<string, unknown> = {}) => ({ name: 'Phượt Hà Nội', region: 'Hà Nội', intro: '', tint: 'sign', listed: false, codeJoin: 'direct', code: 'CLBMA234', ownerId: 'minh', createdAt: 1, ...o })
+  async function create(uid: string, id: string, code = 'CLBMA234', made: string[] = []) {
+    const d = db(uid)
+    const b = writeBatch(d)
+    b.set(doc(d, `clubs/${id}`), club({ ownerId: uid, code }))
+    b.set(doc(d, `clubs/${id}/members/${uid}`), { role: 'owner', name: uid, joinedAt: 1 })
+    b.set(doc(d, `makers/${uid}`), { clubs: [...made, id] })
+    b.set(doc(d, `invites/${code}`), { kind: 'club', clubId: id, clubName: 'Phượt Hà Nội', codeJoin: 'direct' })
+    return b.commit()
+  }
+  async function seedClub(o: Record<string, unknown> = {}) {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const d = ctx.firestore()
+      await setDoc(doc(d, 'clubs/c1'), club(o))
+      await setDoc(doc(d, 'clubs/c1/members/minh'), { role: 'owner', name: 'Minh' })
+      await setDoc(doc(d, 'clubs/c1/members/lan'), { role: 'admin', name: 'Lan' })
+      await setDoc(doc(d, 'clubs/c1/members/tuan'), { role: 'member', name: 'Tuấn' })
+      await setDoc(doc(d, 'invites/CLBMA234'), { kind: 'club', clubId: 'c1', clubName: 'Phượt Hà Nội', codeJoin: o.codeJoin ?? 'direct' })
+    })
+  }
+
+  it('tạo CLB cùng lúc làm chủ nhiệm, tối đa 3 CLB', async () => {
+    await assertSucceeds(create('an', 'k1', 'AAAAAAA2'))
+    await assertSucceeds(create('an', 'k2', 'AAAAAAA3', ['k1']))
+    await assertSucceeds(create('an', 'k3', 'AAAAAAA4', ['k1', 'k2']))
+    await assertFails(create('an', 'k4', 'AAAAAAA5', ['k1', 'k2', 'k3']))
+    // Không bớt makers khi CLB còn.
+    await assertFails(setDoc(doc(db('an'), 'makers/an'), { clubs: ['k1', 'k2'] }))
+    // Khách ẩn danh không tạo được.
+    const d = anon('an2')
+    const b = writeBatch(d)
+    b.set(doc(d, 'clubs/k9'), club({ ownerId: 'an2' }))
+    b.set(doc(d, 'clubs/k9/members/an2'), { role: 'owner', name: 'An' })
+    b.set(doc(d, 'makers/an2'), { clubs: ['k9'] })
+    await assertFails(b.commit())
+  })
+
+  it('người ngoài không đọc được CLB; có mã vào thẳng thì tự vào', async () => {
+    await seedClub()
+    await assertFails(getDoc(doc(db('ha'), 'clubs/c1')))
+    await assertSucceeds(getDoc(doc(db('ha'), 'invites/CLBMA234')))
+    await assertFails(setDoc(doc(db('ha'), 'clubs/c1/members/ha'), { role: 'member', name: 'Hà', code: 'SAIMA234' }))
+    await assertFails(setDoc(doc(db('ha'), 'clubs/c1/members/ha'), { role: 'admin', name: 'Hà', code: 'CLBMA234' }))
+    await assertSucceeds(setDoc(doc(db('ha'), 'clubs/c1/members/ha'), { role: 'member', name: 'Hà', code: 'CLBMA234' }))
+    await assertSucceeds(getDoc(doc(db('ha'), 'clubs/c1')))
+  })
+
+  it('phải duyệt: xin vào, quản lý duyệt hoặc từ chối, 7 ngày sau xin lại', async () => {
+    await seedClub({ codeJoin: 'approve' })
+    await assertFails(setDoc(doc(db('ha'), 'clubs/c1/members/ha'), { role: 'member', name: 'Hà', code: 'CLBMA234' }))
+    const ask = { name: 'Hà', note: '', code: 'CLBMA234', clubName: 'Phượt Hà Nội', at: Date.now(), status: 'pending' }
+    await assertSucceeds(setDoc(doc(db('ha'), 'clubs/c1/requests/ha'), ask))
+    // Chưa vào vẫn theo dõi được vai trò của mình (để biết lúc được duyệt), không đọc được người khác.
+    await assertSucceeds(getDoc(doc(db('ha'), 'clubs/c1/members/ha')))
+    await assertFails(getDoc(doc(db('ha'), 'clubs/c1/members/tuan')))
+    await assertSucceeds(getDoc(doc(db('ha'), 'clubs/c1/requests/ha')))
+    await assertFails(getDocs(collection(db('tuan'), 'clubs/c1/requests')))
+    await assertSucceeds(getDocs(collection(db('lan'), 'clubs/c1/requests')))
+    // Từ chối rồi xin lại ngay: bị chặn.
+    await assertSucceeds(updateDoc(doc(db('lan'), 'clubs/c1/requests/ha'), { status: 'rejected', decidedAt: Date.now() }))
+    await assertFails(setDoc(doc(db('ha'), 'clubs/c1/requests/ha'), { ...ask, at: Date.now() }))
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'clubs/c1/requests/ha'), { decidedAt: Date.now() - 8 * 86400000 }))
+    await assertSucceeds(setDoc(doc(db('ha'), 'clubs/c1/requests/ha'), { ...ask, at: Date.now() }))
+    // Duyệt.
+    const d = db('lan')
+    const b = writeBatch(d)
+    b.set(doc(d, 'clubs/c1/members/ha'), { role: 'member', name: 'Hà', by: 'lan' })
+    b.delete(doc(d, 'clubs/c1/requests/ha'))
+    await assertSucceeds(b.commit())
+    // Thành viên thường không duyệt được.
+    await assertFails(setDoc(doc(db('tuan'), 'clubs/c1/members/x'), { role: 'member', name: 'X' }))
+  })
+
+  it('chặn thì không vào, không xin được nữa', async () => {
+    await seedClub()
+    await assertSucceeds(setDoc(doc(db('lan'), 'clubs/c1/blocked/ha'), { name: 'Hà', at: 1 }))
+    await assertFails(setDoc(doc(db('ha'), 'clubs/c1/members/ha'), { role: 'member', name: 'Hà', code: 'CLBMA234' }))
+    await assertFails(setDoc(doc(db('tuan'), 'clubs/c1/blocked/x'), { name: 'X', at: 1 }))
+    // Quản lý không chặn được quản lý khác hay chủ nhiệm.
+    await assertFails(setDoc(doc(db('lan'), 'clubs/c1/blocked/minh'), { name: 'Minh', at: 1 }))
+  })
+
+  it('vai trò: chủ nhiệm đặt quản lý, quản lý bỏ thành viên thường, tự rời', async () => {
+    await seedClub()
+    await assertFails(updateDoc(doc(db('lan'), 'clubs/c1/members/tuan'), { role: 'admin' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'clubs/c1/members/tuan'), { role: 'admin' }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'clubs/c1/members/tuan'), { role: 'member' }))
+    await assertFails(updateDoc(doc(db('tuan'), 'clubs/c1/members/tuan'), { role: 'admin' }))
+    await assertSucceeds(updateDoc(doc(db('tuan'), 'clubs/c1/members/tuan'), { name: 'Tuấn béo' }))
+    await assertFails(deleteDoc(doc(db('tuan'), 'clubs/c1/members/lan')))
+    await assertFails(deleteDoc(doc(db('lan'), 'clubs/c1/members/minh')))
+    await assertFails(deleteDoc(doc(db('minh'), 'clubs/c1/members/minh')))
+    await assertSucceeds(deleteDoc(doc(db('lan'), 'clubs/c1/members/tuan')))
+    await assertSucceeds(deleteDoc(doc(db('lan'), 'clubs/c1/members/lan')))
+  })
+
+  it('chuyển chủ nhiệm trong một lần ghi', async () => {
+    await seedClub()
+    const d = db('minh')
+    const b = writeBatch(d)
+    b.update(doc(d, 'clubs/c1'), { ownerId: 'lan' })
+    b.update(doc(d, 'clubs/c1/members/lan'), { role: 'owner' })
+    b.update(doc(d, 'clubs/c1/members/minh'), { role: 'admin' })
+    await assertSucceeds(b.commit())
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'clubs/c1/members/minh')))
+  })
+
+  it('quản lý sửa thông tin, đổi mã; thành viên thường thì không', async () => {
+    await seedClub()
+    await assertFails(updateDoc(doc(db('tuan'), 'clubs/c1'), { name: 'X' }))
+    await assertSucceeds(updateDoc(doc(db('lan'), 'clubs/c1'), { name: 'Phượt HN', codeJoin: 'approve' }))
+    await assertFails(updateDoc(doc(db('lan'), 'clubs/c1'), { ownerId: 'lan' }))
+    const d = db('lan')
+    const b = writeBatch(d)
+    b.update(doc(d, 'clubs/c1'), { code: 'NEWMA234' })
+    b.set(doc(d, 'invites/NEWMA234'), { kind: 'club', clubId: 'c1', clubName: 'Phượt HN', codeJoin: 'approve' })
+    b.delete(doc(d, 'invites/CLBMA234'))
+    await assertSucceeds(b.commit())
+    await assertFails(setDoc(doc(db('tuan'), 'invites/XXXXXXX2'), { kind: 'club', clubId: 'c1', clubName: 'X', codeJoin: 'direct' }))
+  })
+
+  it('chủ nhiệm xoá CLB: đánh dấu đang xoá rồi xoá dữ liệu con', async () => {
+    await seedClub()
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'makers/minh'), { clubs: ['c1'] }))
+    await assertFails(updateDoc(doc(db('lan'), 'clubs/c1'), { deleting: true }))
+    await assertSucceeds(updateDoc(doc(db('minh'), 'clubs/c1'), { deleting: true }))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'clubs/c1/members/lan')))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'invites/CLBMA234')))
+    await assertSucceeds(deleteDoc(doc(db('minh'), 'clubs/c1/members/tuan')))
+    const d = db('minh')
+    const b = writeBatch(d)
+    b.delete(doc(d, 'clubs/c1/members/minh'))
+    b.delete(doc(d, 'clubs/c1'))
+    b.set(doc(d, 'makers/minh'), { clubs: [] })
+    await assertSucceeds(b.commit())
   })
 })
