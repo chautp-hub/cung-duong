@@ -14,7 +14,7 @@ Các điểm chủ dự án đã chốt ghi ở mục 10.
 2. **Ai trong chuyến cũng có tài khoản.** Bỏ "người không dùng app". Thay bằng **người đi cùng**: mỗi thành viên khai số người mình đưa theo và chịu tiền thay họ.
 3. **Có CLB.** Mỗi người tạo tối đa 3 CLB; vào CLB bằng mã mời (CLB tự chọn vào thẳng hay phải duyệt) hoặc tìm CLB rồi xin vào.
 4. **Chuyến đi có hai chế độ:** công khai (ai trong CLB cũng vào được) và riêng tư (cần mã mời và trưởng đoàn duyệt).
-5. **Thanh tab 5 mục:** Chuyến đi · CLB · Xe · Tiện ích · Tôi. Muốn đi gộp vào Chuyến đi.
+5. **Thanh tab 4 mục:** Chuyến đi · CLB · Tiện ích · Tôi. Muốn đi gộp vào Chuyến đi, Xe nằm trong Tôi.
 6. **Dữ liệu cũ giữ nguyên.** Chuyến, tiền, lịch trình, xe cũ không đổi; có đường chuyển cho khách cũ và người thêm hộ cũ (mục 6).
 
 ---
@@ -72,7 +72,7 @@ Mở app lần đầu ──► Màn chào (slogan, 3 dòng app làm gì)
 
 - **YC-NG-01** Thẻ người: bấm vào một người ở danh sách CLB hay chuyến thì hiện tên, ảnh, xe, các CLB chung, nút gọi (nếu người đó cho hiện SĐT).
 - **YC-NG-02** Người tự chọn cho hiện những gì trên thẻ (SĐT, biển số) trong Hồ sơ.
-- **YC-NG-03** Xe: như "Xe của tôi" hiện nay (đăng kiểm, bảo hiểm, bảo dưỡng, đổ xăng, nhắc hạn), đưa lên tab riêng.
+- **YC-NG-03** Xe: như "Xe của tôi" hiện nay (đăng kiểm, bảo hiểm, bảo dưỡng, đổ xăng, nhắc hạn), nằm ngay đầu tab Tôi dưới hồ sơ.
 
 ---
 
@@ -237,17 +237,16 @@ Hai loại tên cũ không còn trong 2.0: **người không dùng app** (trư�
 
 ---
 
-## 7. Sắp xếp lại phân hệ: 5 tab
+## 7. Sắp xếp lại phân hệ: 4 tab
 
 | Tab | Gồm | Từ đâu sang |
 | --- | --- | --- |
 | **Chuyến đi** | Lời mời chuyến · Đang đi · Sắp đi · Đã đi · Đã huỷ; nút đổi sang **Muốn đi**; tạo chuyến, nhập mã | Chuyến đi + Muốn đi gộp lại |
 | **CLB** | CLB của tôi, Tìm CLB, Nhập mã, Tạo CLB | Mới |
-| **Xe** | Xe của tôi, nhắc hạn, sổ bảo dưỡng, đổ xăng | Từ Cá nhân lên tab riêng |
 | **Tiện ích** | Khẩn cấp, Tìm quanh đây, Chia tiền nhanh, Khám phá, Cảnh báo đường | Giữ nguyên |
-| **Tôi** | Hồ sơ, thẻ người (xem trước), Sổ cung đường, nhắc hạn bằng lái, tài khoản Google/Apple, giao diện, cài app, đăng xuất | Cá nhân đổi tên |
+| **Tôi** | Hồ sơ, thẻ người (xem trước), **Xe của tôi** (nhắc hạn, sổ bảo dưỡng, đổ xăng), Sổ cung đường, nhắc hạn bằng lái, tài khoản Google/Apple, giao diện, cài app, đăng xuất | Cá nhân đổi tên, giữ Xe |
 
-Số đỏ: **Chuyến đi** (lời mời, yêu cầu vào chuyến mình làm trưởng đoàn), **CLB** (yêu cầu chờ duyệt, nếu là quản lý), **Xe** (việc sắp đến hạn).
+Số đỏ: **Chuyến đi** (lời mời, yêu cầu vào chuyến mình làm trưởng đoàn), **CLB** (yêu cầu chờ duyệt, nếu là quản lý), **Tôi** (xe, bằng lái sắp đến hạn).
 
 Giữ nguyên: toàn bộ bên trong một chuyến, trạng thái chuyến, AI, thời tiết, SOS, nhật ký, tóm tắt, Khám phá, Chia tiền nhanh, Cảnh báo đường, hai giao diện màu.
 
@@ -286,10 +285,10 @@ Ghi chú gói Spark (không có Cloud Functions):
 
 | # | Giai đoạn | Nội dung | Rủi ro |
 | --- | --- | --- | --- |
-| 1 | **Đăng nhập bắt buộc, 5 tab** | Màn chào, Google (Apple thêm ở 1b), tạo hồ sơ lần đầu, link mời nhớ mã, khách cũ liên kết, luật chặn ẩn danh; thanh tab mới, Muốn đi vào Chuyến đi, Xe lên tab | Thử kỹ luồng liên kết của khách cũ |
+| 1 | **Đăng nhập bắt buộc, sắp lại tab** | Màn chào, Google (Apple thêm ở 1b), tạo hồ sơ lần đầu, link mời nhớ mã, khách cũ liên kết, luật chặn ẩn danh; Muốn đi vào Chuyến đi (tạm còn 3 tab: Chuyến đi · Tiện ích · Tôi; tab CLB thêm ở giai đoạn 3) | Thử kỹ luồng liên kết của khách cũ |
 | 1b | **Thêm Apple** (sau, khi có tài khoản) | Chủ dự án đăng ký Apple Developer Program; tạo Services ID, khoá; bật Apple trong Firebase Auth; thêm nút Apple | Làm khi chủ dự án có tài khoản |
 | 2 | **Người đi cùng** | Danh sách người đi cùng (người lớn/trẻ em, thông tin sơ bộ), chia theo phần, cài đặt trẻ em, xếp xe theo chỗ, chuyển tên cũ thành người đi cùng; bỏ thêm hộ | Phần tiền: test đầy đủ |
-| 3 | **CLB cơ bản** | Tạo (tối đa 3), sửa, mã mời vào thẳng/phải duyệt, thành viên, vai trò, rời, bỏ, chặn, xoá | Luật Firestore nhiều |
+| 3 | **CLB cơ bản** | Thêm tab CLB; Tạo (tối đa 3), sửa, mã mời vào thẳng/phải duyệt, thành viên, vai trò, rời, bỏ, chặn, xoá | Luật Firestore nhiều |
 | 4 | **Tìm CLB, xin vào** | Danh sách công khai, xin vào, duyệt, từ chối, chặn | |
 | 5 | **Chuyến trong CLB** | Công khai/riêng tư, Bảng chuyến, vào chuyến có duyệt, lời mời trong app | Đổi hành vi mã mời chuyến (từ vào thẳng sang phải duyệt) |
 | 6 | **Thẻ người** | `people/{uid}`, thẻ người, thêm xe cho thành viên từ xe họ khai | |
@@ -302,7 +301,7 @@ Mỗi giai đoạn dùng được ngay sau khi merge.
 
 1. Đăng nhập chỉ bằng **Google** hoặc **Apple ID**.
 2. Mã mời CLB: **CLB tự đặt** vào thẳng hay phải duyệt. Xin vào từ Tìm CLB luôn phải duyệt.
-3. **5 tab**: Chuyến đi · CLB · Xe · Tiện ích · Tôi.
+3. **4 tab**: Chuyến đi · CLB · Tiện ích · Tôi (Xe nằm trong Tôi).
 4. **Ai trong chuyến cũng có tài khoản.** Mỗi người khai **người đi cùng** (tách người lớn / trẻ em, có thông tin sơ bộ) và chịu trách nhiệm thay họ (tiền và việc liên quan).
 5. Chuyến **công khai** (ai trong CLB cũng vào) hoặc **riêng tư** (cần mã mời và trưởng đoàn duyệt).
 6. Mỗi người **tạo tối đa 3 CLB**.
